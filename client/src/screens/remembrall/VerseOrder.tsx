@@ -48,18 +48,18 @@ export function VerseOrderView(p: VerseOrderViewProps) {
   const decks = REMEMBRALL_PATHS.decks();
   const head = (
     <div className="ak-page-head">
-      <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Decks</a>
+      <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Mazos</a>
       <p className="eyebrow">{deck}</p>
-      <h1 className="ak-page-title">Verse order</h1>
+      <h1 className="ak-page-title">Orden de los versículos</h1>
     </div>
   );
   if (!order.may_change) {
     return (
-      <section className="ak-page" aria-label="Verse order">
+      <section className="ak-page" aria-label="Orden de los versículos">
         {head}
         <section className="card ak-refuse">
-          <p className="ak-refuse-line">Only Daddy or Mommy can change the verse order.</p>
-          <p className="meta">You meet new verses in the order they set, at your daily number.</p>
+          <p className="ak-refuse-line">Solo Papá o Mamá pueden cambiar el orden de los versículos.</p>
+          <p className="meta">Conocés los versículos nuevos en el orden que ellos fijan, según tu número diario.</p>
         </section>
       </section>
     );
@@ -68,24 +68,24 @@ export function VerseOrderView(p: VerseOrderViewProps) {
   const total = verses.reduce((n, v) => n + v.cards, 0);
   let start = 0;
   return (
-    <section className="ak-page" aria-label="Verse order">
+    <section className="ak-page" aria-label="Orden de los versículos">
       {head}
       <p className="ak-ground-meta">
-        {count(verses.length, 'verse', 'verses')} · {count(total, 'card', 'cards')}
-        {perDay > 0 && ` · ${Math.ceil(total / perDay)} days at ${perDay} a day`}
+        {count(verses.length, 'versículo', 'versículos')} · {count(total, 'tarjeta', 'tarjetas')}
+        {perDay > 0 && ` · ${Math.ceil(total / perDay)} días a ${perDay} por día`}
       </p>
-      <section className="card vo-note" aria-label="How the order works">
-        <p className="vo-lead">Everyone meets new cards in this order, at their daily number.</p>
-        <p>Top to bottom, one verse at a time; inside a verse, in its pile's order. {deck} gives <b>{perDay} new cards a day</b>.</p>
-        {verses[0] && <p className="vo-next">Next new cards come from <b>{verses[0].reference}</b></p>}
+      <section className="card vo-note" aria-label="Cómo funciona el orden">
+        <p className="vo-lead">Todos conocen las tarjetas nuevas en este orden, según su número diario.</p>
+        <p>De arriba hacia abajo, un versículo por vez; dentro de un versículo, en el orden de su pila. {deck} da <b>{perDay} tarjetas nuevas por día</b>.</p>
+        {verses[0] && <p className="vo-next">Las próximas tarjetas nuevas salen de <b>{verses[0].reference}</b></p>}
       </section>
       <p className="ak-ground-meta vo-status" role="status">
         {p.status && <span>{p.status}</span>}
         {p.last && (
-          <button className="ak-link" type="button" disabled={p.busy} onClick={p.onUndo}>Undo</button>
+          <button className="ak-link" type="button" disabled={p.busy} onClick={p.onUndo}>Deshacer</button>
         )}
       </p>
-      <section className="card vo-list" aria-label="Verses in order">
+      <section className="card vo-list" aria-label="Versículos en orden">
         <ol className="ak-list">
           {verses.map((v, i) => {
             const first = Math.floor(start / Math.max(perDay, 1)) + 1;
@@ -97,22 +97,22 @@ export function VerseOrderView(p: VerseOrderViewProps) {
                 <span className="ak-pos">{i + 1}</span>
                 <div className="ak-title">
                   {v.reference}
-                  {i === 0 && <span className="ak-tag">Next new cards</span>}
-                  {p.last?.verse === v.id && <span className="ak-tag ok">Moved</span>}
-                  {v.status === 'waiting' && <span className="ak-tag draft">Waiting for a parent</span>}
+                  {i === 0 && <span className="ak-tag">Próximas tarjetas nuevas</span>}
+                  {p.last?.verse === v.id && <span className="ak-tag ok">Movido</span>}
+                  {v.status === 'waiting' && <span className="ak-tag draft">Esperando a un padre</span>}
                   <span className="ak-sub">
-                    <span className="vo-nw">{count(v.cards, 'card', 'cards')}</span>
+                    <span className="vo-nw">{count(v.cards, 'tarjeta', 'tarjetas')}</span>
                     {days && <> · <span className="vo-nw">{days}</span></>}
                   </span>
                 </div>
                 <div className="vo-move">
-                  <button className="ak-btn vo-arrow" type="button" aria-label={`Move ${v.reference} up`} disabled={p.busy || i === 0} onClick={() => p.onMove(v, i - 1, 'moved')}>
+                  <button className="ak-btn vo-arrow" type="button" aria-label={`Subir ${v.reference}`} disabled={p.busy || i === 0} onClick={() => p.onMove(v, i - 1, 'moved')}>
                     <Arrow up />
                   </button>
                   <button
                     className="ak-btn vo-arrow"
                     type="button"
-                    aria-label={`Move ${v.reference} down`}
+                    aria-label={`Bajar ${v.reference}`}
                     disabled={p.busy || i === verses.length - 1}
                     onClick={() => p.onMove(v, i + 1, 'moved')}
                   >
@@ -121,18 +121,18 @@ export function VerseOrderView(p: VerseOrderViewProps) {
                 </div>
                 <div className="vo-acts">
                   {i > 0 && (
-                    <button className="ak-link" type="button" aria-label={`Move ${v.reference} to front`} disabled={p.busy} onClick={() => p.onMove(v, 0, 'moved')}>
-                      Move to front
+                    <button className="ak-link" type="button" aria-label={`Mover ${v.reference} al principio`} disabled={p.busy} onClick={() => p.onMove(v, 0, 'moved')}>
+                      Mover al principio
                     </button>
                   )}
                   <button
                     className="ak-link"
                     type="button"
-                    aria-label={`Reposition ${v.reference}`}
+                    aria-label={`Reubicar ${v.reference}`}
                     aria-expanded={p.repositioning === v.id}
                     onClick={() => p.onReposition(p.repositioning === v.id ? null : v.id)}
                   >
-                    Reposition…
+                    Reubicar…
                   </button>
                 </div>
                 {p.repositioning === v.id && (
@@ -144,20 +144,20 @@ export function VerseOrderView(p: VerseOrderViewProps) {
                       if (Number.isInteger(n) && n >= 1 && n <= verses.length) p.onMove(v, n - 1, 'repositioned');
                     }}
                   >
-                    <label htmlFor="vo-place">Start position</label>
+                    <label htmlFor="vo-place">Posición inicial</label>
                     <input className="ak-input" id="vo-place" type="number" inputMode="numeric" min={1} max={verses.length} value={p.place} onChange={(e) => p.onPlace(e.target.value)} />
-                    <button className="ak-btn" type="submit" disabled={p.busy}>OK</button>
-                    <button className="ak-link" type="button" onClick={() => p.onReposition(null)}>Cancel</button>
-                    <p className="meta">1 to {verses.length}. The other verses keep their order around it.</p>
+                    <button className="ak-btn" type="submit" disabled={p.busy}>Aceptar</button>
+                    <button className="ak-link" type="button" onClick={() => p.onReposition(null)}>Cancelar</button>
+                    <p className="meta">De 1 a {verses.length}. Los otros versículos mantienen su orden alrededor.</p>
                   </form>
                 )}
               </li>
             );
           })}
         </ol>
-        {verses.length === 0 && <p className="ak-empty">{deck} has no verses yet.</p>}
+        {verses.length === 0 && <p className="ak-empty">{deck} todavía no tiene versículos.</p>}
       </section>
-      <p className="ak-ground-meta">Moves save as you make them and apply to everyone who studies {deck}. Only parents can open this page.</p>
+      <p className="ak-ground-meta">Los cambios se guardan a medida que los hacés y valen para todos los que estudian {deck}. Solo los padres pueden abrir esta página.</p>
     </section>
   );
 }
@@ -217,7 +217,7 @@ export function VerseOrder({ slug, go }: { slug: string; go: (to: string) => voi
       },
       () => {
         if (!live.current) return;
-        setStatus('Not saved: that move did not reach the Burrow. Try again.');
+        setStatus('Sin guardar: el cambio no llegó a la Madriguera. Probá de nuevo.');
         setBusy(false);
       },
     );
@@ -225,14 +225,14 @@ export function VerseOrder({ slug, go }: { slug: string; go: (to: string) => voi
 
   if (!order) {
     return (
-      <section className="ak-page" aria-label="Verse order">
+      <section className="ak-page" aria-label="Orden de los versículos">
         {loadFailed ? (
           <p className="ak-failed" role="alert">
-            The verse order did not load.{' '}
-            <button className="ak-link" type="button" onClick={load}>Try again</button>
+            No se cargó el orden de los versículos.{' '}
+            <button className="ak-link" type="button" onClick={load}>Intentá de nuevo</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the verse order</p>
+          <p className="ak-loading" role="status">Abriendo el orden de los versículos</p>
         )}
       </section>
     );
@@ -248,9 +248,9 @@ export function VerseOrder({ slug, go }: { slug: string; go: (to: string) => voi
       repositioning={repositioning}
       place={place}
       onMove={(v, to, how) =>
-        send(v.id, v.reference, to, (m) => `${m.reference} ${how} to ${m.to + 1}.${m.to === 0 ? " Everyone's next new cards come from it." : ''}`, false)
+        send(v.id, v.reference, to, (m) => `${m.reference} ${how === 'moved' ? 'se movió' : 'se reubicó'} a la posición ${m.to + 1}.${m.to === 0 ? ' Las próximas tarjetas nuevas de todos salen de ahí.' : ''}`, false)
       }
-      onUndo={() => last && send(last.verse, last.reference, last.from, () => 'Move undone.', true)}
+      onUndo={() => last && send(last.verse, last.reference, last.from, () => 'Cambio deshecho.', true)}
       onReposition={(verse) => {
         setRepositioning(verse);
         const at = order.verses.findIndex((v) => v.id === verse);

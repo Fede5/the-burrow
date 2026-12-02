@@ -49,10 +49,10 @@ export type Draft = { notes: EditNote[]; next: number; deleted: number };
 /** The four groups the editor shows, in pile order. */
 export type Group = 'words' | 'phrases' | 'whole' | 'reversed';
 export const GROUPS: ReadonlyArray<{ id: Group; title: string; why: string }> = [
-  { id: 'words', title: 'Cloze: single words', why: 'One word hidden on each card, the words that carry the verse. Joining words (the, of, and, a, to, in, for, but, or) are never hidden alone.' },
-  { id: 'phrases', title: 'Cloze: phrases', why: 'A run of words on each card, cut where the verse pauses, then half the verse at a time.' },
-  { id: 'whole', title: 'Whole verse', why: 'The reference and its picture on the front, the whole verse on the back, and the same card the other way round.' },
-  { id: 'reversed', title: 'Reversed', why: 'Part of the verse on the front; the reference on the back.' },
+  { id: 'words', title: 'Huecos: palabras sueltas', why: 'Una palabra oculta en cada tarjeta, las que llevan el sentido del versículo. Las palabras de unión (the, of, and, a, to, in, for, but, or) nunca se ocultan solas.' },
+  { id: 'phrases', title: 'Huecos: frases', why: 'Una tira de palabras en cada tarjeta, cortada donde el versículo hace una pausa, y después media parte del versículo por vez.' },
+  { id: 'whole', title: 'Versículo entero', why: 'La cita y su imagen al frente, el versículo entero atrás, y la misma tarjeta al revés.' },
+  { id: 'reversed', title: 'Al revés', why: 'Una parte del versículo al frente; la cita atrás.' },
 ];
 const PLACE: Record<Group, number> = { words: 0, phrases: 1, whole: 2, reversed: 3 };
 
@@ -197,20 +197,20 @@ export const spanPicks = (s: StudySpan): number[] => Array.from({ length: s.to -
  * joining words (ISC-57).
  */
 export function pickProblem(words: Word[], picks: number[]): string | null {
-  if (!picks.length) return 'Tap the words this card hides.';
+  if (!picks.length) return 'Tocá las palabras que oculta esta tarjeta.';
   const sorted = [...picks].sort((a, b) => a - b);
   for (let i = 1; i < sorted.length; i += 1) {
-    if (sorted[i] !== sorted[i - 1]! + 1) return 'A card hides words that sit next to each other. Tap a run of neighbouring words.';
+    if (sorted[i] !== sorted[i - 1]! + 1) return 'Una tarjeta oculta palabras que están una al lado de la otra. Tocá una tira de palabras vecinas.';
   }
   const hidden = sorted.map((i) => words[i]).filter((w): w is Word => !!w && w.core !== '');
-  if (hidden.length !== sorted.length || !hidden.length) return 'Tap the words this card hides.';
+  if (hidden.length !== sorted.length || !hidden.length) return 'Tocá las palabras que oculta esta tarjeta.';
   if (hidden.every((w) => JOINING.has(w.lower))) {
-    return `A card can't hide only “${hidden.map((w) => w.core).join(' ')}”. Hide a word that carries the verse too.`;
+    return `Una tarjeta no puede ocultar solo “${hidden.map((w) => w.core).join(' ')}”. Ocultá también una palabra que lleve el sentido del versículo.`;
   }
   return null;
 }
 
-export const NOT_REACHED = 'That did not reach the Burrow. Try again.';
+export const NOT_REACHED = 'No llegó a la Madriguera. Probá de nuevo.';
 
 /** A failed request in the family's words: the server's own refusal, or that it never arrived. */
 export function problemOf(error: unknown): string {
