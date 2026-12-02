@@ -79,13 +79,13 @@ try {
   slot = 0;
   const refreshedShelf = Shelf({ me: keeper, go: () => undefined });
   const studyButton = find(refreshedShelf, (element) => element.type === 'button'
-    && (element.props as { children?: React.ReactNode }).children === 'Study everything');
+    && (element.props as { children?: React.ReactNode }).children === 'Estudiar todo');
   const studyRows = find(refreshedShelf, (element) => typeof element.type === 'function'
     && element.type.name === 'DeckStudyRows');
   const shownCounts = (studyRows?.props as { decks?: { due: number; fresh: number }[] } | undefined)?.decks;
   if ((studyButton?.props as { disabled?: boolean } | undefined)?.disabled !== false
     || shownCounts?.[0]?.due !== 4 || shownCounts[0]?.fresh !== 1) {
-    throw new Error('Shelf did not display the refreshed Study everything and deck counts');
+    throw new Error('Shelf did not display the refreshed Estudiar todo and deck counts');
   }
   failNextPatch = true;
   await orderSwitch().onClick();
