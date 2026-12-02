@@ -111,7 +111,7 @@ describe('the keyword pick (ISC-71, ISC-72)', () => {
     expect(html.match(/class="btn btn-quiet tasks-picture-pick"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html.match(/<img class="tasks-kit-img" src="\/wall\/kit\/task\/[a-z-]+\.svg"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html).toMatch(/aria-label="Feed the dogs" aria-pressed="true"/);
-    expect(html).toContain('elegido from the name');
+    expect(html).toContain('elegido según el nombre');
     expect(html).not.toContain('Custom task picture');
     expect(html.match(/aria-pressed="true"><span class="tasks-kit-picture"/g)).toHaveLength(1);
     expect(draw('piano', 'Feed the dogs')).toMatch(/aria-label="Piano" aria-pressed="true"/);
@@ -197,10 +197,10 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
       expect(html).toContain('<i>C</i>');
     }
     const full = renderToStaticMarkup(createElement(TasksBoardView, { board, onFace: noop, onParent: noop }));
-    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
+    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="hecha"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
-    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
+    expect(full).toContain('<span class="tasks-flame" aria-label="hábito, racha viva">racha</span>');
     const pin = renderToStaticMarkup(createElement(TaskPin, { person: { id: 'p-cora', name: 'Cora', glyph: '🦊' }, onOpened: noop, onBack: noop }));
     expect(pin).not.toContain('🦊');
     expect(pin).toContain('<span class="tasks-person-mark" data-person="p-cora" data-size="96" role="img" aria-label="Cora"><i>C</i></span>');

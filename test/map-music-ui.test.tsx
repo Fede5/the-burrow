@@ -8,11 +8,11 @@ const device = { entity_id: 'media_player.starter_kitchen', kind: 'media', displ
 test('music card opens with an explicit room destination and disabled commands until current permission/state arrives', () => {
   const html = renderToStaticMarkup(<MapMusicModal device={device} onClose={() => {}} />);
   expect(html).toContain('role="dialog"'); expect(html).toContain('aria-modal="true"');
-  expect(html).toContain('These controls change the real house speakers.');
-  expect(html).toContain('<option value="room" selected="">This room');
-  expect(html).toContain('All mapped speakers'); expect(html).toContain('Search Spotify songs and playlists');
-  expect(html).toContain('<button type="button" disabled="">Resume this room</button>');
-  expect(html).toContain('<button type="button" disabled="">Pause this room</button>');
+  expect(html).toContain('Estos controles cambian los parlantes de verdad de la casa.');
+  expect(html).toContain('<option value="room" selected="">Este cuarto');
+  expect(html).toContain('Todos los parlantes del mapa'); expect(html).toContain('Buscar canciones y playlists en Spotify');
+  expect(html).toContain('<button type="button" disabled="">Reanudar este cuarto</button>');
+  expect(html).toContain('<button type="button" disabled="">Pausar este cuarto</button>');
 });
 test('Map music uses root shared routes, safely encodes queries, and passes request cancellation', async () => {
   const original = globalThis.fetch; const calls: Array<{ path: string; init: RequestInit }> = [];

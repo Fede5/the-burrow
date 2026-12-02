@@ -439,7 +439,7 @@ async function baseCall(path: string, response: Response): Promise<unknown> {
   const res = response;
   const text = await res.text();
   const body = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, body?.message ?? 'something went wrong', body?.error, body);
+  if (!res.ok) throw new ApiError(res.status, body?.message ?? 'algo salió mal', body?.error, body);
   return body;
 }
 function bodies(status: number): Array<[string, () => Response]> {

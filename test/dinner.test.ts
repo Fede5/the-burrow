@@ -427,7 +427,7 @@ describe('midnight rollover checks a single instant after reading the request bo
         root.render(createElement(DinnerSection, { me: { id: 'u-sam', name: 'Sam', role: 'admin' } as never, go: () => {} }));
       });
       await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-      expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')?.textContent).toContain('Tonight');
+      expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')?.textContent).toContain('Esta noche');
 
       // House clock crosses midnight; user taps Cancel or opens a day -> window shifts to 2026-11-23..2026-11-30 and refreshes.
       setDinnerSectionClock(() => new Date('2026-11-23T00:05:00-06:00'));
@@ -436,7 +436,7 @@ describe('midnight rollover checks a single instant after reading the request bo
       await act(async () => { btnProps.onClick(); });
       await act(async () => { await Promise.resolve(); });
       expect(dom.container.querySelector('[data-dinner-day="2026-11-22"]')).toBeNull();
-      expect(dom.container.querySelector('[data-dinner-day="2026-11-23"]')?.textContent).toContain('Tonight');
+      expect(dom.container.querySelector('[data-dinner-day="2026-11-23"]')?.textContent).toContain('Esta noche');
       expect(dom.container.querySelector('[data-dinner-day="2026-11-30"]')).not.toBeNull();
       expect(reads).toBeGreaterThanOrEqual(2);
       await act(async () => { root.unmount(); });
