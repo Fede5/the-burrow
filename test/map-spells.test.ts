@@ -855,7 +855,7 @@ describe("Marauder's Map spells registry", () => {
     const groups = groupMapSpells(spells, zones);
     expect(groups.map((group) => group.id)).toEqual(['house', 'downstairs', 'master']);
     expect(groups[0]!.house).toBe(true);
-    expect(groups[0]!.label).toBe('The whole house');
+    expect(groups[0]!.label).toBe('Toda la casa');
     expect(groups[0]!.spells.map((s) => s.id)).toEqual([2, 3]);
     expect(groups.some((group) => group.id === 'kitchen')).toBe(false);
     expect(

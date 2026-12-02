@@ -165,7 +165,7 @@ test('ISC-377: Owlery recipient captions use Someone and missing carriers use an
   expect(owleryClient.owleryAudienceName('', roster)).toBe('Alguien');
   expect(owleryClient.owleryAudienceName('everyone', roster)).toBe('todos');
   expect(owleryClient.owleryAudienceName('fixture-alex', roster)).toBe('Alex');
-  expect(owleryClient.owleryCarrierName(null)).toBe('an owl');
+  expect(owleryClient.owleryCarrierName(null)).toBe('una lechuza');
   expect(owleryClient.owleryCarrierName('Fixture owl')).toBe('Fixture owl');
 });
 

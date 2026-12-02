@@ -42,10 +42,10 @@ test('a music choice pins the reviewed topology and cannot silently target chang
   expect(mapMusicSelectionBody(device.entity_id, null, 'changed-topology', 'room', false)).toBeNull();
 });
 test('destination preview matches availability and the explicit TV takeover choice', () => {
-  expect(mapMusicDestinationLabel(device, false)).toBe('Kitchen speaker · included');
-  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, false)).toBe('Kitchen speaker · TV or line-in audio · excluded');
-  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · TV or line-in audio will be replaced');
-  expect(mapMusicDestinationLabel({ ...device, state: 'unavailable', extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · unavailable · excluded');
+  expect(mapMusicDestinationLabel(device, false)).toBe('Kitchen speaker · incluido');
+  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, false)).toBe('Kitchen speaker · audio de la tele o de la entrada de línea · excluido');
+  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · se va a reemplazar el audio de la tele o de la entrada de línea');
+  expect(mapMusicDestinationLabel({ ...device, state: 'unavailable', extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · no disponible · excluido');
 });
 test('music rerenders preserve modal and catalogue scroll and recover focus when the command is disabled or an item is replaced', () => {
   const focusCalls: Array<{ target: string; options: FocusOptions }> = [];

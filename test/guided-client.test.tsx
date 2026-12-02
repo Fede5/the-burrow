@@ -66,7 +66,7 @@ test('target words are hidden without leaking into accessible text; punctuation 
 test('shared curriculum identifies phrases, including every word of a multiword blank', () => {
   const phrase = plan.targets.find(t => t.kind === 'phrase')!;
   const t = task({ targetKey: phrase.key, positions: plan.words.map((_, i) => i >= phrase.start && i < phrase.end ? 'blank' : 'visible') });
-  expect(guidedInstruction(t)).toBe('Say the missing phrase aloud.');
+  expect(guidedInstruction(t)).toBe('Decí en voz alta la frase que falta.');
   expect(html(<GuidedPassage task={t} />).match(/Missing word/g)).toHaveLength(phrase.end - phrase.start);
 });
 

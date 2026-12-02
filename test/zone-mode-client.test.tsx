@@ -444,8 +444,8 @@ describe('C25 the settings form sends only what changed; empty music means voice
     expect(zoneSettingsPatch(saved, draft())).toEqual({});
     expect(zoneSettingsPatch(saved, draft({ minutes: '25', music: '  ' }))).toEqual({ minutes: 25, music: null });
     expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, finished: '{name} is DONE!' } }))).toEqual({ lines: { finished: '{name} is DONE!' } as ZoneSettings['lines'] });
-    expect(zoneSettingsPatch(saved, draft({ minutes: '4' }))).toBe('Minutes must be a whole number from 5 to 120.');
-    expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, stop: ' ' } }))).toBe('Every line needs some words.');
+    expect(zoneSettingsPatch(saved, draft({ minutes: '4' }))).toBe('Los minutos tienen que ser un número entero de 5 a 120.');
+    expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, stop: ' ' } }))).toBe('Cada línea necesita algunas palabras.');
   });
   test('the form says what an empty music field means, and lives in the Tasks keeper desk', () => {
     expect(source('client/src/screens/ZoneSettings.tsx')).toContain('Empty means voice and lights only.');

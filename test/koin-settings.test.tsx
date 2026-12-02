@@ -130,7 +130,7 @@ describe('when a send fails, the page says whether it knows', () => {
     const words = (await import('../client/src/screens/wall-settings/koin/koin-client.ts') as Record<string, unknown>).sendFailureWords as (error: unknown, retry: string) => string;
     expect(typeof words).toBe('function');
     const refused = Object.assign(new Error('switch her on to earn Koin first'), { status: 400 });
-    expect(words(refused, 'Tap again.')).toBe('switch her on to earn Koin first That was not saved.');
+    expect(words(refused, 'Tap again.')).toBe('switch her on to earn Koin first Eso no se guardó.');
     for (const lost of [new TypeError('Failed to fetch'), new SyntaxError('Unexpected end of JSON input'), Object.assign(new Error('something went wrong'), { status: 502 }), 'gone']) {
       const said = words(lost, 'Tap again: it will not give twice.');
       expect(said, String(lost)).toContain('not sure');

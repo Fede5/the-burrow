@@ -214,7 +214,7 @@ describe("Marauder's Map remote media pin", () => {
     if (!control) throw new Error('the remote media pin did not render');
 
     expect(renderToStaticMarkup(control)).toContain('map-device-remote-badge');
-    expect(control.props['aria-label']).toBe('Open the remote for Study music');
+    expect(control.props['aria-label']).toBe('Abrir el control remoto de Study music');
     control.props.onClick();
     expect(remoteOpens).toEqual([REMOTE_MEDIA_DEVICE]);
     expect(mediaOpens).toEqual([]);
@@ -229,7 +229,7 @@ describe("Marauder's Map remote media pin", () => {
     if (!control) throw new Error('the media pin did not render');
 
     expect(renderToStaticMarkup(control)).not.toContain('map-device-remote-badge');
-    expect(control.props['aria-label']).toBe('Open now playing for Study music');
+    expect(control.props['aria-label']).toBe('Abrir lo que suena en Study music');
     control.props.onClick();
     expect(mediaOpens).toEqual([REMOTE_MEDIA_DEVICE]);
   });
