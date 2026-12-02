@@ -31,7 +31,11 @@ import {
 import type { WallPanel, WallViewHostProps } from '../contract.ts';
 import { WallMap, WALL_MAP_CAST_MS, WALL_MAP_REFUSAL_MS, useWallMapInk, type WallMapAnchor, type WallMapCardPlace, type WallMapCast } from '../map/WallMap.tsx';
 import { WallMapRemoteCard } from '../map/WallMapRemote.tsx';
-import { WallViewBar } from './WallViewBar.tsx';
+import { WallViewBar, type WallPage } from './WallViewBar.tsx';
+import { WallCameras } from '../cameras/WallCameras.tsx';
+
+/** LA CASA's pages (es-ar fork): the Map, and the cameras as a grid. */
+export const HOUSE_PAGES: readonly WallPage[] = [{ id: 'map', label: 'Mapa' }, { id: 'cams', label: 'Cámaras' }];
 
 /** The line a failed read leaves; any other problem text is the house refusing a command. */
 export const WALL_HOUSE_LOST = 'El mapa perdió la conexión con la casa.';
@@ -242,6 +246,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   const [refusalCard, setRefusalCard] = useState<string | null>(null);
   const [activeMediaId, setActiveMediaId] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<MapSnapshotCard | null>(null);
+  const [page, setPage] = useState('map');
   const [cardPlace, setCardPlace] = useState<WallMapCardPlace | null>(null);
   const [spellBusy, setSpellBusy] = useState<string | null>(null);
   const mounted = useRef(true);
@@ -501,7 +506,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
     leave();
   }
 
-  const bar = <WallViewBar door="house" onHome={leaveHome} />;
+  const bar = <WallViewBar door="house" onHome={leaveHome} pages={HOUSE_PAGES} page={page} onPage={(next) => { closeCard(); setPage(next); }} />;
   if (!state) {
     // With no map to show, a read that failed is the news: the house could not be reached, not that the Map is absent.
     return (
@@ -620,6 +625,11 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
   return (
     <>
       {bar}
+      {page === 'cams' ? (
+        <div className="wall-view-body wall-house wall-house-cams" data-wall-house-page="cams">
+          <WallCameras devices={state.devices} />
+        </div>
+      ) : (
       <div className="wall-view-body wall-house" ref={houseRef}>
         <WallMap
           state={lost ? withoutSomeone(state) : state}
@@ -650,6 +660,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
           cast={castShown}
         />
       </div>
+      )}
     </>
   );
 }

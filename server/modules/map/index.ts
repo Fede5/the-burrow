@@ -1579,6 +1579,13 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return snapshot(ctx.db, entityId);
   }
 
+  // es-ar fork: the wall's Cámaras page opens one camera live (MJPEG through HA), same rule as the still.
+  if (ctx.method === 'GET' && ctx.subPath.startsWith('/stream/')) {
+    const entityId = decodeURIComponent(ctx.subPath.slice('/stream/'.length));
+    panelDevice(ctx.db, entityId);
+    return stream(ctx.db, entityId);
+  }
+
   // The lanes' wall routes, each only while its lane is on (wall beats Skylight, foundation A-R1).
   return firstPanelAnswer(ctx, () => null, [[timerStart, timerStart.timerStartPanelApi]]);
 }
