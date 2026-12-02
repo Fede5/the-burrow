@@ -251,7 +251,7 @@ function CardItem(p: PileEditorViewProps & { card: PileCard; n: number; words: W
         <>
           <p className="pe-front">{face ? faceNodes(face.front.split('\n').slice(-1)[0] ?? '', `${card.key}f`) : 'Actualizando la tarjeta'}</p>
           <p className="pe-hides">
-            Hides: <b>{spanWords(p.words, card.span!)}</b>
+            Oculta: <b>{spanWords(p.words, card.span!)}</b>
           </p>
         </>
       ) : face ? (
