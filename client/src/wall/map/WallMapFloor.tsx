@@ -20,6 +20,7 @@
  */
 import type { CSSProperties, ReactElement } from 'react';
 import type { MapDevice } from '../../api.ts';
+import { MAP_PLAN } from '../../../../server/modules/map/plan.ts';
 import { WALL_MAP_DRAW_MS, WALL_MAP_WIPE_MS, type WallMapFloorProps, type WallMapInk } from './contract.ts';
 import { CandleGlyph, EyeGlyph, GramophoneGlyph, PendingRing, PrintGlyph, SwitchGlyph, type CandleState } from './glyphs.tsx';
 import { RIBBON_REACH_X, RIBBON_REACH_Y, canvasTransform, labelBox, layoutFloor, markBox, meets, ribbonTailBoxes, type Box, type FloorMark, type RoomLabel } from './marks.ts';
@@ -209,7 +210,7 @@ export function WallMapFloor(props: WallMapFloorProps): ReactElement {
   // Kept between renders: a poll, a press or a busy candle never rebuilds 600 plan shapes.
   const drawKey = `${floor}|${ink}|${side}|${canvas.left}|${canvas.top}`;
   const drawing = DRAWINGS.get(drawKey) ?? remember(drawKey, [
-        <img key="etch" className="wmf-etch" src={`/map/ink-f${floor}.webp`} alt="" draggable={false} style={canvas} />,
+        <img key="etch" className="wmf-etch" src={(MAP_PLAN.floors[floor] as { ink?: string }).ink ?? `/map/ink-f${floor}.webp`} alt="" draggable={false} style={canvas} />,
         // The furniture's hair lines and the stair rails: one picture, painted once, coming in with the
         // etch (ISC-22; Alex, 2026-11-23: "it is slow to open and it's not smooth"). plan-still.ts.
         <img key="still" className="wmf-still" src={`/map/plan-still-f${floor}.svg`} alt="" draggable={false} style={canvas} />,

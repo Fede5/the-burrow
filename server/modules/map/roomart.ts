@@ -10,7 +10,7 @@ import { MAP_PLAN } from './plan.ts';
 // Each painted close-up is cropped from its floor at the generated plan box.
 export const ROOM_ART: Record<string, RoomArt> = Object.fromEntries(
   Object.entries(MAP_PLAN.rooms).map(([id, room]) => [
-    id, { crop: room.crop, art: `/map/rooms/${id}.webp` },
+    id, { crop: room.crop, art: (room as { art?: string }).art ?? `/map/rooms/${id}.webp` },
   ]),
 );
 

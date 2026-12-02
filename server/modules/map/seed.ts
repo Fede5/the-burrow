@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { AREA_ROOMS } from './house.ts';
 import { join } from 'node:path';
 import type { DB } from '../../db.ts';
 import type { HAState } from './ha.ts';
@@ -56,32 +57,7 @@ const DOOR_CLASSES = new Set([
 ]);
 const MOTION_CLASSES = new Set(['motion', 'occupancy']);
 
-const AREA_ROOMS: Readonly<Record<string, string>> = {
-  kitchen: 'kitchen',
-  living_room: 'living',
-  dining_room: 'dining',
-  entry: 'entry',
-  guest_bathroom: 'guest-bath',
-  pantry: 'pantry',
-  study: 'study',
-  porch: 'porch',
-  front_porch: 'porch',
-  garage: 'garage',
-  stairs: 'stairs1',
-  hallway: 'hallway',
-  upstairs_hall: 'hallway',
-  master_bedroom: 'master',
-  primary_bedroom: 'master',
-  master_bathroom: 'master-bath',
-  primary_bath: 'master-bath',
-  kids_room_1: 'kids-1',
-  kids_room_2: 'kids-2',
-  family_bath: 'bath',
-  kid_bathroom: 'bath',
-  laundry: 'laundry',
-  playroom: 'playroom',
-  g: 'master',
-};
+
 
 const ROOM_BY_ID: ReadonlyMap<string, MapRoom> = new Map(
   ROOMS.map((room) => [room.id, room]),

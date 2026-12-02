@@ -1,4 +1,5 @@
 import { MAP_PLAN } from './plan.ts';
+import { ROOM_LABELS } from './house.ts';
 
 export type MapRoom = {
   id: string;
@@ -8,15 +9,7 @@ export type MapRoom = {
   cy: number;
 };
 
-const ROOM_LABELS = [
-  ['kitchen', 'Cocina'], ['living', 'Living'], ['dining', 'Comedor'],
-  ['entry', 'Entrada'], ['study', 'Estudio'], ['pantry', 'Despensa'],
-  ['guest-bath', 'Baño visitas'], ['porch', 'Galería'], ['garage', 'Garage'],
-  ['stairs1', 'Escalera'],
-  ['hallway', 'Pasillo'], ['master', 'Dormitorio'], ['master-bath', 'Baño suite'],
-  ['kids-1', 'Chicos 1'], ['kids-2', 'Chicos 2'], ['bath', 'Baño'],
-  ['laundry', 'Lavadero'], ['playroom', 'Juegos'], ['stairs2', 'Escalera'],
-] as const;
+
 
 export const ROOMS: readonly MapRoom[] = ROOM_LABELS.map(([id, label]) => {
   const geometry = MAP_PLAN.rooms[id as keyof typeof MAP_PLAN.rooms];
