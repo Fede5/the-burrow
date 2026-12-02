@@ -79,8 +79,9 @@ describe('another day', () => {
     expect(html).toContain('Las fotos de la familia no están en la pared');
     expect(html).toContain('data-photo-fallback');
     expect(html).not.toContain('data-photo-open');
-    // The week's verse is not a day's, and stays.
-    expect(html).toContain('For God so loved the world.');
+    // The wall's verse slot holds the grocery list now, so no verse is advertised.
+    expect(html).not.toContain('For God so loved the world.');
+    expect(html).toContain('data-wall-card="grocery"');
   });
 
   test('another day: THE DAY\'s Today page and FAMILY\'s board show none of Saturday', () => {
@@ -228,8 +229,8 @@ describe('paused', () => {
       ],
     };
     const html = renderToStaticMarkup(createElement(VerseCard, { verse: { reference: 'John 3:16', text: 'For God so loved the world.' }, bread }));
-    expect(html).toContain('Paused');
-    expect(html).not.toContain('has not read yet');
+    expect(html).toContain('En pausa');
+    expect(html).not.toContain('todavía no leyó');
     expect(html).not.toContain('data-read="false"');
   });
 });

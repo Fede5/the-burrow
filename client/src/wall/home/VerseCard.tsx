@@ -42,7 +42,7 @@ export function VerseCard({
           {/* Its name and the day's reading on one line of their own, the reading whole (never cut to
               "Acts 1…"); a page that has stopped turning must not read as a page nobody has read (ISC-514). */}
           <p className="wall-bread-head"><b>El pan de hoy</b>{bread.paused
-            ? <span>En pausa<span className="wall-hidden">: el Guardián va a dar vuelta la página de nuevo</span></span>
+            ? <span>En pausa<span className="wall-hidden">: la página va a volver a pasar</span></span>
             : bread.display ? <span>{bread.display}</span> : null}</p>
           {/* A paused page has no day's reading to have read, so it marks nobody, read or not. */}
           {bread.paused ? null : (
