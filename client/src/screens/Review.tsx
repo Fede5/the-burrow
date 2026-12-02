@@ -521,8 +521,8 @@ export function reviewSub(
   total: number,
 ): string {
   return card.kind === 'verse'
-    ? `${card.deck} · Level ${card.level} of ${card.max_level}`
-    : `${card.deck} · ${answered + 1} of ${total}`;
+    ? `${card.deck} · Nivel ${card.level} de ${card.max_level}`
+    : `${card.deck} · ${answered + 1} de ${total}`;
 }
 
 export function restingLine(

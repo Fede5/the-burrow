@@ -251,8 +251,8 @@ export function PairedBars({
         const burnedHeight = point.burned === undefined ? null : heightFor(point.burned);
         const difference = point.burned === undefined ? null : point.burned - point.eaten;
         const pointTitle = point.burned === undefined
-          ? `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} eaten, no burn data`
-          : `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} eaten, ${trainingNumberText(point.burned)} burned, ${trainingNumberText(Math.abs(difference!))} ${difference! >= 0 ? 'deficit' : 'above burn'}`;
+          ? `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} comido, sin datos de gasto`
+          : `${shortDay(point.day)}: ${trainingNumberText(point.eaten)} comido, ${trainingNumberText(point.burned)} gastado, ${trainingNumberText(Math.abs(difference!))} ${difference! >= 0 ? 'de déficit' : 'por encima de lo gastado'}`;
         return (
           <g data-chart-pair="true" data-day={point.day} key={`${point.day}:${index}`}>
             <title>{pointTitle}</title>

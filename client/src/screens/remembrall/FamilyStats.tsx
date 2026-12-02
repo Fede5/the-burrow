@@ -193,7 +193,7 @@ export function FamilyView(p: FamilyViewProps) {
                 {last >= 7 && <Week girl={girl} days={family.days} from={0} to={last - 7} title="La semana pasada" picked={picked} onPick={p.onPick} />}
               </div>
               <p className="fam-detail" aria-live="polite">
-                <b>{picked === last ? 'Today' : dayName(day.day)}</b>
+                <b>{picked === last ? 'Hoy' : dayName(day.day)}</b>
                 <br />
                 <AnkiDayLine day={day} today={picked === last} />
               </p>

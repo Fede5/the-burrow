@@ -105,7 +105,7 @@ export function Stats({ me }: { me: Person }) {
           <p className="label">Las próximas tres semanas</p>
           <div className="bars">
             {forecast.map((f) => (
-              <div className="bar" key={f.day} title={`${f.day}: ${f.due} for you, ${f.household} in the house`}>
+              <div className="bar" key={f.day} title={`${f.day}: ${f.due} para vos, ${f.household} en la casa`}>
                 <span className="house" style={{ height: `${(f.household / peak) * 100}%` }} />
                 <span className="mine" style={{ height: `${(f.due / peak) * 100}%` }} />
               </div>
