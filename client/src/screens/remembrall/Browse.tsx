@@ -68,7 +68,7 @@ export function BrowseView(p: BrowseViewProps) {
                     {d.may_change_options && <Door go={go} to={REMEMBRALL_PATHS.options(d.slug)} label="Opciones" />}
                     {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.order(d.slug)} label="Orden de los versículos" />}
                     {browse.may_create_decks && <Door go={go} to={REMEMBRALL_PATHS.add(d.slug)} label={verses ? 'Agregar un versículo' : 'Agregar'} />}
-                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.waiting(d.slug)} label="Esperando a un adulto" />}
+                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.waiting(d.slug)} label="Esperando a un padre" />}
                   </div>
                   <button
                     className="ak-btn ak-browse-start"

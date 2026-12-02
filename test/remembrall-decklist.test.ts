@@ -167,8 +167,8 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
 
     // Create Deck opens Anki's one question, the new deck's name, beneath the list.
     const form = list((await h.call(MAYA, 'GET', '/study/decks')).body, [], { name: '', error: null, sending: false });
-    expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancel', 'button:OK']);
-    expect(textOf(form)).toContain('New deck name');
+    expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancelar', 'button:OK']);
+    expect(textOf(form)).toContain('Nombre del mazo nuevo');
   });
 
   test('Browse and Stats in the top bar open the Browse and Stats screens (P8b)', async () => {
@@ -194,11 +194,11 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
       expect(browse).not.toContain('not built yet');
       expect(browse).toContain('Catechism');
       expect(browse).toContain('Family Verses');
-      expect(browse).toContain('Stop studying');
+      expect(browse).toContain('Dejar de estudiar');
       // Stats: the parents' page, with the girl who studies.
       const stats = await open('/remembrall/stats');
       expect(stats).not.toContain('not built yet');
-      expect(stats).toContain('Stats');
+      expect(stats).toContain('Estadísticas');
       expect(stats).toContain('Maya');
     } finally {
       h.restore();

@@ -83,7 +83,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
     const ready = all[0]!;
     expect(ready.props.className).toBe('cta');
     expect(ready.props.type).toBe('button');
-    expect(ready.props['aria-label']).toBe('Ready');
+    expect(ready.props['aria-label']).toBe('Listo');
     expect(ready.props.children).toBe('Ready');
 
     const html = renderToStaticMarkup(tree);
