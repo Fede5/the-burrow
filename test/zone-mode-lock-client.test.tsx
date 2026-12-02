@@ -90,7 +90,7 @@ describe('C45 the parents’ home card', () => {
     expect(html).toContain('<b>Nora</b> todavía tiene Study');
     expect(html).not.toContain('<b>Leo</b> still has');
     expect(html).toContain('Desbloquear</button>');
-    expect(html).toContain('Start zone mode');
+    expect(html).toContain('Empezar el modo zonas');
     expect(buttons(html)).toBe(4); // Unlock, Start, + a parent's Done beside Maya and Nora (C47)
     expect(html.match(/aria-label="Mark all of [^"]+"/g)).toEqual(['aria-label="Mark all of Maya’s zones done"', 'aria-label="Mark all of Nora’s zones done"']);
     // Words AND a lock symbol, never colour alone.
@@ -151,7 +151,7 @@ describe('C45 the kitchen wall', () => {
     const foot: ZoneWallFoot = { ...LOCKED_FOOT, parent: { name: 'Mommy', left: 50 }, controls: ['start'], canUnlock: true, onUnlock: NOOP };
     const html = wall(buzzer(LOCK), END + ZONE_HOLD_MS + 1, foot);
     expect(html).toContain('<b>Mommy</b> is in');
-    expect(html).toContain('Desbloquear</button>');
+    expect(html).toContain('Unlock</button>');
     expect(html).toContain('Start zone mode again');
   });
 
