@@ -66,7 +66,7 @@ describe('ISC-114 · the learn-ahead limit and the congratulations line', () => 
     next = nextCard(db, MAYA, deckId, now);
     expect([next.card?.cardId, next.counts.learn, next.congratulations]).toEqual([card!, 1, false]);
 
-    // Due 20 minutes and a second from now: not served, not counted, and the line shows.
+    // Due 20 minutos y el a second from now: not served, not counted, and the line shows.
     putCardState(db, card!, MAYA, learning(now.now + 20 * MIN + 1000, today));
     next = nextCard(db, MAYA, deckId, now);
     expect(next.card).toBeNull();
@@ -145,7 +145,7 @@ describe('cards the queue skips', () => {
     expect(deckQueue(db, MAYA, deckId, later(now, DAY)).cards.map((c) => c.cardId)).toEqual([cards[1], cards[2], cards[4]]);
   });
 
-  test('a verse waiting in Add a verse gives no card', () => {
+  test('a verse waiting in Agregar un versículo gives no card', () => {
     const db = studyDb();
     const deckId = makeDeck(db, { name: 'Verses', kind: 'verses', options: { newPerDay: 20 } });
     const live = makeVerse(db, { deckId, reference: 'John 1:1', position: 1, pile: { words: 2, whole: true } }).cards;
@@ -192,7 +192,7 @@ describe('ISC-122 (queue half) · only the new store\'s cards', () => {
 });
 
 // ── The study screen's client half (P8a) ─────────────────────────────────────────────
-// The real screen (client/src/screens/remembrall/Study.tsx) in the hook harness, every request it
+// The real screen (client/src/screens/remembrall/Study.tsx) en hook harness, every request it
 // sends handed to the real app signed in as the person (test/fixtures/remembrall-client.ts).
 
 const ALEX = userId('Alex');
@@ -224,12 +224,12 @@ describe('the study screen (client half)', () => {
     return made;
   };
 
-  test('the front shows one button reading Show Answer', async () => {
+  test('the front shows one button reading Mostrar la respuesta', async () => {
     const { h, fv } = open();
     h.signIn(MAYA);
     const s = await h.study(fv.slug);
     const html = s.html();
-    expect(controlsOf(html).filter((c) => c === 'button:Show Answer')).toHaveLength(1);
+    expect(controlsOf(html).filter((c) => c === 'button:Mostrar la respuesta')).toHaveLength(1);
     expect(html).not.toContain('ak-grade');
     expect(textOf(html)).toContain('Front 1');
     expect(textOf(html)).not.toContain('Back 1');
@@ -243,7 +243,7 @@ describe('the study screen (client half)', () => {
     await s.settle();
     const html = s.html();
     expect(gradeLabels(html)).toEqual(['Again', 'Hard', 'Good', 'Easy']);
-    expect(controlsOf(html)).not.toContain('button:Show Answer');
+    expect(controlsOf(html)).not.toContain('button:Mostrar la respuesta');
     expect(textOf(html)).toContain('Front 1 Back 1');
   });
 
@@ -309,8 +309,8 @@ describe('the study screen (client half)', () => {
     s.view().props.onGrade(4);
     await s.settle();
     const html = s.html();
-    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('Congratulations! You have finished this deck for now.');
-    expect(textOf(html)).toBe('Decks Family Verses Congratulations! You have finished this deck for now. Undo');
+    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('¡Felicitaciones! Terminaste este mazo por ahora.');
+    expect(textOf(html)).toBe('Decks Family Verses ¡Felicitaciones! Terminaste este mazo por ahora. Undo');
   });
 
   test('the study screen holds only the allowed text and controls', async () => {
@@ -318,8 +318,8 @@ describe('the study screen (client half)', () => {
     // Maya may not edit a shared card: her screen has no Edit.
     h.signIn(MAYA);
     let s = await h.study(fv.slug);
-    expect(textOf(s.html())).toBe('Family Verses 3 New 0 Learn 0 Due Front 1 Show Answer Undo More');
-    expect(controlsOf(s.html())).toEqual(['button:Show Answer', 'button:Undo', 'button:More']);
+    expect(textOf(s.html())).toBe('Family Verses 3 New 0 Learn 0 Due Front 1 Mostrar la respuesta Undo More');
+    expect(controlsOf(s.html())).toEqual(['button:Mostrar la respuesta', 'button:Undo', 'button:More']);
     s.view().props.onReveal();
     await s.settle();
     s.view().props.onMenu();
@@ -327,9 +327,9 @@ describe('the study screen (client half)', () => {
     const controls = controlsOf(s.html());
     expect(controls.slice(0, 3)).toEqual(['button:<1m Again', 'button:<6m Hard', 'button:<10m Good']);
     expect(controls[3]).toMatch(/^button:\d+d Easy$/);
-    expect(controls.slice(4)).toEqual(['button:Undo', 'button:More', 'button:Bury Card', 'button:Suspend Card', 'button:Reset Card', 'button:Set Due Date']);
+    expect(controls.slice(4)).toEqual(['button:Undo', 'button:More', 'button:Bury Card', 'button:Suspender tarjeta', 'button:Reset Card', 'button:Set Due Date']);
     expect(textOf(s.html())).toMatch(
-      /^Family Verses 3 New 0 Learn 0 Due Front 1 Back 1 <1m Again <6m Hard <10m Good \d+d Easy Undo More Bury Card Suspend Card Reset Card Set Due Date$/,
+      /^Family Verses 3 New 0 Learn 0 Due Front 1 Back 1 <1m Again <6m Hard <10m Good \d+d Easy Undo More Bury Card Suspender tarjeta Reset Card Set Due Date$/,
     );
     s.ui.close();
 
@@ -337,7 +337,7 @@ describe('the study screen (client half)', () => {
     h.signIn(ALEX);
     const went: string[] = [];
     s = await h.study(fv.slug, (to) => went.push(to));
-    expect(controlsOf(s.html())).toEqual(['button:Show Answer', 'button:Undo', 'button:Edit', 'button:More']);
+    expect(controlsOf(s.html())).toEqual(['button:Mostrar la respuesta', 'button:Undo', 'button:Edit', 'button:More']);
     s.view().props.onEdit();
     expect(went).toEqual([`/remembrall/notes/${encodeURIComponent(s.view().props.view.card.note_id)}/edit?deck=${fv.slug}`]);
   });
@@ -363,12 +363,12 @@ describe('the study screen (client half)', () => {
     s.view().props.onGrade(4);
     await s.settle();
     seen.push(s.html());
-    expect(seen[2]).toContain('Not saved');
+    expect(seen[2]).toContain('Sin guardar');
     expect(seen[3]).toContain('Congratulations!');
     for (const html of seen) expect(html).not.toMatch(/<(input|textarea|select)\b|contenteditable|draggable/i);
   });
 
-  test('Space shows the answer, then Space is Good; 1 to 4 grade', async () => {
+  test('Space shows la respuesta, then Space is Good; 1 to 4 grade', async () => {
     const { h, fv } = open(5, 5);
     h.signIn(MAYA);
     const s = await h.study(fv.slug);

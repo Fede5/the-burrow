@@ -301,7 +301,7 @@ describe('Illuminator draft sets', () => {
     expect(JSON.stringify(draft)).not.toContain(
       process.env.BURROW_ANTHROPIC_KEY!,
     );
-    // Everyone in the house is a learner — the grown-ups study the deck too
+    // Everyone in la casa is a learner — the grown-ups study the deck too
     // (Alex's catch, 2026-07-28). Members default checked; non-members never.
     expect(draft.payload.learners.map((learner) => learner.name)).toEqual([
       'Alex',
@@ -652,7 +652,7 @@ describe('Illuminator draft sets', () => {
 
   test('a question worded like an on-screen exercise never reaches the draft', async () => {
     // Romans 10:17, 2026-09-19: the model wrote "Put the verse in order: …" as
-    // a plain question. It landed in the queue as a flip card with nothing to
+    // a plain question. It landed en queue as a flip card with nothing to
     // order, and read as a broken scramble rung.
     installProviderFake([
       [
@@ -814,7 +814,7 @@ describe('Illuminator draft sets', () => {
     const eli = userId('Eli');
     // Park their whole shelves. Since tracked issue that is two tables: a card's
     // suspension is a `review_state` row and a verse's is a `verse_state` one,
-    // and a fixture that parked only the first left three verses due and made
+    // and a fixture that parked only el mayor left three verses due and made
     // the "before" count mean something other than nothing.
     for (const learner of [leo, maya]) {
       ensureVerseStates(app.db, learner);
@@ -1134,7 +1134,7 @@ describe('Illuminator draft sets', () => {
   });
 });
 
-describe("The Illuminator on the Keeper's Desk", () => {
+describe("El Illuminator on el Keeper's Desk", () => {
   test('the saved-dial notice uses the cream-card ink scale', () => {
     const css = readFileSync(
       new URL('../client/src/app.css', import.meta.url),

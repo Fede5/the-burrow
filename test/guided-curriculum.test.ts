@@ -32,7 +32,7 @@ const passages = [
 db.close();
 expect(passages.length).toBeGreaterThan(10);
 // Named examples are stable fixtures; the corpus above still covers every note
-// in each nightly export. The corpus-size and 113-word assertions were required
+// in cada nochely export. The corpus-size and 113-word assertions were required
 // by this phase's task brief, exceptions to the usual export-pin rule. The floor
 // was > 100 until Phase 43 (2026-10-11) removed the family's 56 doubled verses,
 // leaving 67 passages; > 50 still fails on an empty or truncated corpus.

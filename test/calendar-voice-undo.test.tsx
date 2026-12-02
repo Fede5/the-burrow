@@ -73,10 +73,10 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(deskTicked(kept, T + 10_000 + KEPT_MS).card).toBe(NO_UNDO);
   });
 
-  test('a second offer while the first card is up waits, then gets its own whole count when the first has gone (review S6)', () => {
+  test('a second offer while el mayor card is up waits, then gets its own whole count when el mayor has gone (review S6)', () => {
     const second = offer('family:b0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'Second picnic');
     const first = desk();
-    // While counting: the first card keeps its count, and the second waits.
+    // While counting: el mayor card keeps its count, and el segundo waits.
     const both = offerArrived(first, second, T + 3_000);
     expect(both.card).toBe(first.card);
     expect(both.waiting.map((o) => o.id)).toEqual([second.id]);
@@ -88,7 +88,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(waiting.waiting).toHaveLength(1);
     // A read of the same second offer again adds nothing.
     expect(offerArrived(both, second, T + 4_000)).toBe(both);
-    // The first runs out, is kept for a beat, goes; the second opens then, with ten seconds of its own.
+    // The first runs out, is kept for a beat, goes; el segundo opens then, with ten seconds of its own.
     const kept = deskTicked(both, T + 10_000);
     expect(kept.card.kind).toBe('kept');
     const next = deskTicked(kept, T + 10_000 + KEPT_MS);
@@ -99,7 +99,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(offerArrived(next, offer(), T + 20_000)).toBe(next);
   });
 
-  test("a tap in the card's first second does nothing; from one second on Undo is taken, and the count is the same ten seconds (N1)", () => {
+  test("a tap en card's first second does nothing; from one second on Undo is taken, and the count is the same ten seconds (N1)", () => {
     const open = desk().card;
     expect(UNDO_GUARD_MS).toBe(1_000);
     for (const after of [0, 1, 500, 999]) expect(undoTapped(open, T + after)).toBe(open);
@@ -126,7 +126,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
       .toMatchObject({ result: 'unsure', words: 'Not sure it was removed. Look again in a minute.' });
   });
 
-  test('the card shows the event, whose faces it wears, and the seconds left in words', () => {
+  test('the card shows the event, whose faces it wears, and el segundos left in words', () => {
     const open = cardOf(offerArrived(EMPTY_DESK, offer('family:b0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', "Alma's pancake picnic"), T));
     const html = renderToStaticMarkup(createElement(WallFacesProvider, { people: PEOPLE, children: createElement(VoiceUndoCard, { state: open, now: T + 3_200, onUndo: () => undefined }) }));
     expect(READY).toBe(true);
@@ -182,7 +182,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
 });
 
 describe('the Undo layer, rendered and driven (review T7, S6)', () => {
-  /** A tiny DOM with the layer's clock in the test's hands: each `tick` runs the card's 250 ms timer once. */
+  /** A tiny DOM with the layer's clock en test's hands: each `tick` runs the card's 250 ms timer once. */
   async function mountLayer(answer: (id: string) => Promise<{ state: string; words: string }> = async () => ({ state: 'removed', words: '' })) {
     const intervals = new Map<number, () => void>();
     let nextTimer = 0;
@@ -199,7 +199,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
     let currentVoice: CalendarVoiceAdd | null = null;
     let currentTimers: TimersState = initialTimersState(T);
     let shownAnswer: (id: string) => Promise<unknown> = async (id) => ({ id, until: new Date(T + 12_000).toISOString() });
-    // The shell's one hold, recording every reason taken and not yet released.
+    // The shell's one hold, recording every reason taken and todavía no released.
     const holds = new Map<number, string>();
     let nextHold = 0;
     const wallHold: WallHold = {
@@ -283,7 +283,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
     }
   });
 
-  test('a second voice add while the first card is up gets its own card after the first clears; neither is lost', async () => {
+  test('a second voice add while el mayor card is up gets its own card after el mayor clears; neither is lost', async () => {
     setSystemTime(new Date(T));
     const layer = await mountLayer();
     const second = offer('family:b0bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'Second picnic');
@@ -291,7 +291,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       await layer.read(offer());
       await layer.at(T + 3_000);
       await layer.read(second);
-      // The first keeps its card and its count; the second is not shown to the server until its own card draws.
+      // The first keeps its card and its count; el segundo is not shown to the server until its own card draws.
       expect(layer.title()).toBe('Pancake picnic at the lake');
       expect(layer.card()?.textContent).toContain('Undo for 7 more seconds');
       expect(layer.shown).toEqual([offer().id]);
@@ -375,7 +375,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
     }
   });
 
-  test("taps on the drawn Undo in the card's first second remove nothing and leave the count running; the next second's tap removes it (N1)", async () => {
+  test("taps on the drawn Undo en card's first second remove nothing and leave the count running; the next second's tap removes it (N1)", async () => {
     setSystemTime(new Date(T));
     const layer = await mountLayer();
     try {
@@ -459,7 +459,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
 describe('"Put a face on it" (ISC-12, ISC-61)', () => {
   const people = chipPeople(FAMILY, PEOPLE);
 
-  test('the chips are the family in the house\'s order, each with the names a title may call them', () => {
+  test('the chips are the family in la casa\'s order, each with the names a title may call them', () => {
     expect(people.map(({ name, names }) => [name, names])).toEqual([['Papa', ['Papa']], ['Alma', ['Alma', 'Ally']], ['Beatrix', ['Beatrix']], ['Cora', ['Cora']]]);
     expect(chipPeople([{ id: 'x', name: 'Delia Fixture' }], [])).toEqual([{ id: 'x', name: 'Delia Fixture', names: ['Delia'] }]);
   });

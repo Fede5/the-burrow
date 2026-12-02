@@ -21,7 +21,7 @@ const payload = async (call: ReturnType<typeof house>['call']) => {
   return await response.json() as TasksFamilyPayload;
 };
 
-test('family is today on the house clock, in wall order, with counts matching the wall', async () => {
+test('family is today on la casa clock, in wall order, with counts matching the wall', async () => {
   const { call } = house();
   await call('Maya', '/api/m/tasks/marks', 'POST', { task_id: 'task_seed_bed', part: 'morning', done: true });
   const family = await payload(call);
@@ -159,13 +159,13 @@ test('family cards render names, labelled part states, streaks, open work and ho
   expect(html).toContain('Habits'); expect(html).toContain('Zones'); expect(html).toContain('Open');
   expect(html).toContain('Morning'); expect(html).toContain('Evening');
   expect(html).toContain('day streak'); expect(html).toContain('□'); expect(html).toContain('✓');
-  expect(html).toContain('✓ All done today'); expect(html).toContain('Nothing due today');
+  expect(html).toContain('✓ Todo listo por hoy'); expect(html).toContain('Hoy no hay nada para hacer');
   expect(html).toContain(`/tasks/keeper?user=${userId('Nora')}`);
-  expect(html).not.toMatch(/type="checkbox"|Send back|Pardon|Add a task/);
+  expect(html).not.toMatch(/type="checkbox"|Devolver|Pardon|Agregar una tarea/);
   setSystemTime(new Date(instantOf('2026-10-24', '18:00:00')));
   await call('Sam', '/api/m/tasks/send-backs', 'POST', { task_id: 'task_seed_bed', user_id: userId('Maya'), part: 'morning' });
   Object.assign(family, await payload(call)); html = render();
-  expect(html).toContain('↩'); expect(html).toContain('sent back');
+  expect(html).toContain('↩'); expect(html).toContain('devuelta');
 });
 
 test('family lists include a parent when they have tasks due today, after the four kids, and TaskParent ticks today items', async () => {
@@ -191,6 +191,6 @@ test('family lists include a parent when they have tasks due today, after the fo
     onPick: () => {}, onDay: () => {}, onEdit: () => {}, onAdd: () => {}, onRecord: () => {}, onSendBack: () => {},
     onPin: async () => {}, onRead: () => {}, onMark: (item) => marked.push(item.id),
   }));
-  expect(parentHtml).toContain('aria-label="Tick Review house budget · Any time today"');
+  expect(parentHtml).toContain('aria-label="Tick Review house budget · En cualquier momento de hoy"');
   expect(marked).toEqual([]);
 });

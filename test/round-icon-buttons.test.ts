@@ -20,7 +20,7 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 /**
  * Classes that are the subject (last compound) of a rule drawing a circle. A
  * subject made round only inside some scope (`.tasks-faces .btn`) counts only
- * when the class has no unscoped rule of its own: the house's shared `.btn` is
+ * when the class has no unscoped rule of its own: la casa's shared `.btn` is
  * round inside the face row, not everywhere it is used.
  */
 function roundClasses(): Set<string> {

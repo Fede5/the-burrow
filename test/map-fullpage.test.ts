@@ -200,7 +200,7 @@ describe('full page map', () => {
 
   // Alex, 2026-09-30: "the map on the desktop, it's a bit much. It's a bit
   // too big when I'm on the browser. The phone is great." He picked "Fit the
-  // screen": on a desktop the whole floor fits in the window.
+  // screen": on a desktop the whole floor fits en window.
   test('on a desktop the floor fits both the sheet width and the height under the switch', () => {
     const aspect = MAP_HOUSE_BOX.w / MAP_HOUSE_BOX.h;
     expect(MAP_NATIVE_CROP_WIDTH).toBeCloseTo(2048 * MAP_HOUSE_BOX.w / MAP_PLAN.canvas.width, 8);
@@ -243,7 +243,7 @@ describe('full page map', () => {
     expect(base).toContain('width: 100%');
     expect(base).not.toMatch(/dvh|vh/);
     // The plan carries its aspect for the CSS, and the screen measures the
-    // height above the plan in the page or in the wall panel's dialog.
+    // height above the plan en page or en wall panel's dialog.
     const map = source('client/src/screens/Map.tsx');
     expect(map).toContain("'--map-aspect': MAP_HOUSE_BOX.w / MAP_HOUSE_BOX.h");
     expect(map).toContain("setProperty('--map-fit-top'");

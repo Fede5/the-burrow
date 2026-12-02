@@ -1,6 +1,6 @@
-// Verse order (P7b; ISA F7): a parent can move a verse to any place in a deck's order
+// Orden de los versículos (P7b; ISA F7): a parent can move a verse to any place in a deck's order
 // (ISC-69), and a verse moved to the front supplies the next new cards for every person who has new
-// cards left in that deck (ISC-70; behaviour list AB-53, Anki's Reposition New Cards done once for the
+// cards left in that deck (ISC-70; behaviour list AB-53, Anki's Reposition Tarjetas nuevas done once for the
 // house). A move rewrites the verse's place and nothing else: no card or schedule row (ISC-121).
 import { describe, expect, test } from 'bun:test';
 import { tz } from '../server/modules/calendar/time.ts';
@@ -28,7 +28,7 @@ const order = (h: ReturnType<typeof house>) => listVerses(h.db, h.deckId).map((v
 const move = (h: ReturnType<typeof house>, who: string | { token: string }, verseId: unknown, to: unknown) =>
   h.call(who, 'PATCH', '/study/decks/family-verses/order', { verse_id: verseId, to });
 
-/** The verse a queued card belongs to. */
+/** El versículo a queued card belongs to. */
 const verseOf = (h: ReturnType<typeof house>, cardId: string) => getNote(h.db, getCard(h.db, cardId)!.note_id)!.verse_id;
 
 /** Every card and every schedule row, as stored. */
@@ -76,7 +76,7 @@ describe('ISC-69 · a parent can move a verse to any place in a deck\'s order', 
     for (const to of [-1, 5, 1.5, '0', null]) expect((await move(h, ALEX, h.verses[4]!.verseId, to)).status).toBe(400);
     expect((await move(h, ALEX, 'sverse_missing', 0)).status).toBe(404);
     expect((await move(h, ALEX, undefined, 0)).status).toBe(400);
-    // A verse of another deck is not this deck's to move.
+    // Un versículo of another deck is not this deck's to move.
     const other = makeDeck(h.db, { name: 'Recitation', kind: 'verses', members: [MAYA] });
     const stranger = makeVerse(h.db, { deckId: other, reference: 'Luke 2:1', position: 0, pile: { whole: true } });
     expect((await move(h, ALEX, stranger.verseId, 0)).status).toBe(404);
@@ -84,7 +84,7 @@ describe('ISC-69 · a parent can move a verse to any place in a deck\'s order', 
     expect(plain).toBeTruthy();
     expect((await h.call(ALEX, 'PATCH', '/study/decks/catechism/order', { verse_id: h.verses[0]!.verseId, to: 0 })).status).toBe(400);
     expect(order(h)).toEqual(before);
-    // Alex's agent, in the Keeper's lane, moves as Alex and is named as the agent.
+    // Alex's agent, in el Keeper's lane, moves as Alex and is named as the agent.
     const keeper = h.token(ALEX, ['scriptorium:read', 'scriptorium:write', 'scriptorium:keeper']);
     expect((await move(h, { token: keeper.token }, h.verses[4]!.verseId, 0)).status).toBe(200);
     expect(order(h)[0]).toBe('Micah 6:8');
@@ -124,7 +124,7 @@ describe('ISC-70 · a verse moved to the front supplies the next new cards for e
 });
 
 describe('ISC-69 · verse order, the screen (P8b)', () => {
-  /** The verse decks as the screen sees them: five verses of 4 cards each, 6 new a day. */
+  /** El versículo decks as the screen sees them: five verses of 4 cards each, 6 new a day. */
   function screenHouse() {
     const h = studyHouse();
     const deckId = makeDeck(h.db, { name: 'Family Verses', kind: 'verses', members: PEOPLE, options: { newPerDay: 6 } });
@@ -143,9 +143,9 @@ describe('ISC-69 · verse order, the screen (P8b)', () => {
       expect(rows(s.html())).toEqual(['1 Psalm 1:1', '2 Psalm 23:1', '3 John 3:16', '4 Romans 8:28', '5 Micah 6:8', '6 Isaiah 40:31']);
       const text = textOf(s.html());
       expect(text).toContain('6 verses · 20 cards · 4 days at 6 a day');
-      expect(text).toContain('Psalm 1:1 Next new cards 4 cards · day 1');
+      expect(text).toContain('Psalm 1:1 Próximas tarjetas nuevas 4 cards · day 1');
       expect(text).toContain('Psalm 23:1 4 cards · days 1–2');
-      expect(text).toContain('Isaiah 40:31 Waiting for a parent 0 cards');
+      expect(text).toContain('Isaiah 40:31 Esperando a un adulto 0 cards');
 
       await s.press('Move John 3:16 to front');
       expect(h.sent.filter((x) => x.method === 'PATCH')).toMatchObject([
@@ -157,7 +157,7 @@ describe('ISC-69 · verse order, the screen (P8b)', () => {
 
       await s.press('Undo');
       expect(rows(s.html()).slice(0, 3)).toEqual(['1 Psalm 1:1', '2 Psalm 23:1', '3 John 3:16']);
-      expect(textOf(s.html())).toContain('Move undone.');
+      expect(textOf(s.html())).toContain('Cambio deshecho.');
       expect(controlsOf(s.html())).not.toContain('button:Undo');
 
       await s.press('Move Micah 6:8 up');
@@ -187,7 +187,7 @@ describe('ISC-69 · verse order, the screen (P8b)', () => {
     try {
       const s = screen(() => VerseOrder({ slug: 'family-verses', go: () => {} }));
       await s.settle();
-      expect(textOf(s.html())).toBe('Decks Family Verses Verse order Only Daddy or Mommy can change the verse order. You meet new verses in the order they set, at your daily number.');
+      expect(textOf(s.html())).toBe('Decks Family Verses Orden de los versículos Solo Papá o Mamá pueden cambiar el orden de los versículos. Conocés los versículos nuevos en el orden que ellos fijan, según tu número diario.');
       expect(controlsOf(s.html())).toEqual(['a:Decks']);
     } finally {
       h.restore();

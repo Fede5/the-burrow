@@ -1,7 +1,7 @@
 // A cloze card on the new Remembrall's study screen (P8a, ISC-29): the front shows
 // "[...]" where the card's own words are hidden, the back shows those words in bold, and the other
 // clozes of the note read as plain words on both sides, as Anki's stock Cloze type renders them.
-// Bold carries the answer, never colour alone (Alex is colourblind). Card text is invented.
+// Bold carries la respuesta, never colour alone (Alex is colourblind). Card text is invented.
 import { afterEach, describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -36,7 +36,7 @@ describe('ISC-29 · the cloze marker and the bold answer', () => {
     expect(back.match(/<b class="cloze">/g)).toHaveLength(1);
     expect(textOf(back)).toBe('The Lord is my shepherd ; I shall not want .');
 
-    // A hint shows in the brackets, as Anki shows it: [who].
+    // A hint shows en brackets, as Anki shows it: [who].
     expect(face(cloze(1), 'front')).toContain('<b class="cloze">[who]</b>');
     expect(face(cloze(1), 'back')).toContain('<b class="cloze">shepherd</b>');
 
@@ -58,7 +58,7 @@ describe('ISC-29 · the cloze marker and the bold answer', () => {
     expect(s.html()).toContain('<b class="cloze">The Lord</b>');
   });
 
-  test('a Basic card shows its front, then the front over the answer line and the back; a reversed card the other way round', () => {
+  test('a Basic card shows its front, then the front over la respuesta line and the back; a reversed card the other way round', () => {
     const note = { kind: 'basic_reversed' as const, fields: { front: field('<b>Psalm 23:1</b>'), back: field('The Lord is my shepherd') }, pile_kind: null };
     expect(face({ id: 'a', ord: 0, note }, 'front')).toBe('<div class="ak-card" data-side="front"><b>Psalm 23:1</b></div>');
     expect(face({ id: 'a', ord: 0, note }, 'back')).toBe(
@@ -78,7 +78,7 @@ describe('ISC-29 · the cloze marker and the bold answer', () => {
     const front = face({ id: 'p', ord: 0, note }, 'front');
     expect(front).toContain(`<img src="/api/media/${img}" alt=""/>`);
     expect(front).toContain(`<audio controls="" preload="auto" src="/api/media/${snd}" data-autoplay="1"></audio>`);
-    // On the back the question's recording is not played again; the answer's is (Anki's autoplay).
+    // On the back la pregunta's recording is not played again; la respuesta's is (Anki's autoplay).
     const back = face({ id: 'p', ord: 0, note }, 'back');
     expect(back.match(/data-autoplay="1"/g)).toHaveLength(1);
     expect(back.indexOf('data-autoplay')).toBeGreaterThan(back.indexOf('<hr id="answer"/>'));

@@ -45,7 +45,7 @@ function buttons(node: ReactNode): ReactElement<TestProps>[] {
   return elements(node).filter((element) => element.type === 'button');
 }
 
-describe('The Remembrall answers a verse by note and a card by id', () => {
+describe('El Remembrall answers a verse by note and a card by id', () => {
   test('the frozen browser-fixture renders still match what the real renderer emits', () => {
     // The browser bundle cannot carry the ESV corpus, so its two cards are a
     // frozen copy. This is the guard that keeps the copy honest.
@@ -94,7 +94,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
     }
     // It reads the passage whole, says the reference, and asks nothing.
     expect(html).toContain('Hebrews 1:3-4');
-    expect(html).toContain('read it out loud');
+    expect(html).toContain('leelo en voz alta');
     expect(html).toContain('Being made so much better than the angels');
 
     // `shown` cannot change a rung that asks nothing — there is nothing to
@@ -273,7 +273,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
         overflow: 0,
         rung: 'read',
         answerTargets: [
-          { label: 'Back to the Burrow', width: 44, height: 44 },
+          { label: 'Volver a La Madriguera', width: 44, height: 44 },
           { label: 'Ready', width: 300, height: 45 },
         ],
         otherTargets: [{ label: '⋯ More', width: 80, height: 36 }],
@@ -334,7 +334,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
         smallText: [...read.smallText, { where: 'grades>span', px: 9 }],
         smallestFontPx: 9,
         answerTargets: [
-          { label: 'Back to the Burrow', width: 44, height: 44 },
+          { label: 'Volver a La Madriguera', width: 44, height: 44 },
           ...['Again', 'Hard', 'Good', 'Easy'].map((label) => ({
             label,
             width: 70,
@@ -353,7 +353,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
       overflow: 0,
       rung: 'read',
       answerTargets: [
-        { label: 'Back to the Burrow', width: 44, height: 44 },
+        { label: 'Volver a La Madriguera', width: 44, height: 44 },
         { label: 'Ready', width: 300, height: 45 },
       ],
       otherTargets: [],

@@ -41,7 +41,7 @@ function land(address: string, value: unknown): void {
   expect(landed(t!, JSON.stringify(value))).toBe('deliver');
 }
 const copyOf = (address: string): unknown => kept(() => call<unknown>(address));
-/** The one held send for this url and method, newest first, so a test answers exactly the request it means. */
+/** The one held send for this url and method, las más nuevas primero, so a test answers exactly the request it means. */
 function find(url: string, method = 'GET'): Sent {
   const found = [...sent].reverse().find((s) => s.url === url && s.method === method);
   if (!found) throw new Error(`no ${method} ${url} was sent; sent: ${sent.map((s) => `${s.method} ${s.url}`).join(', ')}`);
@@ -249,7 +249,7 @@ describe('on screen, opened cold', () => {
     } finally { stop(); }
   });
 
-  test('a page opened cold: a 500 re-read keeps the content and raises the line with the time of the answer showing', async () => {
+  test('a page opened cold: a 500 re-read keeps the content and raises the line with the time of la respuesta showing', async () => {
     let clock = Date.parse('2026-11-12T15:00:00Z');
     freshDocument(() => clock);
     openAs(STAMP.a);

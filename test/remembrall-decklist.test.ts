@@ -3,7 +3,7 @@
 // (ISC-19), Anki's actions (ISC-16, the server half; the layout test is the client's), and who may
 // edit a deck's cards (ISC-32, ISC-96). Every study route sleeps until the switch (409 not_switched).
 import { describe, expect, test } from 'bun:test';
-// The app (and with it the module registry) loads before any one module's file, as in the server.
+// The app (and with it the module registry) loads before any one module's file, as en server.
 import { SAM, LEO, MAYA, ALEX, NORA, routeHouse, studyRowCounts } from './fixtures/remembrall-routes.ts';
 import type { Actor, User } from '../server/auth.ts';
 import { getUser } from '../server/actor.ts';
@@ -115,7 +115,7 @@ describe('ISC-19 · a person who studies no deck sees one line with a link to Br
 });
 
 describe('ISC-16 · Anki\'s deck-list actions (server half)', () => {
-  test('the payload carries Create Deck beneath the list and Browse and Stats in the top bar', async () => {
+  test('the payload carries Create Deck beneath the list and Browse and Stats en top bar', async () => {
     const h = house();
     const { body } = await h.call(MAYA, 'GET', '/study/decks');
     expect(body.actions).toEqual({
@@ -143,7 +143,7 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
       }),
     );
 
-  test('Create Deck sits beneath the list, Browse and Stats in the top bar', async () => {
+  test('Create Deck sits beneath the list, Browse and Stats en top bar', async () => {
     const h = house();
     const html = list((await h.call(MAYA, 'GET', '/study/decks')).body);
     // Every control on the deck list, in page order: the top bar, one row per deck, then Create Deck.
@@ -168,10 +168,10 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
     // Create Deck opens Anki's one question, the new deck's name, beneath the list.
     const form = list((await h.call(MAYA, 'GET', '/study/decks')).body, [], { name: '', error: null, sending: false });
     expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancel', 'button:OK']);
-    expect(textOf(form)).toContain('New deck name');
+    expect(textOf(form)).toContain('Nombre del mazo nuevo');
   });
 
-  test('Browse and Stats in the top bar open the Browse and Stats screens (P8b)', async () => {
+  test('Browse and Stats en top bar open the Browse and Stats screens (P8b)', async () => {
     const h = studyHouse();
     h.deck('Family Verses', [MAYA, ALEX], 'verses');
     h.deck('Catechism', [MAYA]);
@@ -189,12 +189,12 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
         await s.settle();
         return textOf(s.html());
       };
-      // Browse: every deck in the house, each with its start or stop control.
+      // Browse: todos los mazos de la casa, each with its start or stop control.
       const browse = await open('/remembrall/browse');
       expect(browse).not.toContain('not built yet');
       expect(browse).toContain('Catechism');
       expect(browse).toContain('Family Verses');
-      expect(browse).toContain('Stop studying');
+      expect(browse).toContain('Dejar de estudiar');
       // Stats: the parents' page, with the girl who studies.
       const stats = await open('/remembrall/stats');
       expect(stats).not.toContain('not built yet');

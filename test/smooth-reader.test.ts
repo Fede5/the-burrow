@@ -120,7 +120,7 @@ describe('never-stale', () => {
   test('the frozen list in kept.ts equals the fixture, rule for rule, and the corpus is not empty', () => {
     const inSource = neverKeptInSource();
     const inFixture = fixture.rules.map(({ why: _why, ...rule }) => rule);
-    console.log(`never-kept rules: ${inSource.length} in kept.ts, ${inFixture.length} in the fixture`);
+    console.log(`never-kept rules: ${inSource.length} in kept.ts, ${inFixture.length} en fixture`);
     expect(inSource.length).toBeGreaterThan(20);
     expect(inSource).toEqual(inFixture);
   });
@@ -439,12 +439,12 @@ async function baseCall(path: string, response: Response): Promise<unknown> {
   const res = response;
   const text = await res.text();
   const body = text ? JSON.parse(text) : null;
-  if (!res.ok) throw new ApiError(res.status, body?.message ?? 'something went wrong', body?.error, body);
+  if (!res.ok) throw new ApiError(res.status, body?.message ?? 'algo salió mal', body?.error, body);
   return body;
 }
 function bodies(status: number): Array<[string, () => Response]> {
   return [
-    ['a JSON body', () => json({ message: 'sign in again', error: 'auth' }, status)],
+    ['a JSON body', () => json({ message: 'iniciar sesión again', error: 'auth' }, status)],
     ['an HTML body', () => answer('<html><body>Access</body></html>', { status, headers: { 'content-type': 'text/html' } })],
     ['an empty body', () => answer('', { status })],
     ['a body whose read throws', () => answer(new ReadableStream({ start(controller) { controller.error(new Error('the body broke')); } }), { status })],
@@ -686,7 +686,7 @@ describe('visits', () => {
     expect(sent.length).toBe(1);                                        // capture sent nothing
   });
 
-  test('after a write elsewhere, a page handed out recently is re-read once in the background, not counted', async () => {
+  test('after a write elsewhere, a page handed out recently is re-read once en background, not counted', async () => {
     openAs(STAMP.a);
     land('/api/m/grocery/state', { items: ['old'] });
     beginVisit('/grocery');

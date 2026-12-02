@@ -293,7 +293,7 @@ describe('sign-in screen', () => {
         name: 'password',
         autoComplete: 'current-password',
       },
-      submitText: 'Come in',
+      submitText: 'Entrar',
     });
   });
 

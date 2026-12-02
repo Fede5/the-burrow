@@ -81,8 +81,8 @@ describe('ISC-73 · her task shows done once all her decks are finished, with no
   });
 });
 
-describe('ISC-74 · not done while a card is left; once ticked it stays ticked', () => {
-  test('task not done with a card left, and stays done when cards are added later that day', async () => {
+describe('ISC-74 · no hecha while a card is left; once ticked it stays ticked', () => {
+  test('task no hecha with a card left, and stays done when cards are added later that day', async () => {
     const h = launch();
     studyDeck(h.db, MAYA, h.recitation.deckId, h.now(), () => 4);
     // One Family Verses card answered, two left.
@@ -105,7 +105,7 @@ describe('ISC-75 · the task is on her kitchen wall list with her other tasks', 
     expect(added.status).toBe(200);
     const board = await h.json('Maya', '/api/panel/m/tasks/today');
     const items = board.body.lists.find((p: any) => p.id === MAYA).items as any[];
-    // Beside her other tasks (the house's seeded ones and the one just written).
+    // Beside her other tasks (la casa's seeded ones and the one just written).
     expect(items.filter((i) => ['Feed the cat', 'Remembrall'].includes(i.name)).map((i) => i.name).sort()).toEqual(['Feed the cat', 'Remembrall']);
     expect(items.length).toBeGreaterThan(3);
     expect(items.find((i) => i.id === REMEMBRALL_HABIT_ID)).toMatchObject({ done: false, habit: true, flame: false });
@@ -148,19 +148,19 @@ describe('ISC-76 · the streak counts her consecutive days done, shown like her 
 });
 
 describe('ISC-77 · tapping the task opens the Remembrall', () => {
-  test('tapping the task opens the Remembrall: its box and its Up next button go to the deck list', async () => {
+  test('tapping the task opens the Remembrall: its box and its Lo que sigue button go to the deck list', async () => {
     const h = launch();
     const item: TaskItem = await h.habit('Maya');
     expect(item.href).toBe(scriptorium.nav.href);
     expect(item.href).toBe('/remembrall');
     const today: TasksToday = { day: item.day, current_part: 'morning', user_id: MAYA, read_aloud: false, items: [item] };
     const html = renderToStaticMarkup(createElement(TasksListView, { today, actions: { onMark: noop, onHear: noop } }));
-    // Up next: one link to the Remembrall, never a Done button that would tick it.
-    expect(html).toContain('<a class="btn tasks-main" href="/remembrall">Open the Remembrall</a>');
-    expect(html).not.toContain('Done ✓');
+    // Lo que sigue: one link to the Remembrall, never a Done button that would tick it.
+    expect(html).toContain('<a class="btn tasks-main" href="/remembrall">Abrir el Remembrall</a>');
+    expect(html).not.toContain('Listo ✓');
     const row = renderToStaticMarkup(createElement(TaskRow, { item, readAloud: true, actions: { onMark: noop, onHear: noop } }));
     expect(row).toContain('href="/remembrall"');
-    expect(row).toContain('aria-label="Open Remembrall · not done yet · ticks itself"');
+    expect(row).toContain('aria-label="Open Remembrall · todavía no está hecho · ticks itself"');
     expect(row).not.toContain('<button');
     // At the kitchen wall the box shows the state in words and leads nowhere.
     const wall = renderToStaticMarkup(createElement(TaskRow, { item: { ...item, done: true }, readAloud: false, actions: { onMark: noop, onHear: noop }, links: false }));
@@ -201,7 +201,7 @@ describe('ISC-94 · the Remembrall task cannot be ticked by hand', () => {
 });
 
 describe('ISC-111 · her task counts only answers she gave herself', () => {
-  test('her task after a parent or an agent answers her cards stays not done, streak unchanged', async () => {
+  test('her task after a parent or an agent answers her cards stays no hecha, streak unchanged', async () => {
     const h = launch();
     const yesterday = shiftDay(todayOf(h.now()), -1);
     recordFinishedDay(h.db, { userId: MAYA, day: yesterday, kind: 'nothing_due', answerRow: null, at: `${yesterday}T12:00:00.000Z` });
@@ -217,7 +217,7 @@ describe('ISC-111 · her task counts only answers she gave herself', () => {
 });
 
 describe('ISC-112 · one stored, exported Remembrall row per finished day, read by the task', () => {
-  test('who the automatic tick is recorded as: the answer that finished her day, never a Tasks mark', async () => {
+  test('who the automatic tick is recorded as: la respuesta that finished her day, never a Tasks mark', async () => {
     const h = launch();
     studyDeck(h.db, MAYA, h.verses.deckId, h.now(), () => 4);
     studyDeck(h.db, MAYA, h.recitation.deckId, h.now(), () => 4);
@@ -260,7 +260,7 @@ describe('ISC-112 · one stored, exported Remembrall row per finished day, read 
 });
 
 describe('ISC-113 · a day with nothing to study for her shows done', () => {
-  test('task on a day with no cards for her is done, written once on the first read', async () => {
+  test('task on a day with no cards for her is done, written once on el mayor read', async () => {
     const h = launch();
     const today = todayOf(h.now());
     // Yesterday she learned every card (Easy: each a review some days out), so nothing is due today.

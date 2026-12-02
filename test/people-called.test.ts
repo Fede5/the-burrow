@@ -86,7 +86,7 @@ function household() {
 const rosterNames = (roster: { id: string; name: string }[]) =>
   Object.fromEntries(roster.map((person) => [person.id, person.name]));
 
-test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its own field and restored', async () => {
+test('ISC-28: the called word is seeded, set at el Keeper desk, exported as its own field and restored', async () => {
   const { app, call, as } = household();
   const desk = await call(as(ALEX), 'GET', '/admin/people');
   const words = Object.fromEntries(desk.map((p: any) => [p.id, [p.pronoun, p.called]]));
@@ -128,7 +128,7 @@ test('ISC-28: the called word is seeded, set at the Keeper desk, exported as its
   }
 });
 
-test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a guest has neither field', () => {
+test('ISC-28 desk: el Keeper desk edits a person\'s pronoun and called word; a guest has neither field', () => {
   const alex: AdminPerson = {
     id: ALEX, name: 'Alex', username: 'alex', glyph: '👤', role: 'admin', auth_kind: 'password', slug: 'alex',
     birthday: null, blurb: null, sort: 1, has_secret: true, locked: false, disabled_at: null, grants: [],
@@ -137,13 +137,13 @@ test('ISC-28 desk: the Keeper desk edits a person\'s pronoun and called word; a 
   const form = formFrom(alex);
   expect([form.pronoun, form.called]).toEqual(['him', 'Daddy']);
   const html = renderToStaticMarkup(createElement(PersonFields, { value: form, onChange: () => {}, includeSecret: false, guest: false }));
-  expect(html).toContain('Prayed for as');
-  expect(html).toContain('<option value="him" selected="">him (he)</option>');
-  expect(html).toContain('The kids call them');
+  expect(html).toContain('Se reza por');
+  expect(html).toContain('<option value="him" selected="">él</option>');
+  expect(html).toContain('Los chicos le dicen');
   expect(html).toContain('value="Daddy"');
   const guestHtml = renderToStaticMarkup(createElement(PersonFields, { value: form, onChange: () => {}, includeSecret: false, guest: true }));
-  expect(guestHtml).not.toContain('Prayed for as');
-  expect(guestHtml).not.toContain('The kids call them');
+  expect(guestHtml).not.toContain('Se reza por');
+  expect(guestHtml).not.toContain('Los chicos le dicen');
   expect(personDraft({ ...form, called: '  ' })).toMatchObject({ pronoun: 'him', called: null });
   expect(personDraft({ ...form, called: ' Daddy ' })).toMatchObject({ called: 'Daddy' });
 });
@@ -295,7 +295,7 @@ test('ISC-48 matrix: the called word is render-only and composes with the guest 
     const shared = adders(await call(who, 'GET', '/m/grocery/state'));
     expect(shared['Fixture __matrix_eggs__'], label).toBe(parents[0]);
     // The guest mask still applies first: only the guest reads her own name.
-    expect(shared['Fixture __matrix_tea__'], label).toBe(kind === 'guest' ? 'Visiting Nana' : 'the house');
+    expect(shared['Fixture __matrix_tea__'], label).toBe(kind === 'guest' ? 'Visiting Nana' : 'la casa');
     cells += 6;
   }
 

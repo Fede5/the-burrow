@@ -40,7 +40,7 @@ describe('ISC-357 pinned mobile navigation (five slots since the 2026-09-26 rede
   test('the open sheet lists every server navigation entry, each with a drawn icon', () => {
     const html = renderMobileNav('/', true);
     expect(html).toContain('class="family-more-backdrop"');
-    expect(html).toContain('aria-label="Swipe down or tap to close the More menu"');
+    expect(html).toContain('aria-label="Deslizá hacia abajo o tocá para cerrar el menú Más"');
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     const sheet = html.slice(html.indexOf('class="family-more-nav"'));

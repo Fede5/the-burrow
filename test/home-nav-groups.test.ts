@@ -33,7 +33,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
   });
   test('Today on top, then the family groups in order, Keeper apart for admins', () => {
     const { groups, keeper } = groupNavigation(ADMIN_NAV);
-    expect(groups.map((group) => group.title)).toEqual([null, 'Scripture & memory', 'The house', 'Together']);
+    expect(groups.map((group) => group.title)).toEqual([null, 'Escritura y memoria', 'La casa', 'Together']);
     expect(groups[0]!.items.map(navLabel)).toEqual(['Today']);
     expect(groups[1]!.items.map(({ href }) => href)).toEqual(['/remembrall']);
     expect(groups[2]!.items.map(({ href }) => href)).toEqual(['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings']);
@@ -45,7 +45,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
   test('a member gets the same groups and no Keeper door at all', () => {
     const { groups, keeper } = groupNavigation(MEMBER_NAV);
     expect(keeper).toBeNull();
-    expect(groups.map((group) => group.title)).toEqual([null, 'Scripture & memory', 'The house', 'Together']);
+    expect(groups.map((group) => group.title)).toEqual([null, 'Escritura y memoria', 'La casa', 'Together']);
     expect(MEMBER_NAV.some(({ href }) => href === '/wall-settings')).toBe(false);
     expect(navIcon('/wall-settings')).toBe('tv');
     expect(navHrefIsActive('/wall-settings', '/wall-settings')).toBe(true);
@@ -63,7 +63,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
       .map((group) => renderToStaticMarkup(createElement(SideGroup, { group, active: (href: string) => href === '/', go: () => undefined })))
       .join('');
     expect(html.length).toBeGreaterThan(0);
-    for (const title of ['Scripture &amp; memory', 'The house', 'Together']) {
+    for (const title of ['Scripture &amp; memory', 'La casa', 'Together']) {
       expect(html).toContain(`<p class="navgroup-title" aria-hidden="true">${title}</p>`);
     }
     const doors = groups.flatMap((group) => group.items);
@@ -72,7 +72,7 @@ describe('ISC-18 the desk sidebar, grouped', () => {
     expect(html).toContain('href="/" class="on" aria-current="page"');
   });
 
-  test('App hangs the Keeper door in the sidebar foot, not among the family groups', () => {
+  test('App hangs el Keeper door en sidebar foot, not among the family groups', () => {
     const app = source('client/src/App.tsx');
     expect(app).toContain('const { groups: navGroups, keeper: keeperNav } = groupNavigation(visibleNav);');
     expect(app).toMatch(/<div className="side-foot">\s*\{keeperNav \?/);
@@ -118,8 +118,8 @@ describe('ISC-19 the phone bar: five slots, short words, the same for everyone',
   });
 });
 
-describe('ISC-20 every module in the registry keeps a door', () => {
-  test('every registry module hangs in the sidebar groups, and in the More sheet', () => {
+describe('ISC-20 every module en registry keeps a door', () => {
+  test('every registry module hangs en sidebar groups, and en More sheet', () => {
     expect(MODULES.length).toBe(8);
     const desk = groupNavigation(ADMIN_NAV);
     const deskHrefs = new Set([...desk.groups.flatMap((group) => group.items), ...(desk.keeper ? [desk.keeper] : [])].map(({ href }) => href));

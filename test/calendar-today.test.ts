@@ -177,7 +177,7 @@ const NOT_CONNECTED: CalendarDayView = {
   feeds: UNCONNECTED_FEEDS,
 };
 
-/** The Calendar's Today row in the home page's house card (the 2026-09-26 redesign). */
+/** El Calendario's Today row en home page's house card (the 2026-09-26 redesign). */
 function homeHtml(view: CalendarDayView | null, now: Date = NOW): string {
   return renderToStaticMarkup(
     createElement(HomeHouse, { calendar: view, telly: null, tellyHref: '/telly', go: NOOP, now }),
@@ -236,8 +236,8 @@ const COLOUR_RULES = [
   ['ground sync line', /\.cal-sync-ground\s*\{([^}]*)\}/],
 ] as const;
 
-describe('The Calendar · today on the home screen, the pill, and the kitchen panel', () => {
-  test("the house card's Today row leads with the pill, then all-day before timed, in the two feed inks", () => {
+describe('El Calendario · today on the home screen, the pill, and the kitchen panel', () => {
+  test("la casa card's Today row leads with the pill, then all-day before timed, en two feed inks", () => {
     const html = homeHtml(DAY);
 
     expect(html.length).toBeGreaterThan(0);
@@ -269,16 +269,16 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // Clock labels are the server's; an all-day event says so instead.
     expect(html).toContain('>2:00 PM<');
     expect(html).toContain('>5:00 PM<');
-    expect(html).toContain('>all day<');
+    expect(html).toContain('>todo el día<');
 
     // A timed event with no clock label makes no claim about when it is —
-    // it never borrows "all day" from the events that really are.
+    // it never borrows "todo el día" from the events that really are.
     const unlabelled = homeHtml({
       ...DAY,
       events: [{ ...FAMILY_TIMED, start_label: null }],
     });
     expect(unlabelled).toContain('Soccer practice');
-    expect(unlabelled).not.toContain('all day');
+    expect(unlabelled).not.toContain('todo el día');
     expect(unlabelled).not.toContain('cal-when');
 
     // A read-only mirror: nothing on this row is a control of its own.
@@ -323,14 +323,14 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const absent = homeHtml(null);
 
     // Connected with nothing on it still says whether Dad is free.
-    expect(empty).toContain('Nothing on the calendar today');
+    expect(empty).toContain('Hoy no hay nada en el calendario');
     expect(empty).toContain('Dad is free');
-    expect(empty).not.toContain("The Calendar isn't connected yet");
+    expect(empty).not.toContain("El Calendario todavía no está conectado");
 
     // Nobody has wired a feed: one quiet line, no pill, no list, no alarm.
-    expect(unconnected).toContain('The Calendar isn&#x27;t connected yet');
+    expect(unconnected).toContain('El Calendario isn&#x27;t connected yet');
     expect(unconnected).toContain('data-cal-state="not_connected"');
-    expect(unconnected).not.toContain('Nothing on the calendar today');
+    expect(unconnected).not.toContain('Hoy no hay nada en el calendario');
     expect(unconnected).not.toContain('data-cal-pill=');
     expect(unconnected).not.toContain('role="alert"');
     expect(unconnected).not.toMatch(/error|failed|problem|could not/i);
@@ -364,7 +364,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(stale).not.toContain('synced ');
     expect(expectedClock).toMatch(/^\d{1,2}:\d{2}\s?(AM|PM)$/);
 
-    expect(never).toContain('never synced');
+    expect(never).toContain('todavía no se sincronizó');
     expect(never).not.toContain('last checked');
     expect(never).not.toContain('min ago');
 
@@ -376,21 +376,21 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
       `last checked ${otherClock}`,
     );
 
-    expect(calendarSyncLine({ synced_at: null, stale: false })).toBe('never synced');
-    expect(calendarSyncLine({ synced_at: 'not a date', stale: false })).toBe('never synced');
+    expect(calendarSyncLine({ synced_at: null, stale: false })).toBe('todavía no se sincronizó');
+    expect(calendarSyncLine({ synced_at: 'not a date', stale: false })).toBe('todavía no se sincronizó');
     expect(calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, NOW)).toBe(
       'synced 4 min ago',
     );
     expect(
       calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, new Date(SYNCED_AT)),
-    ).toBe('synced just now');
+    ).toBe('sincronizado recién');
     expect(calendarSyncLine({ synced_at: SYNCED_AT, stale: true }, NOW)).toBe(
       `last checked ${expectedClock}`,
     );
     // A clock that has run backwards is not a reason to claim the future.
     expect(
       calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, new Date('2026-08-29T19:00:00.000Z')),
-    ).toBe('synced just now');
+    ).toBe('sincronizado recién');
   });
 
   test('the wall shows the same day, headed by the pill, and nothing when there is no block', () => {
@@ -399,7 +399,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const unconnectedWall = panelHtml(NOT_CONNECTED);
 
     expect(wall.length).toBeGreaterThan(0);
-    expect(wall).toContain('<section class="cal-panel" aria-label="The Calendar">');
+    expect(wall).toContain('<section class="cal-panel" aria-label="El Calendario">');
     expect(wall).toContain('cal-pill cal-pill-ground');
     expect(wall).toContain('Dad is busy until 3:00 PM');
     expect(wall).toContain('Nora turns nine');
@@ -415,9 +415,9 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(wall).not.toContain('<input');
     expect(wall).not.toContain('data-href');
 
-    expect(emptyWall).toContain('Nothing on the calendar today');
+    expect(emptyWall).toContain('Hoy no hay nada en el calendario');
     expect(emptyWall).toContain('Dad is free');
-    expect(unconnectedWall).toContain('The Calendar isn&#x27;t connected yet');
+    expect(unconnectedWall).toContain('El Calendario isn&#x27;t connected yet');
     expect(unconnectedWall).not.toContain('data-cal-pill=');
 
     expect(panelHtml(null)).toBe('');
@@ -516,7 +516,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // The contract, untouched, is what both surfaces read.
     expect(apiSource).toContain('calendar?: CalendarDayView;');
 
-    // One responsive tree since 2026-09-26: the day is the first row of the
+    // One responsive tree since 2026-09-26: the day is el mayor row of the
     // house card, drawn by the same body the wall uses.
     expect(homeSource.match(/calendar=\{widgets\.calendar \?\? null\}/g) ?? []).toHaveLength(1);
     expect(homeSource.match(/<CalendarDayBody view=\{calendar\} surface="card"/g) ?? []).toHaveLength(1);
@@ -547,7 +547,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(css.length).toBeGreaterThan(0);
     expect(COLOUR_RULES.length).toBe(8);
-    // The house card that holds the day paints cream and sets card ink (home.css).
+    // La casa card that holds the day paints cream and sets card ink (home.css).
     expect(source('client/src/home.css')).toMatch(/\.home-hrow\s*\{[^}]*color:\s*var\(--ink\)/s);
     for (const [label, pattern] of COLOUR_RULES) {
       const body = css.match(pattern)?.[1];
@@ -557,7 +557,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     }
 
     // Cream-card ink and jewel-ground ink both appear; neither scale is used alone.
-    // (The row's own --ink moved to .home-hrow with the house card, checked above.)
+    // (The row's own --ink moved to .home-hrow with la casa card, checked above.)
     expect(css).toContain('var(--ink-2)');
     expect(css).toContain('var(--on-bg-2)');
     expect(css).toContain('var(--on-bg-3)');

@@ -3,7 +3,7 @@
  * keeps beside its payloads is bounded or pruned with them (ISC-37), a day change leaves none behind, and no ticket
  * still outstanding is made unsafe by the pruning.
  *
- * The scenario is the audit's: a wall display paging through Calendar windows all day, one visit, thousands of
+ * The scenario is the audit's: a wall display paging through Calendar windows todo el día, one visit, thousands of
  * distinct addresses. `keptRecordSizes()` is the store's own count of every record it keeps, numbers only. Data here is
  * invented.
  */
@@ -139,7 +139,7 @@ describe('bounds', () => {
     wrote('/api/m/grocery/items', 'POST');
     expect(keptRecordSizes().perAddressTotal).toBeGreaterThan(100);       // the corpus is not empty
     clock = Date.parse('2026-11-13T06:30:00Z');                           // 00:30 the next house day; no timer ran
-    await call<unknown>('/api/m/grocery/state');                         // the first read of the new day
+    await call<unknown>('/api/m/grocery/state');                         // el mayor read of the new day
     const sizes = keptRecordSizes();
     console.log(JSON.stringify(sizes));
     expect(keptStats().entries).toBe(1);

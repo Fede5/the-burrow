@@ -87,7 +87,7 @@ async function mount(component: typeof PaySection | typeof GiveSection | typeof 
 
 describe('a re-read that fails after the page has loaded stops the page (digest #4)', () => {
   test('the old numbers are no longer live, the failure is said, and what the tap did is still said', async () => {
-    on(`GET ${FAMILY_PATH}`, { kind: 'json', value: family({ t1: 2, t2: 1 }) }, { kind: 'json', value: { message: 'The house is busy.' }, status: 500 });
+    on(`GET ${FAMILY_PATH}`, { kind: 'json', value: family({ t1: 2, t2: 1 }) }, { kind: 'json', value: { message: 'La casa is busy.' }, status: 500 });
     on('PUT /api/m/tasks/koin/pay/t1', { kind: 'json', value: { id: 't1', pays: 3 } });
     const page = await mount(PaySection);
     try {
@@ -96,8 +96,8 @@ describe('a re-read that fails after the page has loaded stops the page (digest 
       expect(sent.filter((s) => s.method === 'PUT').map((s) => s.body)).toEqual([{ koin: 3 }]);
       // The re-read failed: no control is left to send the next change from the old 2.
       expect(page.button('Pay more for Water the made-up fern')).toBeNull();
-      expect(page.text()).toContain('The house is busy.');
-      expect(page.text()).toContain('Go back and open it again');
+      expect(page.text()).toContain('La casa is busy.');
+      expect(page.text()).toContain('Volver and open it again');
       expect(page.text()).toContain('Water the made-up fern pays 3 Koin from the next tick.');
     } finally {
       await page.done();
@@ -114,7 +114,7 @@ describe('one change at a time on what jobs pay (digest #54)', () => {
       await page.tap('Pay more for Water the made-up fern');
       expect(page.disabled('Pay more for Water the made-up fern')).toBe(true);
       expect(page.disabled('Pay more for Feed the made-up goldfish')).toBe(true);
-      // A tap that lands anyway (the screen not yet drawn) sends nothing and frees nothing.
+      // A tap that lands anyway (the screen todavía no drawn) sends nothing and frees nothing.
       await page.tap('Pay more for Feed the made-up goldfish');
       expect(page.disabled('Pay more for Water the made-up fern')).toBe(true);
       expect(sent.filter((s) => s.method === 'PUT').map((s) => s.url)).toEqual(['/api/m/tasks/koin/pay/t1']);
@@ -203,7 +203,7 @@ describe('a hand entry keeps its key until something about it changes (digest #5
 });
 
 describe('ShopSection reloads the live price list after ambiguous create failures and on Back', () => {
-  test('ambiguous create failure triggers a reload, and Back to the price list always reads fresh state', async () => {
+  test('ambiguous create failure triggers a reload, and Volver a la lista de precios always reads fresh state', async () => {
     const created: KoinFamily = {
       ...family({ t1: 2, t2: 1 }),
       shop: [{ id: 'i1', name: 'A made-up popcorn night', picture: 'popcorn', price: 15 }],
@@ -212,7 +212,7 @@ describe('ShopSection reloads the live price list after ambiguous create failure
     on('POST /api/m/tasks/koin/items', { kind: 'lost' });
     const page = await mount(ShopSection);
     try {
-      await page.tap('Add a thing');
+      await page.tap('Agregar algo');
       const reactProps = (el: TinyElement) => Object.entries(el).find(([key]) => key.startsWith('__reactProps$'))![1] as { type?: string; onChange: (e: unknown) => void };
       const inputs = dom.container.querySelectorAll('input');
       const { act } = await import('react');
@@ -222,11 +222,11 @@ describe('ShopSection reloads the live price list after ambiguous create failure
       });
       const picBtn = dom.container.querySelectorAll('button').find((b) => (b.getAttribute('class') ?? '').includes('koin-picture') && !!b.querySelector('[data-picture="popcorn"]'))!;
       await act(async () => { (Object.entries(picBtn).find(([k]) => k.startsWith('__reactProps$'))![1] as { onClick: () => void }).onClick(); });
-      await page.tap('Put it in the shop');
+      await page.tap('Poner en la tienda');
       expect(page.text()).toContain('not sure');
       const readsBeforeBack = sent.filter((s) => s.method === 'GET' && s.url === FAMILY_PATH).length;
       expect(readsBeforeBack).toBe(2);
-      await page.tap('Back to the price list');
+      await page.tap('Volver a la lista de precios');
       const readsAfterBack = sent.filter((s) => s.method === 'GET' && s.url === FAMILY_PATH).length;
       expect(readsAfterBack).toBe(3);
       expect(page.text()).toContain('A made-up popcorn night');

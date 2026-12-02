@@ -185,7 +185,7 @@ describe('the seam for the year rail, a year page and a whole day (C42, C43, C44
     const h = await house();
     const library = await h.json<PensieveLibrary>('/api/m/pensieve/years');
     expect(library.status).toBe('ok');
-    expect(librarySubtitle(library)).toBe(`The family’s photos · ${library.first} to today`);
+    expect(librarySubtitle(library)).toBe(`Las fotos de la familia · ${library.first} to today`);
     expect(library.years.map((entry) => entry.year)).toEqual([...library.years.map((entry) => entry.year)].sort((a, b) => b - a));
     const year = await h.json<PensieveYearPage>(`/api/m/pensieve/year/${library.years.at(-1)!.year}`);
     const day = await h.json<PensieveDay>('/api/m/pensieve/today/2012');
