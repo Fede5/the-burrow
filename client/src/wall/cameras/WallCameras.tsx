@@ -8,14 +8,28 @@ export const CAMERA_STILL_MS = 3_000;
 /** The panel's still and live routes, wall networks only (the server's panelDevice rule). */
 export const cameraStill = (entityId: string, tick: number) =>
   `/api/panel/m/map/snapshot/${encodeURIComponent(entityId)}?t=${tick}`;
-export const cameraLive = (entityId: string) =>
-  `/api/panel/m/map/stream/${encodeURIComponent(entityId)}`;
+/**
+ * A fresh URL per open (`try`): the WebView keeps an <img> by its URL, so
+ * reopening a camera whose first stream ended early would show that empty
+ * image again without asking the server.
+ */
+export const cameraLive = (entityId: string, attempt: string | number) =>
+  `/api/panel/m/map/stream/${encodeURIComponent(entityId)}?try=${attempt}`;
+
+/** How long the live view waits before asking again after its stream ends. */
+export const CAMERA_RETRY_MS = 2_000;
+
+/** "Backyard HD Stream" -> "Backyard": the stream quality is noise on the wall. */
+export const cameraName = (name: string) => name.replace(/\s+(HD|SD)\s+Stream$/i, '').trim() || name;
 
 /** The cameras the wall may show: the Map's visible camera marks, by name. */
+/** An SD twin of a camera that also has its HD stream on the Map is left out. */
 export function wallCameras(devices: readonly MapDevice[]): MapDevice[] {
-  return devices
-    .filter((device) => device.kind === 'camera')
-    .sort((a, b) => a.display_name.localeCompare(b.display_name, 'es'));
+  const cams = devices.filter((device) => device.kind === 'camera');
+  const ids = new Set(cams.map((cam) => cam.entity_id));
+  return cams
+    .filter((cam) => !(/_sd_stream$/.test(cam.entity_id) && ids.has(cam.entity_id.replace(/_sd_stream$/, '_hd_stream'))))
+    .sort((a, b) => cameraName(a.display_name).localeCompare(cameraName(b.display_name), 'es'));
 }
 
 /**
@@ -26,6 +40,15 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
   const cams = wallCameras(devices);
   const [tick, setTick] = useState(() => Date.now());
   const [open, setOpen] = useState<MapDevice | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [waiting, setWaiting] = useState(true);
+  const show = (cam: MapDevice) => { setAttempt(Date.now()); setWaiting(true); setOpen(cam); };
+  // The camera ended the stream or never started it (a Tapo serves only a few
+  // streams at once): ask again shortly, under a fresh URL.
+  const retry = () => {
+    setWaiting(true);
+    window.setTimeout(() => setAttempt(Date.now()), CAMERA_RETRY_MS);
+  };
   useEffect(() => {
     if (open) return undefined;
     const timer = setInterval(() => setTick(Date.now()), CAMERA_STILL_MS);
@@ -38,9 +61,16 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
   if (open) {
     return (
       <section className="wall-cam-live" data-wall-camera-live={open.entity_id} aria-label={`${open.display_name} en vivo`}>
-        <img src={cameraLive(open.entity_id)} alt={`${open.display_name} en vivo`} />
+        <img
+          key={attempt}
+          src={cameraLive(open.entity_id, attempt)}
+          alt={`${cameraName(open.display_name)} en vivo`}
+          onLoad={() => setWaiting(false)}
+          onError={retry}
+        />
+        {waiting ? <p className="wall-cam-wait" aria-live="polite">Conectando con la cámara…</p> : null}
         <div className="wall-cam-live-bar">
-          <b>{open.display_name}</b>
+          <b>{cameraName(open.display_name)}</b>
           <button type="button" className="wall-cam-back" onClick={() => setOpen(null)}>Volver a las cámaras</button>
         </div>
       </section>
@@ -49,9 +79,9 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
   return (
     <div className="wall-cams" data-count={cams.length}>
       {cams.map((cam) => (
-        <button key={cam.entity_id} type="button" className="wall-cam" data-wall-camera={cam.entity_id} onClick={() => setOpen(cam)}>
-          <img src={cameraStill(cam.entity_id, tick)} alt={cam.display_name} loading="lazy" />
-          <span>{cam.display_name}</span>
+        <button key={cam.entity_id} type="button" className="wall-cam" data-wall-camera={cam.entity_id} onClick={() => show(cam)}>
+          <img src={cameraStill(cam.entity_id, tick)} alt={cameraName(cam.display_name)} loading="lazy" />
+          <span>{cameraName(cam.display_name)}</span>
         </button>
       ))}
     </div>

@@ -727,11 +727,11 @@ export class HomeAssistantClient {
       throw new Error(`Home Assistant camera stream failed (${response.status})`);
     }
 
+    // no-store: a live view is never served from a cache (es-ar fork).
+    const headers: Record<string, string> = { 'cache-control': 'no-store' };
     const contentType = response.headers.get('content-type');
-    return new Response(response.body, {
-      status: response.status,
-      headers: contentType ? { 'content-type': contentType } : undefined,
-    });
+    if (contentType) headers['content-type'] = contentType;
+    return new Response(response.body, { status: response.status, headers });
   }
 
   private endpoint(path: string): URL {

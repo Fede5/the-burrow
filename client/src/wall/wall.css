@@ -88,7 +88,8 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
   background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
 }
 .wall-word {
-  font-size: 46px; line-height: 1.1; letter-spacing: .34em; font-weight: 600;
+  /* es-ar fork: LA MADRIGUERA is longer than THE BURROW; .24em keeps the clock inside the header. */
+  font-size: 46px; line-height: 1.1; letter-spacing: .24em; font-weight: 600;
   background: linear-gradient(180deg, var(--wall-foil), var(--line) 55%, var(--gold));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }

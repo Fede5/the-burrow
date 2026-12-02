@@ -24,7 +24,8 @@
   color: var(--on-bg); font: inherit; white-space: nowrap; user-select: none;
   box-shadow: inset 0 0 0 5px var(--wall-shade-4), 0 8px 18px var(--wall-shade-2);
 }
-.wall-ts-button > b { font-size: 30px; font-weight: 600; letter-spacing: .14em; }
+/* es-ar fork: TEMPORIZADOR is twelve letters, not five; smaller and tighter so it fits the 240 px pill. */
+.wall-ts-button > b { font-size: 21px; font-weight: 600; letter-spacing: .04em; }
 .wall-ts-button[data-beside="true"] { width: 80px; padding: 0; gap: 0; }
 .wall-ts-plus {
   position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
