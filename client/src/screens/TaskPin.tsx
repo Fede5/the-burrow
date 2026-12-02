@@ -31,18 +31,18 @@ export function TaskPin({person,parentEntry,onOpened,onBack}:{person:TaskPerson;
     try{const response=await api.openTasksWall(person.id,value);
       if(!mounted.current){if(response.state==='open')void api.tasksWall('/close',response.wall_session,'DELETE').catch(()=>{});return;}
       if(response.state==='open'){
-        if(parentEntry&&!response.parent){await api.tasksWall('/close',response.wall_session,'DELETE');setMessage('Use a parent PIN to change the family lists.');}
+        if(parentEntry&&!response.parent){await api.tasksWall('/close',response.wall_session,'DELETE');setMessage('Usá un PIN de adulto para cambiar las listas de la familia.');}
         else onOpened({token:response.wall_session,parent:response.parent,user:response.user_id});
-      }else {deadline.current=Date.now()+response.wait_seconds*1000;setWait(response.wait_seconds);setMessage(response.state==='wait'?'Take a breath, then try again.':'That PIN did not open the list. Try again.');}
-    }catch(error){if(mounted.current)setMessage(error instanceof Error?error.message:'The list could not be opened.');}
+      }else {deadline.current=Date.now()+response.wait_seconds*1000;setWait(response.wait_seconds);setMessage(response.state==='wait'?'Respirá hondo y probá de nuevo.':'Ese PIN no abrió la lista. Probá de nuevo.');}
+    }catch(error){if(mounted.current)setMessage(error instanceof Error?error.message:'No se pudo abrir la lista.');}
     finally{pending.current=false;if(mounted.current)setBusy(false);}
   };
   // The foundation's number pad (wall/kit/NumberPad.tsx): four dots and the count in words, the PIN sent at its fourth digit.
-  const status=busy?'Opening…':wait?`Try again in ${wait} seconds.`:message;
-  return <TaskOverlay label={`${parentEntry?.name??person.name} PIN`} onClose={onBack}><section className="card tasks-pin tasks-pin-card" onKeyDown={e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)){e.preventDefault();digit(e.key);}else if(e.key==='Backspace'){e.preventDefault();digit('back');}}}>
+  const status=busy?'Abriendo…':wait?`Probá de nuevo en ${wait} segundos.`:message;
+  return <TaskOverlay label={`PIN de ${parentEntry?.name??person.name}`} onClose={onBack}><section className="card tasks-pin tasks-pin-card" onKeyDown={e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;if(/^\d$/.test(e.key)){e.preventDefault();digit(e.key);}else if(e.key==='Backspace'){e.preventDefault();digit('back');}}}>
     <span className="tasks-pin-glyph" aria-hidden="true"><TaskPersonMark id={(parentEntry??person).id} name={(parentEntry??person).name} size={96}/></span>
     <NumberPad value={pin} onChange={value=>{pinRef.current=value;setPin(value);setMessage('');}} onComplete={value=>void submit(value)} disabled={busy||wait>0}
-      heading={parentEntry?`${parentEntry.name}, your parent PIN · open ${person.name}’s list`:`${person.name}, your PIN`} note={<span role="status">{status||'Four numbers open your list.'}</span>}/>
-    <button className="btn btn-quiet" onClick={onBack}>Back to the board</button>
+      heading={parentEntry?`${parentEntry.name}, tu PIN de adulto · abrí la lista de ${person.name}`:`${person.name}, tu PIN`} note={<span role="status">{status||'Cuatro números abren tu lista.'}</span>}/>
+    <button className="btn btn-quiet" onClick={onBack}>Volver al tablero</button>
   </section></TaskOverlay>;
 }

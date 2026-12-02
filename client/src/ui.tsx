@@ -25,7 +25,7 @@ export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: strin
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
         {title ?? (
           <>
-            The <span className="drop">Burrow</span>
+            La <span className="drop">Madriguera</span>
           </>
         )}
       </p>
@@ -93,7 +93,7 @@ export function Flourish() {
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export const LONG_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  d.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export const SHORT_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+  d.toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'long' });

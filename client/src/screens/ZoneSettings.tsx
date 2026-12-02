@@ -9,16 +9,16 @@ import type { TaskTransport } from '../tasks-client.ts';
  * to anyone else, and this section stays closed until it has the settings.
  */
 export const ZONE_LINE_LABELS: [keyof ZoneSettings['lines'], string][] = [
-  ['start', 'When it starts'],
-  ['finished', 'When a kid finishes'],
-  ['fifteen', 'Halftime'],
-  ['five', 'Five minutes left'],
-  ['one', 'Last call, one minute left'],
-  ['sweep', 'Every zone done (the sweep)'],
-  ['buzzer', 'Time’s up (the buzzer)'],
-  ['extend', 'Five more minutes'],
-  ['stop', 'Stopped'],
-  ['restart', 'Started over'],
+  ['start', 'Cuando empieza'],
+  ['finished', 'Cuando un chico termina'],
+  ['fifteen', 'Mitad del tiempo'],
+  ['five', 'Faltan cinco minutos'],
+  ['one', 'Última llamada, falta un minuto'],
+  ['sweep', 'Todas las zonas listas (el barrido)'],
+  ['buzzer', 'Se acabó el tiempo (la chicharra)'],
+  ['extend', 'Cinco minutos más'],
+  ['stop', 'Detenido'],
+  ['restart', 'Empezado de nuevo'],
 ];
 
 type Draft = { minutes: string; music: string; lines: ZoneSettings['lines'] };
@@ -28,14 +28,14 @@ const draftOf = (s: ZoneSettings): Draft => ({ minutes: String(s.minutes), music
 export function zoneSettingsPatch(saved: ZoneSettings, draft: Draft): Partial<ZoneSettings> | string {
   const patch: Partial<ZoneSettings> = {};
   const minutes = Number(draft.minutes);
-  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 120) return 'Minutes must be a whole number from 5 to 120.';
+  if (!Number.isInteger(minutes) || minutes < 5 || minutes > 120) return 'Los minutos tienen que ser un número entero de 5 a 120.';
   if (minutes !== saved.minutes) patch.minutes = minutes;
   const music = draft.music.trim() || null;
   if (music !== saved.music) patch.music = music;
   const lines: Partial<ZoneSettings['lines']> = {};
   for (const [key] of ZONE_LINE_LABELS) {
     const value = draft.lines[key].trim();
-    if (!value) return 'Every line needs some words.';
+    if (!value) return 'Cada línea necesita algunas palabras.';
     if (value !== saved.lines[key]) lines[key] = value;
   }
   if (Object.keys(lines).length) patch.lines = lines as ZoneSettings['lines'];
@@ -57,34 +57,34 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
   const save = async () => {
     const patch = zoneSettingsPatch(saved, draft);
     if (typeof patch === 'string') { setMessage(patch); return; }
-    if (!Object.keys(patch).length) { setMessage('Nothing has changed.'); return; }
+    if (!Object.keys(patch).length) { setMessage('No cambió nada.'); return; }
     setBusy(true); setMessage('');
     try {
       const value = await request<ZoneSettings>('/zone-mode/settings', 'PATCH', patch);
       if (!mounted.current) return;
-      setSaved(value); setDraft(draftOf(value)); setMessage('Zone mode settings saved.');
+      setSaved(value); setDraft(draftOf(value)); setMessage('Se guardaron los ajustes del modo zonas.');
     } catch (error) {
-      if (mounted.current) setMessage(error instanceof Error ? error.message : 'The settings could not be saved.');
+      if (mounted.current) setMessage(error instanceof Error ? error.message : 'No se pudieron guardar los ajustes.');
     } finally {
       if (mounted.current) setBusy(false);
     }
   };
   return (
     <details className="card zone-settings">
-      <summary className="label">Zone mode · minutes, music and what Pat says</summary>
+      <summary className="label">Modo zonas · minutos, música y lo que dice Pat</summary>
       <form className="tasks-form" onSubmit={e => { e.preventDefault(); void save(); }}>
-        <label className="tasks-field">How many minutes
+        <label className="tasks-field">Cuántos minutos
           <input type="number" inputMode="numeric" min={5} max={120} step={1} required value={draft.minutes} disabled={busy}
             onChange={e => { const minutes = e.currentTarget.value; setDraft(d => d && { ...d, minutes }); }} />
         </label>
-        <label className="tasks-field">Music (a playlist name or link)
-          <input type="text" maxLength={500} value={draft.music} disabled={busy} placeholder="None yet"
+        <label className="tasks-field">Música (el nombre de una playlist o un link)
+          <input type="text" maxLength={500} value={draft.music} disabled={busy} placeholder="Todavía nada"
             onChange={e => { const music = e.currentTarget.value; setDraft(d => d && { ...d, music }); }} />
-          <span className="tasks-meta">Empty means voice and lights only.</span>
+          <span className="tasks-meta">Vacío significa solo voz y luces.</span>
         </label>
         <fieldset className="tasks-field">
-          <legend className="label">What Pat says</legend>
-          <p className="tasks-meta">{'{name}'} is the kid who finished, {'{minutes}'} the minutes, {'{open}'} who still has which zones.</p>
+          <legend className="label">Lo que dice Pat</legend>
+          <p className="tasks-meta">{'{name}'} es el chico que terminó, {'{minutes}'} los minutos, {'{open}'} quién todavía tiene qué zonas.</p>
           {ZONE_LINE_LABELS.map(([key, label]) => (
             <label className="tasks-field" key={key}>{label}
               <input type="text" maxLength={400} required value={draft.lines[key]} disabled={busy}
@@ -92,7 +92,7 @@ export function ZoneSettingsSection({ request }: { request: TaskTransport }) {
             </label>
           ))}
         </fieldset>
-        <button className="btn tasks-main" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save zone mode'}</button>
+        <button className="btn tasks-main" type="submit" disabled={busy}>{busy ? 'Guardando…' : 'Guardar modo zonas'}</button>
         <p className="tasks-meta" role="status">{message}</p>
       </form>
     </details>

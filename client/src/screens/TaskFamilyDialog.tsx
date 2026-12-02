@@ -15,7 +15,7 @@ export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{perso
   },[request,person.id]);
   useEffect(()=>{
     mounted.current=true;
-    void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'The task could not be opened.');});
+    void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'No se pudo abrir la tarea.');});
     return()=>{mounted.current=false;generation.current++;};
   },[load]);
   useEffect(()=>{
@@ -39,7 +39,7 @@ export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{perso
         const failed=results.find(result=>result.status==='rejected');
         if(failed?.status==='rejected')throw failed.reason;
       }
-    }catch(error){if(mounted.current&&showError)setProblem(error instanceof Error?error.message:'The change could not be saved.');throw error;}
+    }catch(error){if(mounted.current&&showError)setProblem(error instanceof Error?error.message:'No se pudo guardar el cambio.');throw error;}
     finally{pending.current=false;if(mounted.current){setBusy(false);if(!panel.current?.contains(document.activeElement))panel.current?.querySelector<HTMLElement>('button')?.focus();}}
   };
   const act=(work:()=>Promise<unknown>)=>{void run(work).catch(()=>{});};
@@ -47,12 +47,12 @@ export function TaskFamilyDialog({person,taskId,request,onChange,onClose}:{perso
   const sendBack=(input:TaskSendBack)=>act(()=>request('/send-backs','POST',{...input,user_id:person.id}));
   const save=(task:TaskInput,read:boolean,onSaved?:(saved:SavedTask)=>void)=>run(()=>saveTaskWithPreference(request,{id:taskId,task,user:person.id,read,previousRead:payload!.read_aloud,onSaved:saved=>{if(mounted.current)onSaved?.(saved);}}),false);
   const saved=payload?.tasks.find(task=>task.id===taskId);
-  const content=<div className="tasks-page tasks-family-modal"><TaskOverlay label={`Change task for ${person.name}`} onClose={onClose}>
+  const content=<div className="tasks-page tasks-family-modal"><TaskOverlay label={`Cambiar tarea de ${person.name}`} onClose={onClose}>
     <section className="card tasks-family-dialog" ref={panel}>
-      <header className="tasks-family-dialog-head"><h2>{person.glyph} {person.name}’s task</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Close</button></header>
+      <header className="tasks-family-dialog-head"><h2>{person.glyph} Tarea de {person.name}</h2><button type="button" className="btn btn-quiet" onClick={onClose}>Cerrar</button></header>
       <div className="tasks-family-dialog-body">
         {problem?<p className="tasks-message" role="alert">{problem}</p>:null}
-        {!payload?problem?<button type="button" className="btn btn-quiet" onClick={()=>{setProblem('');void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'The task could not be opened.');});}}>Try again</button>:<p role="status">Opening the task…</p>:!saved||saved.archived_at?<p className="tasks-meta">This task is no longer available.</p>:<TaskEditor
+        {!payload?problem?<button type="button" className="btn btn-quiet" onClick={()=>{setProblem('');void load().catch(error=>{if(mounted.current)setProblem(error instanceof Error?error.message:'No se pudo abrir la tarea.');});}}>Probar de nuevo</button>:<p role="status">Abriendo la tarea…</p>:!saved||saved.archived_at?<p className="tasks-meta">Esta tarea ya no está disponible.</p>:<TaskEditor
           person={person} people={payload.people} saved={saved} readAloud={payload.read_aloud} busy={busy}
           todayItems={payload.today.items.filter(item=>item.id===taskId)} onMark={mark} onSendBack={sendBack}
           onSave={save} onBack={onClose} onArchive={()=>{void run(()=>request(`/tasks/${encodeURIComponent(taskId)}/archive`,'POST')).then(()=>{if(mounted.current)onClose();}).catch(()=>{});}}

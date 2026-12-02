@@ -36,7 +36,7 @@ const NONE: ReadonlySet<string> = new Set();
 const NOT_SAVING = () => false;
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'The grocery list did not answer.';
+  return error instanceof Error ? error.message : 'La lista del súper no respondió.';
 }
 
 function requesterLine(item: GroceryItem): string {
@@ -71,7 +71,7 @@ function ItemAddForm({
   return (
     <form className="card grocery-card grocery-add" onSubmit={(event) => void submit(event)}>
       <label className="grocery-field grocery-item-field">
-        <span>What do we need?</span>
+        <span>¿Qué necesitamos?</span>
         <input
           ref={nameRef}
           className="grocery-text-input"
@@ -86,7 +86,7 @@ function ItemAddForm({
         />
       </label>
       <label className="grocery-field grocery-note-field">
-        <span>Qty / note <small>optional</small></span>
+        <span>Cantidad / nota <small>opcional</small></span>
         <input
           className="grocery-text-input"
           type="text"
@@ -97,7 +97,7 @@ function ItemAddForm({
         />
       </label>
       <button className="grocery-action grocery-add-action" type="submit" disabled={busy || !name.trim()}>
-        {busy ? 'Adding…' : 'Add to the list'}
+        {busy ? 'Agregando…' : 'Agregar a la lista'}
       </button>
       <datalist id="grocery-history">
         {historyNames.map((historyName) => (
@@ -134,7 +134,7 @@ function IntakeItemRow({
           checked={checked}
           disabled={busy}
           data-grocery-done={item.id}
-          aria-label={`Check off ${item.name}`}
+          aria-label={`Tachar ${item.name}`}
           data-saving={saving ? '' : undefined}
           // The change event is the click's own, so its point is where the finger landed (none for a key press). That
           // point tells a second tap at the same spot from a tap on the row that slid up under it (ISC-63).
@@ -187,17 +187,17 @@ export function GroceryUnavailable({
 }) {
   return (
     <main className="grocery-page">
-      <Masthead title="Groceries" sub="The family list" />
+      <Masthead title="Súper" sub="La lista de la familia" />
       <div className="grocery-stack">
         {loaded ? (
           <section className="card grocery-card grocery-status-card" role="alert">
-            <p>{notice ?? 'The grocery list could not be opened.'}</p>
+            <p>{notice ?? 'No se pudo abrir la lista del súper.'}</p>
             <button className="grocery-action" type="button" onClick={onRetry}>
-              Try again
+              Probar de nuevo
             </button>
           </section>
         ) : (
-          <p className="grocery-loading" role="status">Gathering the list…</p>
+          <p className="grocery-loading" role="status">Juntando la lista…</p>
         )}
       </div>
     </main>
@@ -215,12 +215,12 @@ export function GroceryView({
 }: GroceryViewProps) {
   return (
     <main className="grocery-page">
-      <Masthead title="Groceries" sub="The family list" />
+      <Masthead title="Súper" sub="La lista de la familia" />
       <div className="grocery-stack">
         {notice ? <p ref={(el) => placeNotice(el)} className="grocery-notice page-notice" role="status">{notice}</p> : null}
 
         <section className="grocery-region" aria-labelledby="grocery-intake-heading">
-          <h2 className="grocery-region-title" id="grocery-intake-heading">THE INTAKE</h2>
+          <h2 className="grocery-region-title" id="grocery-intake-heading">LO QUE HAY QUE COMPRAR</h2>
           <div className="grocery-add-grid">
             <ItemAddForm
               historyNames={state.history_names}
@@ -238,7 +238,7 @@ export function GroceryView({
             />
           ) : (
             <section className="card grocery-card grocery-empty">
-              Nothing is waiting on the list.
+              No hay nada esperando en la lista.
             </section>
           )}
         </section>
@@ -296,7 +296,7 @@ export function Grocery({ me: _me }: { me: Person }) {
     } catch (error) {
       if (!mounted.current || read.n !== reads.current) return;
       if (isRefusal(error)) setState(null);
-      if (saved) setNotice(`The change succeeded, but the grocery list could not refresh. ${errorMessage(error)}`);
+      if (saved) setNotice(`El cambio salió bien, pero no se pudo actualizar la lista del súper. ${errorMessage(error)}`);
     } finally {
       if (mounted.current) setLoaded(true);
     }
@@ -369,7 +369,7 @@ export function Grocery({ me: _me }: { me: Person }) {
       if (read.n === reads.current) {
         if (isRefusal(error)) setState(null);
         setNotice(
-          `The change succeeded, but the grocery list could not refresh. ${errorMessage(error)}`,
+          `El cambio salió bien, pero no se pudo actualizar la lista del súper. ${errorMessage(error)}`,
         );
       }
     } finally {

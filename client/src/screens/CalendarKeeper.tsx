@@ -31,18 +31,18 @@ export function canOpenCalendarKeeper(role: Person['role']): boolean {
 }
 
 function message(error: unknown): string {
-  return error instanceof Error ? error.message : 'The calendar desk did not answer.';
+  return error instanceof Error ? error.message : 'El escritorio del calendario no respondió.';
 }
 
 export function feedStateWord(feed: CalendarFeed): string {
-  if (feed.state === 'connected') return feed.stale ? 'connected · may be out of date' : 'connected';
-  if (feed.state === 'paused') return 'paused';
-  if (feed.state === 'disconnected') return 'disconnected';
-  return 'not connected';
+  if (feed.state === 'connected') return feed.stale ? 'conectado · puede estar desactualizado' : 'conectado';
+  if (feed.state === 'paused') return 'en pausa';
+  if (feed.state === 'disconnected') return 'desconectado';
+  return 'no conectado';
 }
 
 export function lastSyncedWord(feed: CalendarFeed, now: Date, tz?: string | null): string {
-  if (!feed.last_synced_at) return 'never synced';
+  if (!feed.last_synced_at) return 'todavía no se sincronizó';
   return `${clockLabel(feed.last_synced_at, tz)} · ${agoLabel(feed.last_synced_at, now)}`;
 }
 
@@ -66,9 +66,9 @@ export function actionsFor(feed: CalendarFeed): CalendarFeedAction[] {
 }
 
 const ACTION_LABEL: Record<CalendarFeedAction, string> = {
-  sync: 'Sync now',
-  pause: 'Pause',
-  resume: 'Resume',
+  sync: 'Sincronizar ahora',
+  pause: 'Pausar',
+  resume: 'Reanudar',
 };
 
 export function FeedRow({
@@ -86,31 +86,31 @@ export function FeedRow({
   pending: string | null;
   onAction: (feed: CalendarFeed, action: CalendarFeedAction) => void;
 }) {
-  const fallback = id === 'family' ? 'Family' : 'Work';
+  const fallback = id === 'family' ? 'Familia' : 'Trabajo';
   return (
     <li className="card cal-keeper-feed" data-feed={id}>
       <div className="cal-keeper-feed-head">
         <h3>{feed?.label ?? fallback}</h3>
         <span className="cal-keeper-state" data-state={feed?.state ?? 'not_connected'}>
-          {feed ? feedStateWord(feed) : 'not connected'}
+          {feed ? feedStateWord(feed) : 'no conectado'}
         </span>
       </div>
       <dl className="cal-keeper-facts">
         <div>
-          <dt>Bound to</dt>
-          <dd>{feed?.person?.name ?? 'the house'}</dd>
+          <dt>Asignado a</dt>
+          <dd>{feed?.person?.name ?? 'la casa'}</dd>
         </div>
         <div>
-          <dt>Account</dt>
-          <dd>{feed?.account_email ?? 'none on file'}</dd>
+          <dt>Cuenta</dt>
+          <dd>{feed?.account_email ?? 'ninguna registrada'}</dd>
         </div>
         <div>
-          <dt>Last sync</dt>
-          <dd>{feed ? lastSyncedWord(feed, now, tz) : 'never synced'}</dd>
+          <dt>Última sincronización</dt>
+          <dd>{feed ? lastSyncedWord(feed, now, tz) : 'todavía no se sincronizó'}</dd>
         </div>
       </dl>
       {feed?.last_error ? (
-        <p className="cal-keeper-error" role="status">Last error: {feed.last_error}</p>
+        <p className="cal-keeper-error" role="status">Último error: {feed.last_error}</p>
       ) : null}
       {feed && actionsFor(feed).length > 0 ? (
         <div className="cal-keeper-actions">
@@ -123,7 +123,7 @@ export function FeedRow({
               disabled={pending !== null}
               onClick={() => onAction(feed, action)}
             >
-              {pending === `${feed.id}:${action}` ? 'Working…' : ACTION_LABEL[action]}
+              {pending === `${feed.id}:${action}` ? 'Trabajando…' : ACTION_LABEL[action]}
             </button>
           ))}
         </div>
@@ -148,15 +148,14 @@ export function CalendarKeeperView({
   const empty = nothingConfigured(state);
   return (
     <main className="cal-keeper">
-      <Masthead title="The Calendar" sub="the Keeper's desk — two feeds, read only" />
+      <Masthead title="El Calendario" sub="el escritorio del Keeper — dos calendarios, solo lectura" />
       <div className="cal-keeper-stack">
         {notice ? <p className="cal-keeper-notice" role="status">{notice}</p> : null}
         {empty ? (
           <p className="cal-keeper-empty" data-cal-state="unconfigured">
-            Neither feed is connected yet. The Google credentials live in the env
-            drop-in <code>{CALENDAR_DROP_IN}</code> on the Burrow&apos;s own box;
-            until they are in place there is nothing here to sync, and nothing is
-            wrong.
+            Todavía no hay ningún calendario conectado. Las credenciales de Google viven en el
+            archivo de entorno <code>{CALENDAR_DROP_IN}</code> en la propia máquina de La Madriguera;
+            hasta que estén ahí no hay nada para sincronizar, y no pasa nada raro.
           </p>
         ) : null}
         <ul className="cal-keeper-feeds">
@@ -173,7 +172,7 @@ export function CalendarKeeperView({
           ))}
         </ul>
         <p className="cal-keeper-foot">
-          The Burrow only ever reads these calendars. Nothing here writes back to Google.
+          La Madriguera solo lee estos calendarios. Nada de acá escribe de vuelta en Google.
         </p>
       </div>
     </main>
@@ -191,22 +190,22 @@ export function CalendarKeeperUnavailable({
 }) {
   return (
     <main className="cal-keeper">
-      <Masthead title="The Calendar" sub="the Keeper's desk — two feeds, read only" />
+      <Masthead title="El Calendario" sub="el escritorio del Keeper — dos calendarios, solo lectura" />
       <div className="cal-keeper-stack">
         {loaded ? (
           <>
             <p className="cal-keeper-empty" data-cal-state="unconfigured">
-              The Calendar isn&apos;t connected yet. Its Google credentials live in the
-              env drop-in <code>{CALENDAR_DROP_IN}</code> on the Burrow&apos;s own box;
-              until they are in place there is nothing here to sync.
+              El Calendario todavía no está conectado. Sus credenciales de Google viven en el
+              archivo de entorno <code>{CALENDAR_DROP_IN}</code> en la propia máquina de La Madriguera;
+              hasta que estén ahí no hay nada para sincronizar.
             </p>
             {notice ? <p className="cal-keeper-notice" role="status">{notice}</p> : null}
             <button className="cal-keeper-action" type="button" onClick={onRetry}>
-              Try again
+              Probar de nuevo
             </button>
           </>
         ) : (
-          <p className="cal-keeper-notice" role="status">Opening the calendar desk…</p>
+          <p className="cal-keeper-notice" role="status">Abriendo el escritorio del calendario…</p>
         )}
       </div>
     </main>
@@ -249,7 +248,7 @@ export function CalendarKeeper() {
     api.calendarFeedAction(feed.id, action)
       .then((updated) => {
         setState((current) => (current ? applyFeed(current, updated) : current));
-        setNotice(`${updated.label} is ${feedStateWord(updated)}.`);
+        setNotice(`${updated.label}: ${feedStateWord(updated)}.`);
       })
       .catch((error: unknown) => setNotice(message(error)))
       .finally(() => {

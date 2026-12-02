@@ -20,7 +20,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
       localStorage.setItem(LAST_USERNAME, normalizedUsername);
       onDone();
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'that did not work');
+      setNote(err instanceof Error ? err.message : 'eso no funcionó');
     } finally {
       setBusy(false);
     }
@@ -30,7 +30,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
     <div className="app">
       <div className="weave" />
       <div className="inner touch">
-        <Masthead sub="sign in" />
+        <Masthead sub="iniciar sesión" />
         <div className="signin">
           <form
             aria-busy={busy}
@@ -39,7 +39,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               void attempt();
             }}
           >
-            <label className="label" htmlFor="signin-username">Username</label>
+            <label className="label" htmlFor="signin-username">Usuario</label>
             <input
               className="field"
               id="signin-username"
@@ -50,25 +50,25 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="first.last"
+              placeholder="nombre.apellido"
               required
               value={username}
               onChange={(event) => setUsername(event.currentTarget.value)}
             />
-            <label className="label" htmlFor="signin-password">Password</label>
+            <label className="label" htmlFor="signin-password">Contraseña</label>
             <input
               className="field"
               id="signin-password"
               name="password"
               type="password"
               autoComplete="current-password"
-              placeholder="password"
+              placeholder="contraseña"
               required
               value={password}
               onChange={(event) => setPassword(event.currentTarget.value)}
             />
             <button className="cta" type="submit" disabled={busy}>
-              {busy ? 'Coming in…' : 'Come in'}
+              {busy ? 'Entrando…' : 'Entrar'}
             </button>
           </form>
           <p className="notice" aria-live="polite">{note}</p>
