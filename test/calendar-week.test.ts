@@ -234,9 +234,9 @@ describe('the week helpers', () => {
   });
 
   test('titles weeks within a month, across months, and across years', () => {
-    expect(weekTitle('2026-11-01')).toBe('Nov 1 – 7, 2026');
-    expect(weekTitle('2026-11-29')).toBe('Nov 29 – Dec 5, 2026');
-    expect(weekTitle('2026-12-27')).toBe('Dec 27, 2026 – Jan 2, 2027');
+    expect(weekTitle('2026-11-01')).toBe('1 – 7 nov 2026');
+    expect(weekTitle('2026-11-29')).toBe('29 nov – 5 dic 2026');
+    expect(weekTitle('2026-12-27')).toBe('27 dic 2026 – 2 ene 2027');
   });
 
   test('shifts whole weeks in either direction and leaves zero unchanged', () => {
@@ -361,8 +361,8 @@ describe('the week view', () => {
       '2026-11-07',
     ]);
     expect(html).toContain(`>${weekTitle('2026-11-01')}<`);
-    expect(html).toContain('aria-label="The week before"');
-    expect(html).toContain('aria-label="The week after"');
+    expect(html).toContain('aria-label="La semana anterior"');
+    expect(html).toContain('aria-label="La semana siguiente"');
     expect(html).toContain('class="cal-viewbar"');
     expect(html).toContain('class="cal-viewtoggle"');
     expect(viewButtons.length).toBeGreaterThan(0);
@@ -414,7 +414,7 @@ describe('the week view', () => {
     expect(selected).toContain('class="cal-detail-backdrop touch-only"');
     expect(offline.match(/class="cal-wk-day"/g) ?? []).toHaveLength(7);
     expect(offline).toContain('data-cal-state="not-connected"');
-    expect(offline).toContain('The Calendar isn&#x27;t connected yet');
+    expect(offline).toContain('El Calendario todavía no está conectado');
   });
 
   test('month and week obey the same today prop without consulting a clock in CalendarView', () => {

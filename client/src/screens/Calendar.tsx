@@ -108,12 +108,12 @@ export function weekTitle(sunday: string): string {
   const lastYear = last.getUTCFullYear();
 
   if (firstYear !== lastYear) {
-    return `${shortDate(first)}, ${firstYear} – ${shortDate(last)}, ${lastYear}`;
+    return `${shortDate(first)} ${firstYear} – ${shortDate(last)} ${lastYear}`;
   }
   if (first.getUTCMonth() !== last.getUTCMonth()) {
-    return `${shortDate(first)} – ${shortDate(last)}, ${firstYear}`;
+    return `${shortDate(first)} – ${shortDate(last)} ${firstYear}`;
   }
-  return `${shortDate(first)} – ${last.getUTCDate()}, ${firstYear}`;
+  return `${first.getUTCDate()} – ${shortDate(last)} ${firstYear}`;
 }
 
 export function shiftWeek(sunday: string, delta: number): string {
