@@ -37,7 +37,7 @@ export const DAY_MARK_PX: Readonly<Record<DayForecastSize, number>> = { week: 44
 export function DayForecast({ weather, day, now, on, size = 'week', kit }: DayForecastProps) {
   const sky = forecastFor(weather, day, now);
   if (!sky) return null;
-  const range = [sky.high ? `high ${sky.high}` : null, sky.low ? `low ${sky.low}` : null].filter(Boolean).join(', ');
+  const range = [sky.high ? `máx ${sky.high}` : null, sky.low ? `mín ${sky.low}` : null].filter(Boolean).join(', ');
   return (
     <span className="wall-dwx" data-size={size} data-on={on} role="img" aria-label={sky.label}>
       <span className="wall-dwx-mark" data-mark={sky.mark ?? undefined} aria-hidden="true">
@@ -54,7 +54,7 @@ export function DayForecast({ weather, day, now, on, size = 'week', kit }: DayFo
         : (
           <span className="wall-dwx-nums" aria-hidden="true">
             {sky.high ? <b>{sky.high}</b> : null}
-            {sky.low ? <small>{sky.high ? sky.low : `Low ${sky.low}`}</small> : null}
+            {sky.low ? <small>{sky.high ? sky.low : `Mín ${sky.low}`}</small> : null}
           </span>
         )}
     </span>

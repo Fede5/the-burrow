@@ -172,7 +172,7 @@ function markWordClearance(mark: FloorMark): WordClearance | undefined {
   if (mark.kind !== 'media') return undefined;
   const raw = mark.devices[0]?.state ?? 'unavailable';
   if (raw === 'playing') return undefined;
-  const word = raw === 'standby' || raw === 'off' ? 'off' : raw === 'unavailable' ? 'out of reach' : raw;
+  const word = raw === 'standby' || raw === 'off' ? 'apagado' : raw === 'unavailable' ? 'sin respuesta' : raw;
   const hw = Math.max(18, Math.ceil((word.length * 9 + 10) / 2));
   return { hw, y0: 12, y1: 30 };
 }

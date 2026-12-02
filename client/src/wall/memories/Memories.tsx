@@ -69,20 +69,20 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const date = dayWords(set.date);
   const bar = (
     <header className="wall-mem-bar">
-      <button type="button" className="wall-home-btn" data-mem-close="" aria-label="Close: back to where you were" onClick={onClose}>
+      <button type="button" className="wall-home-btn" data-mem-close="" aria-label="Cerrar: volver a donde estabas" onClick={onClose}>
         <WallDoorIcon door="home" />
-        <span>CLOSE</span>
+        <span>CERRAR</span>
       </button>
       <div className="wall-view-name">
         <div>
-          <h1>ON THIS DAY</h1>
-          <p>{date ? `${date} · from the Pensieve` : 'from the Pensieve'}</p>
+          <h1>UN DÍA COMO HOY</h1>
+          <p>{date ? `${date} · del Pensadero` : 'del Pensadero'}</p>
         </div>
       </div>
       {current ? (
         <div className="wall-mem-count" data-mem-count="">
-          <b>{photos.indexOf(current) + 1} of {photos.length}</b>
-          <span>{set.years.length === 1 ? 'photos from 1 year' : `photos from ${set.years.length} years`}</span>
+          <b>{photos.indexOf(current) + 1} de {photos.length}</b>
+          <span>{set.years.length === 1 ? 'fotos de 1 año' : `fotos de ${set.years.length} años`}</span>
         </div>
       ) : null}
     </header>
@@ -90,9 +90,9 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
 
   if (!current) {
     return (
-      <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+      <section className="wall-memories" role="dialog" aria-modal="true" aria-label="Un día como hoy: las fotos del día" data-wall-memories={set.source}>
         {bar}
-        <p className="wall-mem-empty" role="status">No photos from this day yet.</p>
+        <p className="wall-mem-empty" role="status">Todavía no hay fotos de este día.</p>
       </section>
     );
   }
@@ -128,15 +128,15 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const fetching = moreState?.get(year.year);
 
   return (
-    <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+    <section className="wall-memories" role="dialog" aria-modal="true" aria-label="Un día como hoy: las fotos del día" data-wall-memories={set.source}>
       {bar}
 
-      <nav className="wall-mem-years" aria-label="Years with photos from this day">
-        <p className="wall-mem-years-label">Years</p>
+      <nav className="wall-mem-years" aria-label="Años con fotos de este día">
+        <p className="wall-mem-years-label">Años</p>
         {rail.newer ? (
           <button type="button" className="wall-mem-year wall-mem-year-step" data-mem-years="newer" onClick={() => showYear(rail.newer!.year)}>
-            <b>Later</b>
-            <span>{rail.newer.count === 1 ? '1 more year' : `${rail.newer.count} more years`}</span>
+            <b>Más nuevos</b>
+            <span>{rail.newer.count === 1 ? '1 año más' : `${rail.newer.count} años más`}</span>
           </button>
         ) : null}
         {rail.shown.map((one) => {
@@ -157,8 +157,8 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         })}
         {rail.older ? (
           <button type="button" className="wall-mem-year wall-mem-year-step" data-mem-years="older" onClick={() => showYear(rail.older!.year)}>
-            <b>Earlier</b>
-            <span>{rail.older.count === 1 ? '1 more year' : `${rail.older.count} more years`}</span>
+            <b>Más viejos</b>
+            <span>{rail.older.count === 1 ? '1 año más' : `${rail.older.count} años más`}</span>
           </button>
         ) : null}
       </nav>
@@ -168,13 +168,13 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
           {broken ? (
             <div className="wall-mem-broken" data-mem-fallback="">
               <span className="wall-pic-seal" aria-hidden="true" />
-              <p>That photo would not open.</p>
+              <p>Esa foto no se pudo abrir.</p>
             </div>
           ) : (
             <img
               key={current.id}
               src={current.src}
-              alt={who ? `${who}, ${current.year}` : `A photo from ${current.year}`}
+              alt={who ? `${who}, ${current.year}` : `Una foto de ${current.year}`}
               width={box.width}
               height={box.height}
               decoding="async"
@@ -186,10 +186,10 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         </figure>
         {photos.length > 1 ? (
           <>
-            <button type="button" className="wall-mem-step wall-mem-before" data-mem-step="before" aria-label="The photo before" onClick={() => step(-1)}>
+            <button type="button" className="wall-mem-step wall-mem-before" data-mem-step="before" aria-label="La foto anterior" onClick={() => step(-1)}>
               <Arrow way="before" />
             </button>
-            <button type="button" className="wall-mem-step wall-mem-after" data-mem-step="after" aria-label="The next photo" onClick={() => step(1)}>
+            <button type="button" className="wall-mem-step wall-mem-after" data-mem-step="after" aria-label="La foto siguiente" onClick={() => step(1)}>
               <Arrow way="after" />
             </button>
           </>
@@ -209,8 +209,8 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         ))}
       </div>
 
-      <aside className="wall-card wall-mem-side" aria-label="About this photo">
-        <p className="wall-label">The Pensieve</p>
+      <aside className="wall-card wall-mem-side" aria-label="Sobre esta foto">
+        <p className="wall-label">El Pensadero</p>
         <p className="wall-mem-yr">{current.year}</p>
         <p className="wall-mem-ago">{current.ago}</p>
         {who ? <p className="wall-mem-who" data-mem-who="" style={{ WebkitLineClamp: nameLines }}>{who}</p> : null}
@@ -222,16 +222,16 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         ) : null}
         <div className="wall-mem-rule" />
         <p className="wall-mem-set">
-          <b>This day in {current.year}</b>
-          <span>{year.items.length < 100 ? 'photo ' : ''}{place} of {year.items.length}</span>
+          <b>Este día en {current.year}</b>
+          <span>{year.items.length < 100 ? 'foto ' : ''}{place} de {year.items.length}</span>
         </p>
         {more > 0 && onMore ? (
           <button type="button" className="wall-mem-more-btn" data-mem-more={more} disabled={fetching === 'loading'} onClick={() => onMore(year.year)}>
-            {fetching === 'loading' ? 'Getting the photos…' : fetching === 'failed' ? 'Not loaded. Tap to try again.' : more === 1 ? 'Show 1 more photo' : `Show ${more} more photos`}
+            {fetching === 'loading' ? 'Buscando las fotos…' : fetching === 'failed' ? 'No cargó. Tocá para probar de nuevo.' : more === 1 ? 'Mostrar 1 foto más' : `Mostrar ${more} fotos más`}
           </button>
         ) : more > 0 ? (
           <p className="wall-mem-more" data-mem-more={more}>
-            {more === 1 ? '1 more photo from this day is' : `${more} more photos from this day are`} on the Pensieve page.
+            {more === 1 ? 'Hay 1 foto más de este día' : `Hay ${more} fotos más de este día`} en la página del Pensadero.
           </p>
         ) : null}
         <div className="wall-mem-thumbs">
@@ -244,7 +244,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
                 type="button"
                 className={on ? 'wall-mem-thumb is-on' : 'wall-mem-thumb'}
                 data-mem-thumb={photo.id}
-                aria-label={`Photo ${at} of ${year.items.length}`}
+                aria-label={`Foto ${at} de ${year.items.length}`}
                 aria-current={on ? 'true' : undefined}
                 onClick={() => onShow(photo.id)}
               >
@@ -258,11 +258,11 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         </div>
         {thumbs.pages > 1 ? (
           <div className="wall-mem-pages">
-            <button type="button" className="wall-mem-page" data-mem-page="before" aria-label="The photos before these" disabled={thumbs.page === 0} onClick={() => turnThumbs(-1)}>
+            <button type="button" className="wall-mem-page" data-mem-page="before" aria-label="Las fotos anteriores" disabled={thumbs.page === 0} onClick={() => turnThumbs(-1)}>
               <Arrow way="before" />
             </button>
-            <span>{firstThumb} to {firstThumb + thumbs.shown.length - 1} of {year.items.length}</span>
-            <button type="button" className="wall-mem-page" data-mem-page="after" aria-label="The photos after these" disabled={thumbs.page === thumbs.pages - 1} onClick={() => turnThumbs(1)}>
+            <span>{firstThumb} a {firstThumb + thumbs.shown.length - 1} de {year.items.length}</span>
+            <button type="button" className="wall-mem-page" data-mem-page="after" aria-label="Las fotos siguientes" disabled={thumbs.page === thumbs.pages - 1} onClick={() => turnThumbs(1)}>
               <Arrow way="after" />
             </button>
           </div>

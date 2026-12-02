@@ -16,10 +16,10 @@ export const MASTHEAD_PX = { width: 1400, height: 194 } as const;
 export function Masthead({ kit }: { kit?: KitLists }) {
   const picture = kitPicture('root', 'masthead', 'card', kit);
   const [failed, setFailed] = useState<string | null>(null);
-  if (!picture || failed === picture.src) return <h1 className="wall-front-title">The Daily Burrow</h1>;
+  if (!picture || failed === picture.src) return <h1 className="wall-front-title">La Madriguera Diaria</h1>;
   return (
     <h1 className="wall-front-title">
-      <img className="wall-front-masthead" src={picture.src} alt="The Daily Burrow" width={MASTHEAD_PX.width} height={MASTHEAD_PX.height} draggable={false} onError={() => setFailed(picture.src)} />
+      <img className="wall-front-masthead" src={picture.src} alt="La Madriguera Diaria" width={MASTHEAD_PX.width} height={MASTHEAD_PX.height} draggable={false} onError={() => setFailed(picture.src)} />
     </h1>
   );
 }

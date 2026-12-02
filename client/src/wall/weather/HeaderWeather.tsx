@@ -30,8 +30,8 @@ export function HeaderWeather({ weather, now, kit }: HeaderWeatherProps) {
   const sky = currentWeather(weather, now);
   if (!sky) return null;
   const said = sky.kind === 'current'
-    ? `${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`
-    : `Weather ${sky.age}: ${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`;
+    ? `${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} grados` : ''}`
+    : `Clima ${sky.age}: ${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} grados` : ''}`;
   return (
     <div className="wall-wx" data-wx={sky.kind} role="img" aria-label={said}>
       <span className="wall-wx-mark" data-mark={sky.mark} aria-hidden="true"><KitPicture place="wx" name={sky.mark} on="ground" size={64} kit={kit} /></span>

@@ -61,7 +61,7 @@ describe('front view', () => {
     expect(view.running.map((t) => t.id)).toEqual(['pasta', 'plain', 'roast']);
     expect(view.running.map((t) => t.clock)).toEqual(['0:45', '10:00', '1:05:59']);
     expect(view.running.map((t) => t.short)).toEqual(['Pasta', '10 min', 'Roast']);
-    expect(view.running.map((t) => t.label)).toEqual(['Pasta timer', '10 minute timer', 'Roast timer']);
+    expect(view.running.map((t) => t.label)).toEqual(['Temporizador de pasta', 'Temporizador de 10 minutos', 'Temporizador de roast']);
     expect(view.running.map((t) => t.soon)).toEqual([true, false, false]);
 
     // The pills draw the same label, short name and clock for the same state (aria-label, name span, time span).
@@ -69,7 +69,7 @@ describe('front view', () => {
     for (const [i, timer] of st.timers.entries()) {
       const t = view.running[i]!;
       const markup = renderToStaticMarkup(createElement('div', null, ...pillButtons(pillPlan([timer], 1), st.now, () => {})));
-      expect(markup).toContain(`aria-label="${t.label}, ${t.clock} left`);
+      expect(markup).toContain(`aria-label="${t.label}, faltan ${t.clock}`);
       expect(markup).toContain(`<span class="wall-timer-name">${t.short}</span>`);
       expect(markup).toContain(`<span class="wall-timer-left">${t.clock}</span>`);
     }
@@ -126,7 +126,7 @@ describe('front view', () => {
     expect(st.missed).not.toBeNull();
     const view = timersFront(st);
     expect(view.missed).toEqual(missedWords(st.missed!));
-    expect(view.missed!.name).toBe('Pasta timer');
+    expect(view.missed!.name).toBe('Temporizador de pasta');
     expect(view.alarm).toBe(false);
 
     const tag = renderToStaticMarkup(missedButton(st.missed!, () => {}) as never);

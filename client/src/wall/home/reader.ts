@@ -113,7 +113,7 @@ export function createPanelReader(deps: {
     const timeout = new Promise<never>((_resolve, reject) => {
       timer = setTimeout(() => {
         cancel.abort();
-        reject(new Error('The house did not answer in time.'));
+        reject(new Error('La casa no respondió a tiempo.'));
       }, deps.timeoutMs ?? PANEL_READ_TIMEOUT_MS);
     });
     try {
@@ -123,7 +123,7 @@ export function createPanelReader(deps: {
       // board stays.
       if (!panel || typeof panel !== 'object' || typeof panel.blocks !== 'object' || panel.blocks === null
         || typeof panel.today !== 'string' || Number.isNaN(Date.parse(panel.today))) {
-        throw new Error('The house answered with something that is not the wall.');
+        throw new Error('La casa respondió algo que no es la pared.');
       }
       // The house answered either way; only an answer asked after the last
       // accepted command is shown.

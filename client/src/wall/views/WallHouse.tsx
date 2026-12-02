@@ -34,7 +34,7 @@ import { WallMapRemoteCard } from '../map/WallMapRemote.tsx';
 import { WallViewBar } from './WallViewBar.tsx';
 
 /** The line a failed read leaves; any other problem text is the house refusing a command. */
-export const WALL_HOUSE_LOST = 'The map lost the house.';
+export const WALL_HOUSE_LOST = 'El mapa perdió la conexión con la casa.';
 
 export type WallHouseMapDeps = {
   read: () => Promise<MapPanelBlock>;
@@ -154,7 +154,7 @@ export function createWallHouseMap(deps: WallHouseMapDeps, panelAsked: number): 
         succeeded = true;
         order.mark();
       } catch (error) {
-        if (deps.live()) deps.setProblem(error instanceof Error ? error.message : fallback ?? 'The music would not answer.');
+        if (deps.live()) deps.setProblem(error instanceof Error ? error.message : fallback ?? 'La música no respondió.');
       } finally {
         await refresh(succeeded);
         if (deps.live()) deps.setBusy(device.entity_id, false);
@@ -208,11 +208,11 @@ export function withoutSomeone(state: MapPanelBlock): MapPanelBlock {
 
 /** The speaker card's first sentence: what the house says, in the same words as the floor's mediaWord. */
 function speakerSays(state: string): string {
-  if (state === 'playing') return 'Music is playing.';
-  if (state === 'paused') return 'The music is paused.';
-  if (state === 'standby' || state === 'off') return 'The speaker is off.';
-  if (state === 'unavailable') return 'The speaker is out of reach.';
-  return `The speaker is ${state}.`;
+  if (state === 'playing') return 'Está sonando música.';
+  if (state === 'paused') return 'La música está en pausa.';
+  if (state === 'standby' || state === 'off') return 'El parlante está apagado.';
+  if (state === 'unavailable') return 'El parlante no responde.';
+  return `El parlante está en estado ${state}.`;
 }
 
 const SPEAKER_DOWN = (
@@ -292,7 +292,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
     load: api.panelMapState,
     apply: map.applyRead,
     onSuccess: () => setProblem(''),
-    onFailure: () => setProblem('The map lost the house.'),
+    onFailure: () => setProblem('El mapa perdió la conexión con la casa.'),
   }), [map]);
 
   // The map's own first read as THE HOUSE opens, so what it shows (who is about) is the house now,
@@ -443,7 +443,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       // The house took it: the cast's moment, its name in words, for WALL_MAP_CAST_MS.
       showCast(spell.display_name);
     } catch (error) {
-      showRefusal(error instanceof Error ? error.message : 'That spell would not answer.');
+      showRefusal(error instanceof Error ? error.message : 'Ese hechizo no respondió.');
     } finally {
       // The house shows what the spell did (and clears any stale lost-house line if the link
       // recovered) without clobbering the refusal line.
@@ -487,7 +487,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
         name: device.display_name,
         src: null,
         loading: false,
-        problem: error instanceof Error ? error.message : 'That eye could not see.',
+        problem: error instanceof Error ? error.message : 'Ese ojo no pudo ver.',
       });
     } finally {
       if (mounted.current) markBusy(device.entity_id, false);
@@ -508,14 +508,14 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       <>
         {bar}
         <div className="wall-view-body wall-house">
-          {lost ? <p className="wall-pane-empty" role="status" data-wall-house-lost="">{lost}</p> : <p className="wall-pane-empty">The Map is not on the wall today.</p>}
+          {lost ? <p className="wall-pane-empty" role="status" data-wall-house-lost="">{lost}</p> : <p className="wall-pane-empty">El mapa no está en la pared hoy.</p>}
         </div>
       </>
     );
   }
 
   const place = (device: MapDevice | null, anchor?: WallMapAnchor): WallMapCardPlace => ({ floor: device?.floor === 2 ? 2 : 1, ...(anchor ? { anchor } : {}) });
-  const closeButton = <button type="button" className="wall-map-card-close" onClick={closeCard}>Close</button>;
+  const closeButton = <button type="button" className="wall-map-card-close" onClick={closeCard}>Cerrar</button>;
   // A lamp opens no card: its own candle presses its own state (ISC-16).
   let card = null;
   if (activeMediaId) {
@@ -534,7 +534,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
           onCommand={(command: MapRemoteCommand) => {
             const device = current(music.entity_id);
             if (leavingNow.current || !device || busyNow.current.has(device.entity_id)) return;
-            void map.media({ device, command: () => api.panelMapRemote(device.entity_id, command), fallback: 'The remote would not answer.' });
+            void map.media({ device, command: () => api.panelMapRemote(device.entity_id, command), fallback: 'El control remoto no respondió.' });
           }}
         />
       );
@@ -549,7 +549,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       card = (
         <section ref={cardRef} tabIndex={-1} className="wall-map-card" role="dialog" aria-modal="true" aria-label={music.display_name} data-wall-map-card="media">
           <b>{music.display_name}</b>
-          <p className="wall-map-card-says">{speakerSays(music.state)}{music.extra?.title ? ` ${music.extra.title}${music.extra.artist ? `, by ${music.extra.artist}` : ''}.` : ''}</p>
+          <p className="wall-map-card-says">{speakerSays(music.state)}{music.extra?.title ? ` ${music.extra.title}${music.extra.artist ? `, de ${music.extra.artist}` : ''}.` : ''}</p>
           <button
             type="button"
             className="wall-map-card-action"
@@ -562,13 +562,13 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
               void map.media({ device, command: () => api.panelMapMedia(device.entity_id, action) });
             }}
           >
-            {playing ? 'Pause the music' : 'Play the music'}
+            {playing ? 'Pausar la música' : 'Poner la música'}
           </button>
-          <div className="wall-map-card-controls" role="group" aria-label="Speaker controls">
+          <div className="wall-map-card-controls" role="group" aria-label="Controles del parlante">
             <button
               type="button"
               className="wall-map-card-ctrl"
-              aria-label="Quieter"
+              aria-label="Más bajo"
               disabled={busy.has(music.entity_id)}
               data-wall-map-media-action="volume_down"
               onClick={() => sendMedia('volume_down')}
@@ -578,7 +578,7 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
             <button
               type="button"
               className="wall-map-card-ctrl"
-              aria-label="Louder"
+              aria-label="Más alto"
               disabled={busy.has(music.entity_id)}
               data-wall-map-media-action="volume_up"
               onClick={() => sendMedia('volume_up')}
@@ -588,13 +588,13 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
             <button
               type="button"
               className="wall-map-card-ctrl wall-map-card-ctrl-next"
-              aria-label="Next song"
+              aria-label="Canción siguiente"
               disabled={busy.has(music.entity_id)}
               data-wall-map-media-action="next"
               onClick={() => sendMedia('next')}
             >
               {NEXT_TRACK}
-              <span>Next</span>
+              <span>Siguiente</span>
             </button>
           </div>
           {refusal && refusalCard === music.entity_id ? <p className="wall-map-card-refusal" role="alert" data-wall-map-card-refusal="">{refusal}</p> : null}
@@ -607,9 +607,9 @@ export function WallHouse({ panel, panelAsked, answer, onHome }: { panel: WallPa
       <section ref={cardRef} tabIndex={-1} className="wall-map-card" role="dialog" aria-modal="true" aria-label={snapshot.name} data-wall-map-card="camera">
         <b>{snapshot.name}</b>
         <div className="wall-map-card-shot">
-          {snapshot.src ? <img src={snapshot.src} alt={`A live look through ${snapshot.name}`} />
-            : snapshot.loading ? <p role="status">the eye is opening…</p>
-              : <p role="alert">{snapshot.problem || 'That eye could not see.'}</p>}
+          {snapshot.src ? <img src={snapshot.src} alt={`Una mirada en vivo a través de ${snapshot.name}`} />
+            : snapshot.loading ? <p role="status">el ojo se está abriendo…</p>
+              : <p role="alert">{snapshot.problem || 'Ese ojo no pudo ver.'}</p>}
         </div>
         {refusal && refusalCard === snapshot.entityId ? <p className="wall-map-card-refusal" role="alert" data-wall-map-card-refusal="">{refusal}</p> : null}
         {closeButton}

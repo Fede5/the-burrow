@@ -19,11 +19,11 @@ import { AddEventButton, READY as ADD_READY, WallAddEvent } from './add-event/Wa
 import '../wall-month.css';
 
 export const WALL_DAY_PAGES = [
-  { id: 'today', label: 'Today' },
-  { id: 'month', label: 'Month' },
+  { id: 'today', label: 'Hoy' },
+  { id: 'month', label: 'Mes' },
 ] as const;
 /** The Week page (run ISA wall-kit F2, lane C), between Today and Month once its lane is on. */
-export const WALL_WEEK_PAGE = { id: 'week', label: 'Week' } as const;
+export const WALL_WEEK_PAGE = { id: 'week', label: 'Semana' } as const;
 /** THE DAY's page buttons: Today and Month, with Week between them once lane C is on. */
 export function wallDayPages(week: boolean = WEEK_READY) {
   return week ? [WALL_DAY_PAGES[0], WALL_WEEK_PAGE, WALL_DAY_PAGES[1]] as const : WALL_DAY_PAGES;

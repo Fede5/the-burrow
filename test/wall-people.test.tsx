@@ -60,10 +60,10 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
 
   test('filter: the words say whose week shows, in the bar and on an opened day', () => {
     const m = buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: 'u-bea', people: PEOPLE });
-    expect(m.whose).toBe('Beatrix + family');
-    expect(buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: null, people: PEOPLE }).whose).toBe("everyone's week");
-    expect(weekDayCard('2026-11-25', m, week(EVENTS), NOW, 'u-bea', PEOPLE).sub).toBe('3 things · Beatrix and the whole family');
-    expect(withFaces(createElement(WallWeekNav))).toContain('<small data-week-whose="">everyone&#x27;s week</small>');
+    expect(m.whose).toBe('Beatrix + familia');
+    expect(buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: null, people: PEOPLE }).whose).toBe("la semana de todos");
+    expect(weekDayCard('2026-11-25', m, week(EVENTS), NOW, 'u-bea', PEOPLE).sub).toBe('3 cosas · Beatrix y toda la familia');
+    expect(withFaces(createElement(WallWeekNav))).toContain('<small data-week-whose="">la semana de todos</small>');
   });
 
   test('filter: a tap chooses a face, the same face again or All shows everyone', () => {
@@ -76,8 +76,8 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
   test('filter: the row is All then each person, the chosen one told by a tick, its name underlined and its words, never colour alone', () => {
     const html = withFaces(createElement(PeopleRow, { people: PEOPLE, chosen: 'u-bea', onChoose: () => {} }));
     expect(html.match(/<button/g)).toHaveLength(4);
-    expect(html).toMatch(/data-wall-person="all" aria-pressed="false" aria-label="Everyone"/);
-    expect(html).toMatch(/class="wall-ppl-btn is-on" data-wall-person="u-bea" aria-pressed="true" aria-label="Beatrix&#x27;s week, showing"/);
+    expect(html).toMatch(/data-wall-person="all" aria-pressed="false" aria-label="Todos"/);
+    expect(html).toMatch(/class="wall-ppl-btn is-on" data-wall-person="u-bea" aria-pressed="true" aria-label="La semana de Beatrix, se muestra"/);
     expect(html.match(/class="wall-ppl-tick"/g)).toHaveLength(1);
     expect(html).toContain('<span class="wall-ppl-name">Beatrix</span>');
     // Papa's chosen face is his picture; a person with none is their letter.

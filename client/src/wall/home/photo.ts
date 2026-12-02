@@ -15,12 +15,12 @@ export type PhotoView =
  * none (ISC-24). `index` counts turns and wraps.
  */
 export function photoCard(block: PensievePanelBlock | null | undefined, index: number): PhotoView {
-  if (!block) return { kind: 'empty', line: 'The family photos are not on the wall.' };
+  if (!block) return { kind: 'empty', line: 'Las fotos de la familia no están en la pared.' };
   const slides = wallSlides(block);
-  if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'No photos from this day yet.' };
+  if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'Todavía no hay fotos de este día.' };
   const at = ((index % slides.length) + slides.length) % slides.length;
   const slide = slides[at]!;
-  return { kind: 'photo', src: slide.src, caption: `On this day, ${slide.year}`, ago: slide.ago };
+  return { kind: 'photo', src: slide.src, caption: `Un día como hoy, ${slide.year}`, ago: slide.ago };
 }
 
 /** A photo that would not open is tried again this long after it failed. */

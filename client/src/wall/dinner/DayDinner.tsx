@@ -27,7 +27,7 @@ export function DayDinner({ dinner, day, on, kit }: DayDinnerProps) {
   return (
     <span className="wall-day-dinner" data-on={on} data-dinner={day}>
       <span className="wall-day-dinner-mark" aria-hidden="true"><KitPicture place="mark" name="dinner" on={on} size={28} kit={kit} /></span>
-      <span className="wall-day-dinner-word">Dinner</span>
+      <span className="wall-day-dinner-word">Cena</span>
       <span className="wall-day-dinner-dish">{dish}</span>
     </span>
   );

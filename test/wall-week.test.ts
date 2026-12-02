@@ -237,7 +237,7 @@ describe('route: the wall reads a week, on the LAN only', () => {
 describe('blocks: seven days as columns, each event from its start to its end (ISC-20)', () => {
   test('blocks: the week is Sunday to Saturday, and a block\'s top and height come from its real start and end', () => {
     const m = model([timed('2026-11-24', '10:00', '12:00', 'Hang the lights'), timed('2026-11-25', '13:30', '15:00', 'Bake the pies')]);
-    expect(m.days.map((d) => `${d.name} ${d.date}`)).toEqual(['SUN 22', 'MON 23', 'TUE 24', 'WED 25', 'THU 26', 'FRI 27', 'SAT 28']);
+    expect(m.days.map((d) => `${d.name} ${d.date}`)).toEqual(['DOM 22', 'LUN 23', 'MAR 24', 'MIÉ 25', 'JUE 26', 'VIE 27', 'SÁB 28']);
     expect(m.timed.map((list) => list.length)).toEqual([0, 0, 1, 1, 0, 0, 0]);
     expect([m.hours.from, m.hours.to]).toEqual([DAY_FROM, DAY_TO]);
     const [block] = layoutDay({ items: [{ id: 'x', start: 600, end: 720 }], y: Y, bottom: 9999, wordsHeight: words(), moreHeight: words(64) });
@@ -300,8 +300,8 @@ describe('now: a line at the current time on today\'s column (ISC-22)', () => {
 describe('today: today\'s column says TODAY (ISC-23)', () => {
   test('today: the word TODAY, not its ring alone', () => {
     const html = withFaces(createElement(WallWeek, { panel: { today: '', blocks: {} } as unknown as WallPanel, now: NOW, visible: true }));
-    expect(html.match(/>TODAY</g)).toHaveLength(1);
-    expect(html).toMatch(/data-week-head="2026-11-24"[^>]*aria-label="TUE 24, today/);
+    expect(html.match(/>HOY</g)).toHaveLength(1);
+    expect(html).toMatch(/data-week-head="2026-11-24"[^>]*aria-label="MAR 24, hoy/);
     expect(model([]).days.filter((d) => d.today).map((d) => d.day)).toEqual(['2026-11-24']);
   });
 });
@@ -312,7 +312,7 @@ describe('all day: one bar per event across its days (ISC-24)', () => {
     const bars = m.bars.map((b) => [b.title, b.from, b.to, b.lane, b.endsHere]);
     expect(bars).toEqual([['Grandparents visit', 4, 5, 0, true], ['Thanksgiving', 4, 4, 1, true], ['Cousins sleepover', 5, 6, 1, false]]);
     expect(m.lanes).toBe(2);
-    expect(m.bars.find((b) => b.title === 'Cousins sleepover')!.range).toBe('Fri–Sun');
+    expect(m.bars.find((b) => b.title === 'Cousins sleepover')!.range).toBe('Vie–Dom');
     // A timed event over three days or more is a bar too, never a block per day.
     const long = model([timed('2026-11-23', '18:00', '10:00', 'Camp', 'family', null, '2026-11-26')]);
     expect(long.bars.map((b) => [b.title, b.from, b.to])).toEqual([['Camp', 1, 4]]);
@@ -346,10 +346,10 @@ describe('moving: the week before, the week after, back to this week (ISC-26)', 
     expect(thisWeekFrom(NOW)).toBe('2026-11-22');
     expect(moveWeek('2026-11-22', -1)).toBe('2026-11-15');
     expect(moveWeek('2026-11-22', 1)).toBe('2026-11-29');
-    expect(weekTitle('2026-11-22')).toBe('Nov 22 – 28');
-    expect(weekTitle('2026-11-29')).toBe('Nov 29 – Dec 5');
+    expect(weekTitle('2026-11-22')).toBe('22 – 28 Nov');
+    expect(weekTitle('2026-11-29')).toBe('29 Nov – 5 Dic');
     const m = model([]);
-    expect([m.prev, m.next, m.thisWeek]).toEqual(['Nov 15', 'Nov 29', true]);
+    expect([m.prev, m.next, m.thisWeek]).toEqual(['15 Nov', '29 Nov', true]);
     const store = createWeekStore();
     store.set({ offset: 2, person: 'u-alma' });
     expect(store.get()).toEqual({ offset: 2, person: 'u-alma' });
@@ -359,8 +359,8 @@ describe('moving: the week before, the week after, back to this week (ISC-26)', 
     setSystemTime(new Date(NOW));
     try {
       const nav = withFaces(createElement(WallWeekNav));
-      expect(nav).toMatch(/data-week-move="-1" aria-label="The week before: Nov 15"/);
-      expect(nav).toMatch(/data-week-move="1" aria-label="The week after: Nov 29"/);
+      expect(nav).toMatch(/data-week-move="-1" aria-label="La semana anterior: 15 Nov"/);
+      expect(nav).toMatch(/data-week-move="1" aria-label="La semana siguiente: 29 Nov"/);
       expect(nav).toContain('data-week-title=""');
     } finally {
       setSystemTime();
@@ -388,7 +388,7 @@ describe('carries: each block its faces, each day its weather and its dinner (IS
     expect(thu).not.toContain('data-dinner');
     // A day gone by says so in words instead of a forecast.
     const sun = html.slice(html.indexOf('data-week-head="2026-11-22"'), html.indexOf('data-week-head="2026-11-23"'));
-    expect(sun).toContain('<em>gone by</em>');
+    expect(sun).toContain('<em>ya pasó</em>');
     const none = withFaces(createElement(WallWeek, { panel: panel(false), now: NOW, visible: true }));
     expect(none).not.toContain('wall-dwx');
     expect(none).not.toContain('data-dinner');
@@ -407,30 +407,30 @@ describe('carries: each block its faces, each day its weather and its dinner (IS
 describe('cannot tell: a failed or stale read says so in words (ISC-28)', () => {
   test('cannot tell: no answer and a failed read is said over the week, never an empty week', () => {
     const m = model([], { data: null, failed: true });
-    expect(m.cover?.title).toBe('The family calendar could not be read');
-    expect(m.cover?.body).toContain('An empty week here does not mean a free one');
-    expect(m.corner).toEqual({ warn: true, lines: ['not read', 'yet'] });
+    expect(m.cover?.title).toBe('No se pudo leer la agenda de la familia');
+    expect(m.cover?.body).toContain('Una semana vacía acá no quiere decir que esté libre');
+    expect(m.corner).toEqual({ warn: true, lines: ['sin leer', 'todavía'] });
   });
 
   test('cannot tell: a held week whose newest read failed says since when; empty, it is covered in words', () => {
     const held = model([timed('2026-11-24', '10:00', '11:00', 'Library')], { failed: true });
     expect(held.cover).toBeNull();
     expect(held.corner.warn).toBe(true);
-    expect(held.corner.lines[0]).toBe('not read');
-    expect(held.corner.lines[1]).toMatch(/^since 2:31$/);
+    expect(held.corner.lines[0]).toBe('sin leer');
+    expect(held.corner.lines[1]).toMatch(/^desde 14:31$/);
     const empty = model([], { failed: true });
-    expect(empty.cover?.title).toBe('The family calendar could not be read');
-    expect(empty.cover?.since).toBe('2:31 PM');
+    expect(empty.cover?.title).toBe('No se pudo leer la agenda de la familia');
+    expect(empty.cover?.since).toBe('14:31');
   });
 
   test('cannot tell: a stale feed says when it was last read; nothing connected says so; fresh says up to date', () => {
     const stale = model([], { data: { feeds: [feed('family', { stale: true, last_synced_at: new Date(NOW - 3 * 3_600_000).toISOString() })], synced_at: new Date(NOW - 3 * 3_600_000).toISOString() } });
-    expect(stale.corner).toEqual({ warn: true, lines: ['last read', '11:34 AM'] });
-    expect(stale.cover?.title).toBe('The family calendar could not be read');
+    expect(stale.corner).toEqual({ warn: true, lines: ['última lectura', '11:34'] });
+    expect(stale.cover?.title).toBe('No se pudo leer la agenda de la familia');
     const none = model([], { data: { feeds: [feed('family', { state: 'not_connected' }), feed('work', { state: 'not_connected' })] } });
-    expect(none.cover?.title).toBe('The calendar is not connected yet');
+    expect(none.cover?.title).toBe('La agenda todavía no está conectada');
     const fresh = model([]);
-    expect(fresh.corner).toEqual({ warn: false, lines: ['2:31', 'calendar', 'up to date'] });
+    expect(fresh.corner).toEqual({ warn: false, lines: ['14:31', 'agenda', 'al día'] });
     expect(fresh.cover).toBeNull();
   });
 
@@ -455,13 +455,13 @@ describe('sheet: an event opened large, closed in one tap (ISC-29)', () => {
     const m = model([event]);
     const html = withFaces(createElement(WeekEventSheet, { model: m, data: week([event]), id: event.id, day: '2026-11-25', now: NOW, people: PEOPLE, weather: undefined, dinner: [{ day: '2026-11-25', dish: 'Pancakes' }], onClose: () => {} }));
     expect(html).toContain(`<h2>Fern&#x27;s checkup with Papa</h2>`);
-    expect(html).toContain('Tomorrow, 3:30 PM to 4:30 PM');
-    expect(html).toContain('1 hour');
+    expect(html).toContain('Mañana, 15:30 a 16:30');
+    expect(html).toContain('1 hora');
     expect(html).toContain('Dr. Lane&#x27;s office, Elm Street');
     expect(html).toContain('<span>Papa</span>');
     expect(html.match(/data-week-close=""/g)).toHaveLength(1);
     expect(html).toContain('data-dinner="2026-11-25"');
-    expect(eventFacts(event, '2026-11-25', '2026-11-24', ZONE, 'Papa')).toMatchObject({ calendar: 'Family calendar', where: "Dr. Lane's office, Elm Street" });
+    expect(eventFacts(event, '2026-11-25', '2026-11-24', ZONE, 'Papa')).toMatchObject({ calendar: 'Agenda de la familia', where: "Dr. Lane's office, Elm Street" });
     const rules = CSS().replace(/\/\*[\s\S]*?\*\//g, '');
     const size = (selector: string) => Number(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*font-size: (\\d+)px`).exec(rules)?.[1]);
     expect(size('.wall-week-shead h2')).toBe(66);
@@ -471,8 +471,8 @@ describe('sheet: an event opened large, closed in one tap (ISC-29)', () => {
     expect(size('.wall-week-sfoot .wall-day-dinner')).toBeGreaterThanOrEqual(32);
     // Closing is one tap: the CLOSE button, or anywhere beside the card.
     const page = source('client/src/wall/views/week/WallWeek.tsx');
-    expect(page).toContain('data-week-scrim="" data-no-press="" aria-label="Close this event" tabIndex={-1} onClick={onClose}');
-    expect(page).toContain('data-week-close="" aria-label="Close this event" autoFocus onClick={onClose}');
+    expect(page).toContain('data-week-scrim="" data-no-press="" aria-label="Cerrar este evento" tabIndex={-1} onClick={onClose}');
+    expect(page).toContain('data-week-close="" aria-label="Cerrar este evento" autoFocus onClick={onClose}');
   });
 
   test('a long place stops at two lines, so the people and the foot under it stay on the card (#21)', () => {
@@ -506,8 +506,8 @@ describe('sheet: an event opened large, closed in one tap (ISC-29)', () => {
     const events = [timed('2026-11-25', '13:30', '15:30', 'Bake the pies'), timed('2026-11-25', '9:00', '9:15', 'Team standup', 'work'), timed('2026-11-25', '16:00', '17:00', "Alma's choir")];
     const m = model(events, { person: 'u-bea' });
     const card = weekDayCard('2026-11-25', m, week(events), NOW, 'u-bea', PEOPLE);
-    expect(card.rows.map((r) => [r.time, r.title])).toEqual([['1:30 PM', 'Bake the pies']]);
-    expect(card.sub).toBe('1 thing · Beatrix and the whole family');
+    expect(card.rows.map((r) => [r.time, r.title])).toEqual([['13:30', 'Bake the pies']]);
+    expect(card.sub).toBe('1 cosa · Beatrix y toda la familia');
     // Everyone's day lists the work event, wearing its person's face (found in the pixels: it wore the family's).
     const all = weekDayCard('2026-11-25', model(events), week(events), NOW, null, PEOPLE);
     expect(all.rows.map((r) => r.title)).toEqual(['Team standup', 'Bake the pies', "Alma's choir"]);
@@ -525,10 +525,10 @@ describe('short: every block at least 64 px tall with its time on it (ISC-104)',
       expect(block!.kind === 'event' ? block!.realHeight : NaN).toBe(minutes);
     }
     expect(BLOCK_MIN).toBe(64);
-    expect(rangeClock(600, 615)).toBe('10–10:15 AM');
-    expect(rangeClock(660, 720)).toBe('11 AM–12 PM');
+    expect(rangeClock(600, 615)).toBe('10:00–10:15');
+    expect(rangeClock(660, 720)).toBe('11:00–12:00');
     expect(shortClock(540)).toBe('9:00');
-    expect(clockWords(1290)).toBe('9:30 PM');
+    expect(clockWords(1290)).toBe('21:30');
     const page = source('client/src/wall/views/week/WallWeek.tsx');
     expect(page).toContain('<time>{shortClock(part.start)}</time>');
     expect(page).toContain('<time>{rangeClock(part.start, part.end)}</time>');
@@ -578,8 +578,8 @@ describe('the lane is on, and its page is the wall\'s own', () => {
     expect(houseMinutes('2026-11-24T20:34:00Z', ZONE)).toEqual({ day: '2026-11-24', minutes: 874 });
     const late = timed('2026-11-27', '23:30', '0:30', 'Late drive', 'family', null, '2026-11-28');
     expect(splitWeek([late], '2026-11-22', ZONE).parts.map((p) => [p.day, p.start, p.end])).toEqual([['2026-11-27', 1410, 1440], ['2026-11-28', 0, 30]]);
-    expect(whoseWeek(null, PEOPLE)).toBe("everyone's week");
-    expect(whoseWeek('u-alma', PEOPLE)).toBe('Alma + family');
+    expect(whoseWeek(null, PEOPLE)).toBe("la semana de todos");
+    expect(whoseWeek('u-alma', PEOPLE)).toBe('Alma + familia');
   });
 
   test('fall DST rollback timed events stay visible in splitWeek, count and day facts', () => {
@@ -601,8 +601,8 @@ describe('the lane is on, and its page is the wall\'s own', () => {
     expect(m.earlier[0]?.first.event.id).toBe('family:dst-1');
     expect(m.earlier[0]!.first.end).toBeGreaterThan(m.earlier[0]!.first.start);
     expect(eventFacts(dstEvent, '2026-11-01', '2026-11-01', ZONE, 'Papa')).toMatchObject({
-      when: 'Today, 1:45 AM to 1:15 AM',
-      length: '30 minutes',
+      when: 'Hoy, 1:45 a 1:15',
+      length: '30 minutos',
     });
   });
 
@@ -634,8 +634,8 @@ describe('the lane is on, and its page is the wall\'s own', () => {
     const straddle = week([longEvent, shortMulti], { kept: { from: '2026-11-25', to: '2027-01-23' } });
     const m = buildWeek({ from: '2026-11-22', data: straddle, now: NOW, failed: false, person: null, people: PEOPLE });
     const unkeptCard = weekDayCard('2026-11-23', m, straddle, NOW, null, PEOPLE);
-    expect(unkeptCard.sub).toBe('Not kept on the wall');
-    expect(unkeptCard.none).toContain('25 November to 23 January');
+    expect(unkeptCard.sub).toBe('La pared no lo guarda');
+    expect(unkeptCard.none).toContain('25 de noviembre al 23 de enero');
 
     // Moved open event inside refreshed week updates header, weather and dinner to its new day.
     const beforeEv: CalendarEvent = { ...timed('2026-11-24', '14:00', '15:00', 'Piano moved'), id: 'family:move-1' };
@@ -650,10 +650,10 @@ describe('the lane is on, and its page is the wall\'s own', () => {
       dinner: [{ day: '2026-11-24', dish: 'Tuesday stew' }, { day: '2026-11-26', dish: 'Thursday roast' }],
       onClose: () => {},
     }));
-    expect(sheetHtml).toContain('Thursday 26 November');
+    expect(sheetHtml).toContain('jueves 26 de noviembre');
     expect(sheetHtml).toContain('Thursday roast');
     expect(sheetHtml).not.toContain('Tuesday stew');
-    expect(sheetHtml).toContain('high 65°');
+    expect(sheetHtml).toContain('máxima 65 grados');
 
     // Mount WallWeek with straddle week data to verify continuation range badge and unkept aria-label + bandMore chip.
     const dom = installTinyDom();
@@ -673,8 +673,8 @@ describe('the lane is on, and its page is the wall\'s own', () => {
       expect(longBar.textContent).toContain('18–27 Nov');
       const shortBar = dom.container.querySelector(`[data-week-bar-event="${shortMulti.id}"]`)!;
       expect(shortBar.textContent).not.toContain('Fri–Tue');
-      expect(dom.container.querySelector('[data-week-band-more="2026-11-25"]')?.textContent).toBe('+2 more');
-      expect(dom.container.querySelector('[data-week-head="2026-11-22"]')?.getAttribute('aria-label')).toContain('not kept on the wall');
+      expect(dom.container.querySelector('[data-week-band-more="2026-11-25"]')?.textContent).toBe('+2 más');
+      expect(dom.container.querySelector('[data-week-head="2026-11-22"]')?.getAttribute('aria-label')).toContain('la pared no lo guarda');
       await act(async () => { root.unmount(); });
     } finally {
       globalThis.fetch = realFetch;

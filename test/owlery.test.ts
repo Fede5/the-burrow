@@ -1905,10 +1905,10 @@ describe('owlery client surface contract', () => {
 
     expect(panel).toContain('<WallPost key="post" post={blocks.owlery} />,');
     expect(panel).toContain('The post');
-    expect(panel).toContain('An owl is winging its way to {flight.to}…');
+    expect(panel).toContain('Una lechuza va volando hacia {flight.to}…');
     expect(panel).toContain('post.broadcasts.map');
     expect(panel).toContain('<LayeredLetter');
-    expect(panel).toContain('Sealed letters stay sealed. The wall only ever knows that an owl flew.');
+    expect(panel).toContain('Las cartas selladas siguen selladas. La pared solo sabe que salió una lechuza.');
     // Its approved position: one tap from the home board, behind THE DAY; since 2026-11-22 the home board also
     // carries the family's note from this block (run ISA wall-kit F6, mockup beats-1-home).
     expect(contract).toContain("owlery: ['home', 'day'],");

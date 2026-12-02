@@ -14,20 +14,20 @@ describe('wall header · clock', () => {
   test('the clock and the date are the house\'s, America/Chicago, whatever zone the device is in', () => {
     expect(HOUSE_TZ).toBe('America/Chicago');
     // 20:34 UTC is 2:34 PM in Pine Ridge in November (CST, UTC-6).
-    expect(houseClock(new Date('2026-11-21T20:34:10Z'))).toEqual({ time: '2:34', half: 'PM', date: 'Saturday 21 November' });
+    expect(houseClock(new Date('2026-11-21T20:34:10Z'))).toEqual({ time: '14:34', half: '', date: 'Sábado 21 de noviembre' });
     // Just past midnight UTC is still Saturday evening at the house.
-    expect(houseClock(new Date('2026-11-22T01:05:00Z'))).toEqual({ time: '7:05', half: 'PM', date: 'Saturday 21 November' });
+    expect(houseClock(new Date('2026-11-22T01:05:00Z'))).toEqual({ time: '19:05', half: '', date: 'Sábado 21 de noviembre' });
     // Summer time: 13:00 UTC is 8 AM CDT.
-    expect(houseClock(new Date('2026-07-04T13:00:00Z')).time).toBe('8:00');
+    expect(houseClock(new Date('2026-07-04T13:00:00Z')).time).toBe('08:00');
   });
 
   test('the clock is read again often enough to be never more than 60 seconds behind', () => {
     expect(CLOCK_TICK_MS).toBeLessThanOrEqual(15_000);
     const html = renderToStaticMarkup(createElement(WallHeader, { now: new Date('2026-11-21T20:34:10Z'), lost: null }));
     expect(html).toContain('data-wall-card="header"');
-    expect(html).toContain('THE BURROW');
-    expect(html).toContain('2:34');
-    expect(html).toContain('Saturday 21 November');
+    expect(html).toContain('LA MADRIGUERA');
+    expect(html).toContain('14:34');
+    expect(html).toContain('Sábado 21 de noviembre');
   });
 });
 
@@ -52,10 +52,10 @@ describe('wall header · lost', () => {
     }
     clock += 60_000;
     await reader.read();
-    expect(houseLostLine(reader.heardAt(), opened, clock)).toBe('Lost the house · last heard 2:00 PM');
+    expect(houseLostLine(reader.heardAt(), opened, clock)).toBe('Sin conexión con la casa · última vez 14:00');
     const html = renderToStaticMarkup(createElement(WallHeader, { now: new Date(clock), lost: houseLostLine(reader.heardAt(), opened, clock) }));
     expect(html).toContain('role="alert"');
-    expect(html).toContain('Lost the house · last heard 2:00 PM');
+    expect(html).toContain('Sin conexión con la casa · última vez 14:00');
     failing = false;
     clock += 60_000;
     await reader.read();

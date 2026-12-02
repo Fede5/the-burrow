@@ -69,7 +69,7 @@ export function useWallMusic(): WallMusic {
           setQuestion({ words: wallTakeoverWords(result), replace: () => { void send(token); }, keep: () => setQuestion(null) });
         } else setProblem(wallMusicProblem(result));
       } catch (error) {
-        if (alive.current) setProblem(error instanceof Error && error.message ? error.message : 'The speakers did not answer. Try again in a moment.');
+        if (alive.current) setProblem(error instanceof Error && error.message ? error.message : 'Los parlantes no respondieron. Probá de nuevo en un momento.');
       } finally {
         settledAt.current = ++count.current;
         if (alive.current) {

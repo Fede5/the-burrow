@@ -53,7 +53,7 @@ import '../wall-timers.css';
 import { timersFront, type TimersFront } from './front.ts';
 export type { TimerFront, TimersFront } from './front.ts';
 
-const PRESET_TIMER_NAMES: ReadonlySet<string> = new Set(TIMER_NAME_CHOICES.map(({ key }) => key));
+const PRESET_TIMER_NAMES: ReadonlyMap<string, string> = new Map(TIMER_NAME_CHOICES.flatMap(({ key, word }) => [[key, key], [word.toLowerCase(), key]] as [string, string][]));
 
 /**
  * What the wall may send to cancel a running timer: only a preset name from
@@ -62,7 +62,7 @@ const PRESET_TIMER_NAMES: ReadonlySet<string> = new Set(TIMER_NAME_CHOICES.map((
  */
 export function cancelAskFor(timer: Pick<WallTimer, 'name' | 'totalSeconds'>): { seconds: number; name: string | null } {
   const key = timer.name.trim().toLowerCase();
-  return { seconds: Math.max(1, Math.round(timer.totalSeconds)), name: PRESET_TIMER_NAMES.has(key) ? key : null };
+  return { seconds: Math.max(1, Math.round(timer.totalSeconds)), name: PRESET_TIMER_NAMES.get(key) ?? null };
 }
 
 interface TimersActions {
@@ -251,13 +251,14 @@ export function TimerPillsView({ state, onOpen, onDismiss }: { state: TimersStat
  */
 export function missedButton(missed: TimerMissed, onDismiss: () => void): ReactNode {
   const words = missedWords(missed);
+  const done = missed.timers.length === 1 ? 'terminó' : 'terminaron';
   return (
-    <button key="missed" type="button" className="wall-timer-missed" data-timers="missed" aria-label={`${words.name} finished, ${words.when}. Tap to put this away.`} onClick={onDismiss}>
+    <button key="missed" type="button" className="wall-timer-missed" data-timers="missed" aria-label={`${words.name} ${done}, ${words.when}. Tocá para sacarlo.`} onClick={onDismiss}>
       {bell('wall-timer-mark')}
       <span className="wall-timer-missed-words">
         {/* Only the name gives way, cut with an ellipsis; "finished" stays whole beside it (ISC-212). */}
-        <span className="wall-timer-missed-name"><span className="wall-timer-missed-who">{words.name}</span><span className="wall-timer-missed-done">finished</span></span>
-        <span className="wall-timer-missed-when">{`${words.when} · tap to put away`}</span>
+        <span className="wall-timer-missed-name"><span className="wall-timer-missed-who">{words.name}</span><span className="wall-timer-missed-done">{done}</span></span>
+        <span className="wall-timer-missed-when">{`${words.when} · tocá para sacarlo`}</span>
       </span>
     </button>
   );
@@ -275,19 +276,19 @@ export function pillButtons(plan: PillPlan, now: number, onOpen: () => void): Re
         className="wall-timer-pill"
         data-timers="pill"
         data-soon={soon ? 'true' : undefined}
-        aria-label={`${timerLabel(timer)}, ${timerClock(left)} left${soon ? ', soon' : ''}. Tap to see every timer.`}
+        aria-label={`${timerLabel(timer)}, faltan ${timerClock(left)}${soon ? ', ya casi' : ''}. Tocá para ver todos los temporizadores.`}
         onClick={onOpen}
       >
         <span className="wall-timer-ring" style={{ '--p': timerShare(timer, now) } as CSSProperties} aria-hidden="true" />
         <span className="wall-timer-name">{timerShortName(timer)}</span>
-        {soon ? <span className="wall-timer-soon">soon</span> : null}
+        {soon ? <span className="wall-timer-soon">ya casi</span> : null}
         <span className="wall-timer-left">{timerClock(left)}</span>
       </button>
     );
   });
   if (plan.moreLabel) {
     buttons.push(
-      <button key="more" type="button" className="wall-timer-pill wall-timer-more" data-timers="more" aria-label={`${plan.moreLabel}. Tap to see every timer.`} onClick={onOpen}>
+      <button key="more" type="button" className="wall-timer-pill wall-timer-more" data-timers="more" aria-label={`${plan.moreLabel}. Tocá para ver todos los temporizadores.`} onClick={onOpen}>
         {plan.moreLabel}
       </button>,
     );
@@ -372,7 +373,7 @@ function popView(state: TimersState): ReactNode {
   const timer = state.pop!.timer;
   return (
     <div className="wall-timer-pop" data-timers="pop" role="status">
-      <span className="wall-timer-pop-label">Timer set</span>
+      <span className="wall-timer-pop-label">Temporizador listo</span>
       <b className="wall-timer-pop-name">{timerLabel(timer)}</b>
       <i className="wall-timer-pop-time">{timerClock(timer.totalSeconds)}</i>
     </div>
@@ -390,20 +391,20 @@ function listView(
 ): ReactNode {
   const { rows, page, pages } = timerListPage(state);
   return (
-    <div className="wall-timer-list" data-timers="list" role="dialog" aria-modal="true" aria-label="Timers">
-      <button type="button" className="wall-timer-backdrop" data-timers="backdrop" data-no-press="" aria-label="Close the timers" onClick={onClose} />
+    <div className="wall-timer-list" data-timers="list" role="dialog" aria-modal="true" aria-label="Temporizadores">
+      <button type="button" className="wall-timer-backdrop" data-timers="backdrop" data-no-press="" aria-label="Cerrar los temporizadores" onClick={onClose} />
       {/* Any touch on the card, a row, Back, Next or Close, restarts the list's idle wait; the backdrop closes it (ISC-159). */}
       <div className="wall-timer-list-card" data-timers="list-card" onPointerDown={onTouch}>
         <div className="wall-timer-list-head">
-          <span className="wall-timer-list-title">Timers</span>
+          <span className="wall-timer-list-title">Temporizadores</span>
           {pages > 1 ? (
             <>
-              <span className="wall-timer-list-page">{`${page + 1} of ${pages}`}</span>
-              <button type="button" className="wall-timer-list-button" data-timers="back" disabled={page === 0} onClick={() => onPage(-1)}>Back</button>
-              <button type="button" className="wall-timer-list-button" data-timers="next" disabled={page === pages - 1} onClick={() => onPage(1)}>Next</button>
+              <span className="wall-timer-list-page">{`${page + 1} de ${pages}`}</span>
+              <button type="button" className="wall-timer-list-button" data-timers="back" disabled={page === 0} onClick={() => onPage(-1)}>Atrás</button>
+              <button type="button" className="wall-timer-list-button" data-timers="next" disabled={page === pages - 1} onClick={() => onPage(1)}>Siguiente</button>
             </>
           ) : null}
-          <button type="button" className="wall-timer-list-button" data-timers="close" onClick={onClose}>Close</button>
+          <button type="button" className="wall-timer-list-button" data-timers="close" onClick={onClose}>Cerrar</button>
         </div>
         <div className="wall-timer-rows">
           {rows.map((timer) => (
@@ -411,16 +412,16 @@ function listView(
               <span className="wall-timer-ring wall-timer-ring-big" style={{ '--p': timerShare(timer, state.now) } as CSSProperties} aria-hidden="true" />
               <ListName label={timerLabel(timer)} />
               <i>{timerClock(timerSecondsLeft(timer, state.now))}</i>
-              <em>{`of ${timerClock(timer.totalSeconds)}`}</em>
+              <em>{`de ${timerClock(timer.totalSeconds)}`}</em>
               <button
                 type="button"
                 className="wall-timer-row-cancel"
                 data-timers="cancel"
                 disabled={cancellingId === timer.id}
-                aria-label={`Cancel ${timerLabel(timer)}`}
+                aria-label={`Cancelar ${timerLabel(timer)}`}
                 onClick={() => onCancel?.(timer)}
               >
-                {cancellingId === timer.id ? 'Cancelling…' : 'Cancel'}
+                {cancellingId === timer.id ? 'Cancelando…' : 'Cancelar'}
               </button>
             </div>
           ))}
@@ -458,10 +459,10 @@ function doneView(state: TimersState, onStop: () => void): ReactNode {
         {bell('wall-timer-bell')}
         <b className="wall-timer-done-name" data-long={words.name.length > 18 ? 'true' : undefined}>{words.name}</b>
         <span className="wall-timer-done-is">{words.is}</span>
-        <button type="button" className="wall-timer-stop" data-timers="stop" onClick={onStop}>STOP</button>
+        <button type="button" className="wall-timer-stop" data-timers="stop" onClick={onStop}>PARAR</button>
         {state.ringing!.stopOwed
-          ? <p className="wall-timer-done-say" data-timers="stop-owed" role="status">Stopping as soon as Pat’s speaker answers. You can also say “Stop”.</p>
-          : <p className="wall-timer-done-say">or say “Stop”</p>}
+          ? <p className="wall-timer-done-say" data-timers="stop-owed" role="status">Se frena apenas responda el parlante de Pat. También podés decir “Stop”.</p>
+          : <p className="wall-timer-done-say">o decí “Stop”</p>}
       </div>
     </div>
   );

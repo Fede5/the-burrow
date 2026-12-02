@@ -46,7 +46,7 @@ export function zoneClockText(seconds: number): string {
 
 /** The house's wall-clock time of an instant, "7:40 PM". */
 export function zoneTime(at: string | number, ampm = true): string {
-  const text = new Date(at).toLocaleTimeString('en-US', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit' });
+  const text = new Date(at).toLocaleTimeString('es-AR', { timeZone: houseTimeZone(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   return ampm ? text : text.replace(/\s?[AP]M$/i, '');
 }
 
@@ -76,30 +76,30 @@ export function zoneCalls(session: Pick<ZoneSession, 'minutes' | 'started_at' | 
 /** The words a call shows on its banner for the minute after it. */
 export function zoneCallBanner(call: ZoneCall): string {
   switch (call.kind) {
-    case 'half': return `Halftime · ${call.minutesLeft} minutes left`;
-    case 'fifteen': return '15 minutes left';
-    case 'five': return 'Five minutes left';
-    case 'one': return 'Last call · one minute';
+    case 'half': return `Mitad del tiempo · faltan ${call.minutesLeft} minutos`;
+    case 'fifteen': return 'Faltan 15 minutos';
+    case 'five': return 'Faltan cinco minutos';
+    case 'one': return 'Última llamada · un minuto';
   }
 }
 
 /** The quiet "Next call" words. */
 export function zoneCallNext(call: ZoneCall): string {
   switch (call.kind) {
-    case 'half': return `halftime at ${call.minutesLeft} left`;
-    case 'fifteen': return '15 minutes left';
-    case 'five': return '5 minutes left';
-    case 'one': return 'last call at 1 left';
+    case 'half': return `mitad del tiempo cuando falten ${call.minutesLeft}`;
+    case 'fifteen': return 'faltan 15 minutos';
+    case 'five': return 'faltan 5 minutos';
+    case 'one': return 'última llamada cuando falte 1';
   }
 }
 
 /** The short flag under the track. */
 export function zoneCallFlag(call: ZoneCall, wide: boolean): string {
   switch (call.kind) {
-    case 'half': return wide ? `${call.minutesLeft} left · halftime` : `${call.minutesLeft} left`;
-    case 'fifteen': return '15 left';
+    case 'half': return wide ? `faltan ${call.minutesLeft} · mitad del tiempo` : `faltan ${call.minutesLeft}`;
+    case 'fifteen': return 'faltan 15';
     case 'five': return '5';
-    case 'one': return wide ? '1 · last call' : '1';
+    case 'one': return wide ? '1 · última llamada' : '1';
   }
 }
 
@@ -148,7 +148,7 @@ export type ZoneWallScreen =
 // ── the house lock (F6, C45) ─────────────────────────────────────────────────
 
 /** The one plain sentence every screen says while the house stays locked after a session. */
-export const ZONE_LOCK_LINE = 'TV and computers locked until zones are done';
+export const ZONE_LOCK_LINE = 'Tele y computadoras bloqueadas hasta terminar las zonas';
 
 /**
  * The house lock to show, or null: only while the TV and computers are still
@@ -162,12 +162,12 @@ export function zoneHouseLocked(view: Pick<ZoneModeView, 'active' | 'lock'> | nu
 /** "Stairs, Kitchen and Study": a girl's still-open zones, as Pat would say them. */
 export function zoneLockZones(zones: string[]): string {
   const names = zones.map(zoneRoom);
-  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
 }
 
 /** Unlock asks once. */
 export function zoneUnlockConfirm() {
-  return { question: 'Unlock the TV and computers now?', detail: 'Zones still open stay open on their lists.', yes: 'Yes, unlock' };
+  return { question: '¿Desbloquear la tele y las computadoras ahora?', detail: 'Las zonas que sigan abiertas quedan abiertas en sus listas.', yes: 'Sí, desbloquear' };
 }
 
 /**
@@ -226,14 +226,14 @@ export function zoneDoneTargets(view: Pick<ZoneModeView, 'active' | 'session' | 
 }
 
 /** The button says "Done ✓"; its name says whose zones it ticks, so a screen reader never hears six identical buttons. */
-export const ZONE_DONE_WORDS = 'Done';
+export const ZONE_DONE_WORDS = 'Listo';
 export function zoneDoneLabel(name: string): string {
-  return `Mark all of ${name}’s zones done`;
+  return `Marcar todas las zonas de ${name} como hechas`;
 }
 
 /** The quiet line after a parent's Done. */
 export function zoneGirlDoneLine(name: string): string {
-  return `${name}’s zones are marked done.`;
+  return `Las zonas de ${name} quedaron marcadas como hechas.`;
 }
 
 /** Which controls a surface may offer: nothing without control; Start when idle; +5, Restart, Stop while running. */
@@ -249,17 +249,17 @@ export function zoneAsks(action: ZoneAction): boolean {
 
 export function zoneConfirm(action: 'stop' | 'restart', minutes: number) {
   return action === 'stop'
-    ? { question: 'Stop zone mode for everyone?', detail: 'Pat says “Zone mode is off” and the lights go back to normal. Checked zones stay checked.', yes: 'Yes, stop it' }
-    : { question: `Restart the ${minutes} minutes from now?`, detail: 'Pat announces the start again. Checked zones stay checked.', yes: 'Yes, restart' };
+    ? { question: '¿Frenar el modo zonas para todos?', detail: 'Pat dice “Modo zonas apagado” y las luces vuelven a la normalidad. Las zonas tildadas quedan tildadas.', yes: 'Sí, frenarlo' }
+    : { question: `¿Reiniciar los ${minutes} minutos desde ahora?`, detail: 'Pat anuncia el comienzo de nuevo. Las zonas tildadas quedan tildadas.', yes: 'Sí, reiniciar' };
 }
 
 /** The home card's quiet line after a control answers. */
 export function zoneDoneLine(action: ZoneAction, view: ZoneModeView): string {
   const voice = view.session?.house.voice === 'ok';
-  if (action === 'extend') return voice ? 'Five more minutes. Pat told the house.' : 'Five more minutes.';
-  if (action === 'restart') return view.session ? `Restarted: a fresh ${view.session.minutes} minutes. Checked zones stayed checked.` : 'Restarted. Checked zones stayed checked.';
-  if (action === 'stop') return 'Zone mode is off. Checked zones stay checked.';
-  return voice ? 'Zone mode is on. Pat told the house.' : 'Zone mode is on.';
+  if (action === 'extend') return voice ? 'Cinco minutos más. Pat le avisó a la casa.' : 'Cinco minutos más.';
+  if (action === 'restart') return view.session ? `Reiniciado: ${view.session.minutes} minutos nuevos. Las zonas tildadas siguen tildadas.` : 'Reiniciado. Las zonas tildadas siguen tildadas.';
+  if (action === 'stop') return 'Modo zonas apagado. Las zonas tildadas siguen tildadas.';
+  return voice ? 'Modo zonas prendido. Pat le avisó a la casa.' : 'Modo zonas prendido.';
 }
 
 /**
@@ -269,12 +269,12 @@ export function zoneDoneLine(action: ZoneAction, view: ZoneModeView): string {
 export function zoneHouseParts(house: ZoneSession['house']) {
   const WAITING = '…';
   const symbol = (s: HousePart) => (s === 'ok' ? '✓' : s === 'failed' ? '✗' : s === 'pending' ? WAITING : '–');
-  const music = house.music === 'ok' ? 'playing' : house.music === 'failed' ? 'did not start' : house.music === 'pending' ? WAITING : house.voice === 'off' ? 'not connected' : 'none chosen yet';
-  const rest = (s: HousePart, done: string) => (s === 'ok' ? done : s === 'failed' ? 'did not answer' : s === 'pending' ? WAITING : 'not connected');
+  const music = house.music === 'ok' ? 'sonando' : house.music === 'failed' ? 'no arrancó' : house.music === 'pending' ? WAITING : house.voice === 'off' ? 'sin conexión' : 'todavía no se eligió';
+  const rest = (s: HousePart, done: string) => (s === 'ok' ? done : s === 'failed' ? 'no respondió' : s === 'pending' ? WAITING : 'sin conexión');
   return [
-    { key: 'voice', state: house.voice, symbol: symbol(house.voice), word: 'Pat', rest: rest(house.voice, 'announced it') },
-    { key: 'lights', state: house.lights, symbol: symbol(house.lights), word: 'Lights', rest: rest(house.lights, 'zone blue') },
-    { key: 'music', state: house.music, symbol: symbol(house.music), word: 'Music', rest: music },
+    { key: 'voice', state: house.voice, symbol: symbol(house.voice), word: 'Pat', rest: rest(house.voice, 'lo anunció') },
+    { key: 'lights', state: house.lights, symbol: symbol(house.lights), word: 'Luces', rest: rest(house.lights, 'azul de zona') },
+    { key: 'music', state: house.music, symbol: symbol(house.music), word: 'Música', rest: music },
   ] as const;
 }
 
@@ -313,24 +313,24 @@ export function zoneRoom(name: string): string {
 }
 
 export function zonePartWords(part: ZonePart): string {
-  return part === 'morning' ? 'Morning zones' : part === 'evening' ? 'Evening zones' : 'Zones';
+  return part === 'morning' ? 'Zonas de la mañana' : part === 'evening' ? 'Zonas de la noche' : 'Zonas';
 }
 
 /** "started 7:10 by Sam, from the home page"; on the starter's own card, "by you, from here". */
 export function zoneStartedLine(session: Pick<ZoneSession, 'started_at' | 'started_by_name' | 'via'>, me?: string): string {
   const at = zoneTime(session.started_at, false);
   const mine = me !== undefined && me === session.started_by_name;
-  const from = session.via === 'home' ? (mine ? 'from here' : 'from the home page')
-    : session.via === 'wall' ? 'from the wall' : session.via === 'voice' ? 'by voice' : '';
-  const who = mine ? 'you' : session.started_by_name;
-  return `started ${at} by ${who}${from && !(session.via === 'voice' && /\(voice\)$/i.test(who)) ? `, ${from}` : ''}`;
+  const from = session.via === 'home' ? (mine ? 'desde acá' : 'desde la página de inicio')
+    : session.via === 'wall' ? 'desde la pared' : session.via === 'voice' ? 'por voz' : '';
+  const who = mine ? 'vos' : session.started_by_name;
+  return `empezó a las ${at} por ${who}${from && !(session.via === 'voice' && /\(voice\)$/i.test(who)) ? `, ${from}` : ''}`;
 }
 
 /** The team line: how many kids are done and how many zones are still open. */
 export function zoneTeam(session: Pick<ZoneSession, 'girls'>) {
   const done = session.girls.filter(g => g.finished_at).length;
   const zones = session.girls.reduce((n, g) => n + g.open.length, 0);
-  return { done, of: session.girls.length, zones, words: `${done} of ${session.girls.length} kid${session.girls.length === 1 ? '' : 's'} done`, rest: `${zones} zone${zones === 1 ? '' : 's'} to go` };
+  return { done, of: session.girls.length, zones, words: `${done} de ${session.girls.length} peque${session.girls.length === 1 ? '' : 's'} listo${session.girls.length === 1 ? '' : 's'}`, rest: `faltan ${zones} zona${zones === 1 ? '' : 's'}` };
 }
 
 /** The ending in words, for the wall's end screen and the home card's roll call. */
@@ -339,25 +339,25 @@ export function zoneEnding(last: ZoneLast) {
   const early = Math.round((Date.parse(last.ends_at) - Date.parse(last.ended_at)) / MIN);
   const at = zoneTime(last.ended_at);
   if (last.outcome === 'swept') return {
-    title: 'Every zone is done!',
-    line: `Zone mode is over · swept at ${at}`,
-    sub: `${finished} of ${of} kids finished${early >= 1 ? ` · ${early} minute${early === 1 ? '' : 's'} early` : ''}`,
-    head: `Swept at ${zoneTime(last.ended_at, false)}`,
-    more: 'every zone done',
+    title: '¡Todas las zonas están listas!',
+    line: `Terminó el modo zonas · barrido a las ${at}`,
+    sub: `${finished} de ${of} peques terminaron${early >= 1 ? ` · ${early} minuto${early === 1 ? '' : 's'} antes` : ''}`,
+    head: `Barrido a las ${zoneTime(last.ended_at, false)}`,
+    more: 'todas las zonas listas',
   };
   if (last.outcome === 'buzzer') return {
-    title: 'Time!',
-    line: `Zone mode is over · the buzzer went at ${at}`,
-    sub: `${finished} of ${of} kids finished`,
-    head: `Time ran out at ${zoneTime(last.ended_at, false)}`,
-    more: `${finished} of ${of} finished`,
+    title: '¡Se acabó el tiempo!',
+    line: `Terminó el modo zonas · sonó el timbre a las ${at}`,
+    sub: `${finished} de ${of} peques terminaron`,
+    head: `El tiempo se acabó a las ${zoneTime(last.ended_at, false)}`,
+    more: `${finished} de ${of} terminaron`,
   };
   return {
-    title: 'Zone mode is off',
-    line: `Zone mode stopped at ${at}`,
-    sub: `${finished} of ${of} kids finished`,
-    head: `Stopped at ${zoneTime(last.ended_at, false)}`,
-    more: last.ended_by_name ? `by ${last.ended_by_name}` : `${finished} of ${of} finished`,
+    title: 'Modo zonas apagado',
+    line: `El modo zonas se frenó a las ${at}`,
+    sub: `${finished} de ${of} peques terminaron`,
+    head: `Frenado a las ${zoneTime(last.ended_at, false)}`,
+    more: last.ended_by_name ? `por ${last.ended_by_name}` : `${finished} de ${of} terminaron`,
   };
 }
 

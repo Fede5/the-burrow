@@ -177,7 +177,7 @@ function Countdown({ countdown }: { countdown: CalendarCountdown }) {
     <div className="wall-front-count" data-front-countdown={countdown.id} aria-label={`${countdown.label}: ${countdown.words}`}>
       {days >= 1 ? <b aria-hidden="true">{days}</b> : <b className="wall-front-count-today" aria-hidden="true">{countdown.words}</b>}
       <span aria-hidden="true">
-        {days >= 1 ? <>{days === 1 ? 'day' : 'days'} until</> : null}
+        {days >= 1 ? <>{days === 1 ? 'día' : 'días'} para</> : null}
         <Fitted as="b" className="wall-front-count-name" sizes={COUNT_NAME_SIZES} text={countdown.label} />
       </span>
     </div>
@@ -193,12 +193,12 @@ function StopOrHeadline({ running, headline, kit }: { running: readonly TimerFro
   if (!timer) return <>{headline}</>;
   return (
     <div className="wall-front-stop" data-front-timer={timer.id}>
-      <span className="wall-front-sp">STOP PRESS</span>
+      <span className="wall-front-sp">ÚLTIMO MOMENTO</span>
       <KitPicture place="mark" name="timer" on="ground" size={44} kit={kit} />
       <Fitted className="wall-front-what" sizes={STOP_SIZES} text={timer.label} lines={1} />
       <span className="wall-front-bar" aria-hidden="true"><i style={{ '--p': timer.share } as CSSProperties} /></span>
-      <span className="wall-front-left">{timer.clock}<small>left</small></span>
-      {running.length > 1 ? <span className="wall-front-more">{`+${running.length - 1} more`}</span> : null}
+      <span className="wall-front-left">{timer.clock}<small>faltan</small></span>
+      {running.length > 1 ? <span className="wall-front-more">{`+${running.length - 1} más`}</span> : null}
     </div>
   );
 }
@@ -234,8 +234,8 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const rings = board ? taskRings(board) : [];
   const headline = (
     <div className="wall-front-hl">
-      <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'No Live Photos Today'}</span>
-      {lead ? <span className="wall-front-byline">from the family album</span> : null}
+      <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'Hoy no hay Live Photos'}</span>
+      {lead ? <span className="wall-front-byline">del álbum de la familia</span> : null}
     </div>
   );
   const aheadRef = useRef<HTMLDivElement>(null);
@@ -247,24 +247,24 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const faces = lead ? captionPeople(lead.shown.slide, people) : [];
 
   return (
-    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label="The Daily Burrow">
+    <div className="wall-front" data-front="layer" data-front-leaving={leaving ? 'true' : undefined} role="region" aria-label="La Madriguera Diaria">
       <div className="wall-front-paper">
         <div className="wall-front-head">
           {weatherHeld ? (
             <div className="wall-front-ear wall-front-ear-held" data-front-ear="weather" data-front-held="">
-              <div className="wall-front-k">Weather</div>
-              <div className="wall-front-big">Not printed</div>
-              <div className="wall-front-s">{lost ? 'The house has not answered' : 'No reading from the house'}</div>
+              <div className="wall-front-k">Clima</div>
+              <div className="wall-front-big">Sin imprimir</div>
+              <div className="wall-front-s">{lost ? 'La casa no respondió' : 'La casa no mandó datos'}</div>
             </div>
           ) : (
             <div className="wall-front-ear" data-front-ear="weather">
-              <div className="wall-front-k">Weather</div>
+              <div className="wall-front-k">Clima</div>
               <div className="wall-front-wxrow">
                 <KitPicture place="wx" name={sky.mark} on="card" size={54} kit={kit} />
                 {sky.temperature ? <b>{sky.temperature}</b> : null}
               </div>
               <div className="wall-front-s">{sky.kind === 'old' ? `${sky.word}, ${sky.age}` : sky.word}</div>
-              {today?.high || today?.low ? <div className="wall-front-s">{[today.high ? `High ${today.high}` : null, today.low ? `Low ${today.low}` : null].filter(Boolean).join(' · ')}</div> : null}
+              {today?.high || today?.low ? <div className="wall-front-s">{[today.high ? `Máx ${today.high}` : null, today.low ? `Mín ${today.low}` : null].filter(Boolean).join(' · ')}</div> : null}
             </div>
           )}
           <Masthead kit={kit} />
@@ -279,7 +279,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
           <span className="wall-front-dl">{frontIssue(now)}</span>
           <b className="wall-front-dc">{frontDate(now)}</b>
           <span className="wall-front-dr" data-front-held={held ? '' : undefined}>
-            {held ? `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} ${held === 1 ? 'story' : 'stories'} held · see within` : `${edition} edition`}
+            {held ? `${held === 1 ? 'Una noticia retenida' : `${countWords(held)[0]!.toUpperCase()}${countWords(held).slice(1)} noticias retenidas`} · ver adentro` : `Edición de la ${edition.toLowerCase()}`}
           </span>
         </div>
 
@@ -291,7 +291,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
               <LeadPhoto shown={lead.shown} coming={lead.coming} held={motionHeld} onOpen={onOpen} onClipFailed={onClipFailed} />
             ) : (
               <div className="wall-front-nophoto" data-front-nophoto="">
-                <p>No Live Photos from this day in earlier years</p>
+                <p>No hay Live Photos de este día en años anteriores</p>
               </div>
             )}
 
@@ -311,15 +311,15 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
           <div className="wall-front-news">
             <div className="wall-front-col" data-front-col="ahead" ref={aheadRef}>
               <div className="wall-front-item" data-front-item="ahead">
-                <div className="wall-front-kick">The day ahead</div>
+                <div className="wall-front-kick">El día que viene</div>
                 {calendarHeld ? (
                   <Held
-                    head="The Calendar Has Not Called In"
+                    head="La agenda no dio señales"
                     lines={[
-                      lost ? 'The wall has lost the house, so the day’s events are not printed.' : `The family calendar has not reached the Burrow${lastHeard ? ` since ${lastHeard}` : ' today'}.`,
-                      'Nothing older is printed in their place.',
+                      lost ? 'La pared perdió la conexión con la casa, así que no se imprimen los eventos del día.' : `La agenda familiar no llegó a la Madriguera${lastHeard ? ` desde las ${lastHeard}` : ' hoy'}.`,
+                      'No se imprime nada más viejo en su lugar.',
                     ]}
-                    when={lost ?? (lastHeard ? `Last heard from at ${lastHeard}` : null)}
+                    when={lost ?? (lastHeard ? `Última noticia a las ${lastHeard}` : null)}
                   />
                 ) : (
                   <>
@@ -329,7 +329,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                         {ahead.rows.map((row) => (
                           <div key={row.id} className="wall-front-e" data-front-event={row.kind}>
                             <div className="wall-front-etop">
-                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === 'Happening now' ? 'now' : 'next'}</span> : null}</time>
+                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === 'Pasando ahora' ? 'ahora' : 'sigue'}</span> : null}</time>
                               <EventPeople title={row.title} past={false} work={workOf(calendar, row.id)} />
                             </div>
                             <Fitted className="wall-front-et" sizes={TITLE_SIZES} text={row.title} />
@@ -345,32 +345,32 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
             <div className="wall-front-col" data-front-col="side">
               {dish ? (
                 <div className="wall-front-item" data-front-item="dinner">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="dinner" on="card" size={34} kit={kit} />Tonight’s supper</div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="dinner" on="card" size={34} kit={kit} />La cena de hoy</div>
                   <Fitted as="div" className="wall-front-h2" sizes={H2_SIZES} text={dish} />
                 </div>
               ) : null}
               {countdown ? (
                 <div className="wall-front-item" data-front-item="countdown">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="countdown" on="card" size={34} kit={kit} />Counting down</div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="countdown" on="card" size={34} kit={kit} />Cuenta regresiva</div>
                   <Countdown countdown={countdown} />
                 </div>
               ) : null}
               {strokes.length ? (
                 <div className="wall-front-item" data-front-item="note">
-                  <div className="wall-front-kick"><KitPicture place="mark" name="note" on="card" size={34} kit={kit} />Notice</div>
-                  <div className="wall-front-notice" role="img" aria-label="The family’s note"><i className="wall-front-pin" /><NoteSheet strokes={strokes} className="wall-front-ink" /></div>
+                  <div className="wall-front-kick"><KitPicture place="mark" name="note" on="card" size={34} kit={kit} />Aviso</div>
+                  <div className="wall-front-notice" role="img" aria-label="La nota de la familia"><i className="wall-front-pin" /><NoteSheet strokes={strokes} className="wall-front-ink" /></div>
                 </div>
               ) : null}
               {!dish && !countdown && !strokes.length ? (
                 <div className="wall-front-item" data-front-item="quiet">
-                  <div className="wall-front-kick">At home</div>
-                  <div className="wall-front-sub">No supper, countdown or note on the board yet</div>
+                  <div className="wall-front-kick">En casa</div>
+                  <div className="wall-front-sub">Todavía no hay cena, cuenta regresiva ni nota en el tablero</div>
                 </div>
               ) : null}
             </div>
 
             <div className="wall-front-chores" data-front-item="chores">
-              <div className="wall-front-kick">The chore report {board ? <em>{`${tasksPartLine(board)}, as of ${clock.time} ${clock.half}`}</em> : null}</div>
+              <div className="wall-front-kick">El reporte de tareas {board ? <em>{`${tasksPartLine(board)}, a las ${clock.time}`}</em> : null}</div>
               {rings.length ? (
                 <div className="wall-front-girls" data-count={rings.length} ref={girlsRef}>
                   {rings.map((ring) => (
@@ -384,15 +384,15 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                     </div>
                   ))}
                 </div>
-              ) : <div className="wall-front-sub">{board ? 'No task lists today' : 'No task lists are on the wall today'}</div>}
+              ) : <div className="wall-front-sub">{board ? 'Hoy no hay listas de tareas' : 'Hoy no hay listas de tareas en la pared'}</div>}
             </div>
           </div>
         </div>
 
         <div className="wall-front-foot">
-          <span>{lead ? 'Touch the photograph to open the album at this picture' : 'The family album has no Live Photos for today'}</span>
-          <span className="wall-front-mid">The Daily Burrow · Page one</span>
-          <span>Touch anywhere else for the board</span>
+          <span>{lead ? 'Tocá la foto para abrir el álbum en esta imagen' : 'El álbum de la familia no tiene Live Photos para hoy'}</span>
+          <span className="wall-front-mid">La Madriguera Diaria · Primera plana</span>
+          <span>Tocá en cualquier otro lado para ir al tablero</span>
         </div>
       </div>
     </div>

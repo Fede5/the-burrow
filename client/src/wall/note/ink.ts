@@ -13,11 +13,11 @@ import type { InkStroke, OwleryNote } from '../../api.ts';
 
 /** The inks, each told apart by its name as well as its colour (ISC-53). `token` is its colour in design/tokens.css. */
 export const NOTE_INKS = [
-  { id: 'black', label: 'Black', token: '--kit-note-black' },
-  { id: 'blue', label: 'Blue', token: '--kit-note-blue' },
-  { id: 'red', label: 'Red', token: '--kit-note-red' },
-  { id: 'green', label: 'Green', token: '--kit-note-green' },
-  { id: 'gold', label: 'Gold', token: '--kit-note-gold' },
+  { id: 'black', label: 'Negro', token: '--kit-note-black' },
+  { id: 'blue', label: 'Azul', token: '--kit-note-blue' },
+  { id: 'red', label: 'Rojo', token: '--kit-note-red' },
+  { id: 'green', label: 'Verde', token: '--kit-note-green' },
+  { id: 'gold', label: 'Dorado', token: '--kit-note-gold' },
 ] as const;
 export type NoteInkId = (typeof NOTE_INKS)[number]['id'];
 /** A pen: one of the inks, or the eraser, which rubs out the ink drawn before it. */
@@ -25,9 +25,9 @@ export type NotePen = NoteInkId | 'erase';
 export const NOTE_ERASER = 'erase';
 
 export const NOTE_WIDTHS = [
-  { id: 1, label: 'Fine' },
-  { id: 2, label: 'Medium' },
-  { id: 3, label: 'Bold' },
+  { id: 1, label: 'Fino' },
+  { id: 2, label: 'Medio' },
+  { id: 3, label: 'Grueso' },
 ] as const;
 export type NoteWidth = (typeof NOTE_WIDTHS)[number]['id'];
 

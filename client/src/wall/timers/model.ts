@@ -188,11 +188,16 @@ export function initialTimersState(now: number): TimersState {
 
 // ---------------------------------------------------------------- words
 
+/** The house's fixed timer names (presets.ts keys) in the family's own words. */
+const NAME_WORDS: Readonly<Record<string, string>> = {
+  dinner: 'Cena', bath: 'Baño', homework: 'Tarea', piano: 'Piano', reading: 'Lectura', bedtime: 'A dormir', laundry: 'Ropa', 'tidy up': 'Ordenar', teeth: 'Dientes', dogs: 'Perros',
+};
+
 /** The family's word as said: spaces collapsed, a trailing "timer" dropped, the first letter capitalised. */
 export function cleanTimerName(value: unknown): string {
   if (typeof value !== 'string') return '';
   const flat = value.replace(/\s+/g, ' ').trim().replace(/\s*\btimer$/i, '').trim().slice(0, MAX_NAME);
-  return flat ? flat[0]!.toUpperCase() + flat.slice(1) : '';
+  return flat ? (NAME_WORDS[flat.toLowerCase()] ?? flat[0]!.toUpperCase() + flat.slice(1)) : '';
 }
 
 function lengthParts(totalSeconds: number): { hours: number; minutes: number; seconds: number } {
@@ -206,7 +211,7 @@ function lengthParts(totalSeconds: number): { hours: number; minutes: number; se
 /** "45 minute", "1 hour 30 minute", "30 second": how long a timer is, in words (ISC-116). */
 export function timerLengthWords(totalSeconds: number, short = false): string {
   const { hours, minutes, seconds } = lengthParts(totalSeconds);
-  const unit = { hour: short ? 'hr' : 'hour', minute: short ? 'min' : 'minute', second: short ? 'sec' : 'second' };
+  const unit = { hour: short ? 'h' : hours === 1 ? 'hora' : 'horas', minute: short ? 'min' : minutes === 1 ? 'minuto' : 'minutos', second: short ? 'seg' : seconds === 1 ? 'segundo' : 'segundos' };
   const parts: string[] = [];
   if (hours) parts.push(`${hours} ${unit.hour}`);
   if (minutes) parts.push(`${minutes} ${unit.minute}`);
@@ -216,7 +221,7 @@ export function timerLengthWords(totalSeconds: number, short = false): string {
 
 /** A timer's whole name: "Pasta timer", or by its length when it has none ("45 minute timer"). */
 export function timerLabel(timer: WallTimer): string {
-  return `${timer.name || timerLengthWords(timer.totalSeconds)} timer`;
+  return `Temporizador de ${timer.name ? timer.name[0]!.toLowerCase() + timer.name.slice(1) : timerLengthWords(timer.totalSeconds)}`;
 }
 
 /** A timer's name on its pill: "Pasta", or "45 min". */
@@ -253,14 +258,14 @@ export function timerSoon(timer: WallTimer, now: number): boolean {
 function joinNames(timers: readonly WallTimer[]): string {
   const names = timers.map((t) => t.name || timerLengthWords(t.totalSeconds));
   if (names.length <= 1) return names[0] ?? '';
-  if (names.length > 3) return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (names.length > 3) return `${names.slice(0, 2).join(', ')} y ${names.length - 2} más`;
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 /** The done card's words: "Pasta timer" / "is done", or "Pasta and Tea" / "timers are done". */
 export function ringWords(ring: TimerRing): { name: string; is: string } {
-  if (ring.timers.length === 1) return { name: timerLabel(ring.timers[0]!), is: 'is done' };
-  return { name: joinNames(ring.timers), is: 'timers are done' };
+  if (ring.timers.length === 1) return { name: timerLabel(ring.timers[0]!), is: 'terminó' };
+  return { name: joinNames(ring.timers), is: 'terminaron' };
 }
 
 /**
@@ -269,7 +274,7 @@ export function ringWords(ring: TimerRing): { name: string; is: string } {
  * more: "first rang at 6:00 PM". Alarms whose printed times are equal count as one time.
  */
 export function missedWords(missed: Pick<TimerMissed, 'timers' | 'alarms'>): { name: string; when: string } {
-  const name = missed.timers.length === 1 ? timerLabel(missed.timers[0]!) : `${joinNames(missed.timers)} timers`;
+  const name = missed.timers.length === 1 ? timerLabel(missed.timers[0]!) : `Temporizadores: ${joinNames(missed.timers)}`;
   const [oldest, ...later] = missed.alarms;
   const first = houseClock(new Date(oldest.startedAt));
   const times: { time: string; half: string }[] = [first];
@@ -277,13 +282,12 @@ export function missedWords(missed: Pick<TimerMissed, 'timers' | 'alarms'>): { n
     const { time, half } = houseClock(new Date(alarm.startedAt));
     if (!times.some((t) => t.time === time && t.half === half)) times.push({ time, half });
   }
-  if (times.length === 1) return { name, when: `rang at ${first.time} ${first.half}` };
+  if (times.length === 1) return { name, when: `sonó a las ${first.time}` };
   if (times.length === 2) {
     const second = times[1]!;
-    const head = first.half === second.half ? first.time : `${first.time} ${first.half}`;
-    return { name, when: `rang at ${head} and ${second.time} ${second.half}` };
+    return { name, when: `sonó a las ${first.time} y a las ${second.time}` };
   }
-  return { name, when: `first rang at ${first.time} ${first.half}` };
+  return { name, when: `sonó por primera vez a las ${first.time}` };
 }
 
 /** A name longer than this is left out of the list's hint, so the hint keeps to its two lines. */
@@ -292,11 +296,11 @@ const HINT_NAME_MAX = 24;
 /** What to say to change a timer: the feed has no command to cancel one or add time, so the wall says the words. */
 export function timerHint(timers: readonly WallTimer[]): string {
   const named = timers.find((t) => t.name && t.name.length <= HINT_NAME_MAX);
-  const which = named ? `the ${named.name.toLowerCase()} timer` : 'the timer';
-  return `Say “Hey Pat, cancel ${which}” or “add five minutes to ${which}”`;
+  const which = named ? `temporizador de ${named.name.toLowerCase()}` : 'temporizador';
+  return `Decí “Hey Pat, cancelá el ${which}” o “sumale cinco minutos al ${which}”`;
 }
 
-const SHORT_DATE = new Intl.DateTimeFormat('en-GB', { timeZone: HOUSE_TZ, weekday: 'short', day: 'numeric', month: 'short' });
+const SHORT_DATE = new Intl.DateTimeFormat('es-AR', { timeZone: HOUSE_TZ, weekday: 'short', day: 'numeric', month: 'short' });
 
 /** The header's date while timers show, "Sat 21 Nov", so the pills have room (the approved mockup). */
 export function houseShortDate(now: Date): string {
@@ -316,7 +320,7 @@ export interface PillPlan {
 export function pillPlan(timers: readonly WallTimer[], shown: number): PillPlan {
   const n = Math.max(0, Math.min(shown, TIMER_PILLS_MAX, timers.length));
   const more = timers.length - n;
-  const moreLabel = more === 0 ? '' : n > 0 ? `+${more} more` : `${more} timer${more === 1 ? '' : 's'}`;
+  const moreLabel = more === 0 ? '' : n > 0 ? `+${more} más` : `${more} temporizador${more === 1 ? '' : 'es'}`;
   return { pills: timers.slice(0, n), more, moreLabel };
 }
 

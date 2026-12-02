@@ -93,15 +93,15 @@ describe('C47 who gets a Done', () => {
     expect(zoneDoneTargets(null, true)).toEqual([]);
   });
   test('the words', () => {
-    expect(zoneDoneLabel('Eli')).toBe('Mark all of Eli’s zones done');
-    expect(zoneGirlDoneLine('Eli')).toBe('Eli’s zones are marked done.');
+    expect(zoneDoneLabel('Eli')).toBe('Marcar todas las zonas de Eli como hechas');
+    expect(zoneGirlDoneLine('Eli')).toBe('Las zonas de Eli quedaron marcadas como hechas.');
   });
 });
 
 describe('C47 the button: the word and a tick, one tap, no confirm', () => {
   test('it reads "Done ✓" with the tick hidden from a screen reader, which hears whose zones it ticks', () => {
     const html = renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Eli', onDone: NOOP }));
-    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Mark all of Eli’s zones done">Done<span aria-hidden="true">✓</span></button>');
+    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Marcar todas las zonas de Eli como hechas">Listo<span aria-hidden="true">✓</span></button>');
   });
   test('a tap calls Done at once: no question first', () => {
     let calls = 0;
@@ -118,7 +118,7 @@ describe('C47 the parents’ home card', () => {
   test('running: a Done beside Eli, Maya and Eli, none beside Leo who finished', () => {
     const html = home(running());
     expect(names(html)).toEqual([label('Eli'), label('Maya'), label('Eli')]);
-    for (const b of doneButtons(html)) expect(b.inner).toBe('Done<span aria-hidden="true">✓</span>');
+    for (const b of doneButtons(html)) expect(b.inner).toBe('Listo<span aria-hidden="true">✓</span>');
     // The controls are still there, unchanged.
     expect(html).toContain('Restart');
     expect(html).toContain('Stop');
@@ -141,7 +141,7 @@ describe('C47 a girl never sees it', () => {
     expect(html).not.toContain('zone-done');
     expect(html).not.toContain('Mark all of');
     const locked = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));
-    expect(locked).toContain('TV and computers locked');
+    expect(locked).toContain('Tele y computadoras bloqueadas');
     expect(locked).not.toContain('zone-done');
   });
 });

@@ -243,32 +243,32 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   return (
     <div className="wall-note" data-wall-note="">
       <header className="wall-note-bar">
-        <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Close the note: back to the board" onClick={onHome}>
+        <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Cerrar la nota: volver al tablero" onClick={onHome}>
           <NoteMark kind="close" />
-          <span>CLOSE</span>
+          <span>CERRAR</span>
         </button>
         <div className="wall-note-name">
           <span className="wall-note-name-mark" aria-hidden="true"><KitPicture place="mark" name="note" on="ground" size={64} kit={kit} /></span>
           <div>
-            <h1>THE NOTE</h1>
-            <p>THE FAMILY&rsquo;S OWN · IT STAYS UNTIL IT IS CLEARED</p>
+            <h1>LA NOTA</h1>
+            <p>DE LA FAMILIA · QUEDA HASTA QUE SE BORRE</p>
           </div>
         </div>
         <button type="button" className="wall-note-act" data-note-undo="" disabled={!undo.can} onClick={() => board.undo()}>
           <NoteMark kind="undo" />
-          <span><b>UNDO</b><small>{undo.sub}</small></span>
+          <span><b>DESHACER</b><small>{undo.sub}</small></span>
         </button>
         <button type="button" className="wall-note-act" data-note-clear="" disabled={!clear.can} onClick={() => board.clear()}>
           <NoteMark kind="clear" />
-          <span><b>CLEAR</b><small>{clear.sub}</small></span>
+          <span><b>BORRAR</b><small>{clear.sub}</small></span>
         </button>
       </header>
 
       <div className="wall-note-body">
-        <section className="wall-note-paper" aria-label="The note">
+        <section className="wall-note-paper" aria-label="La nota">
           <span className="wall-note-pin wall-note-pin-l" aria-hidden="true" />
           <span className="wall-note-pin wall-note-pin-r" aria-hidden="true" />
-          <p className="wall-note-head" aria-hidden="true">THE FAMILY&rsquo;S NOTE</p>
+          <p className="wall-note-head" aria-hidden="true">LA NOTA DE LA FAMILIA</p>
           <div
             className="wall-note-pad"
             data-note-pad=""
@@ -281,8 +281,8 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
             <canvas ref={canvasRef} className="wall-note-ink" aria-hidden="true" />
             {empty && !state.cleared ? (
               <div className="wall-note-clean" aria-hidden="true">
-                <p className="wall-note-clean-head">A clean sheet.</p>
-                <p>Write with a finger. It stays until someone clears it.</p>
+                <p className="wall-note-clean-head">Una hoja limpia.</p>
+                <p>Escribí con el dedo. Queda hasta que alguien la borre.</p>
               </div>
             ) : null}
           </div>
@@ -290,21 +290,21 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
             <div className="wall-note-cleared" role="status" data-note-cleared="">
               <NoteMark kind="clear" />
               <div className="wall-note-cleared-words">
-                <p className="wall-note-cleared-head">The note was cleared.</p>
+                <p className="wall-note-cleared-head">Se borró la nota.</p>
                 <p>{undoLeftWords(state.cleared.until, now)}</p>
-                <p>After that, a parent can bring it back from a phone today.</p>
+                <p>Después, hoy un adulto puede traerla de vuelta desde un celular.</p>
               </div>
               <button type="button" className="wall-note-unclear" data-note-unclear="" onClick={() => board.undo()}>
                 <NoteMark kind="undo" />
-                <span>UNDO</span>
+                <span>DESHACER</span>
               </button>
               <span className="wall-note-left" aria-hidden="true" key={state.cleared.op} />
             </div>
           ) : null}
         </section>
 
-        <aside className="wall-note-tools" aria-label="Pens" style={{ '--pen-now': `var(${NOTE_INKS.find((ink) => ink.id === pen)?.token ?? '--ink-2'})` } as CSSProperties}>
-          <p className="wall-note-tools-label"><span>INK</span><em>pick a pen</em></p>
+        <aside className="wall-note-tools" aria-label="Lapiceras" style={{ '--pen-now': `var(${NOTE_INKS.find((ink) => ink.id === pen)?.token ?? '--ink-2'})` } as CSSProperties}>
+          <p className="wall-note-tools-label"><span>TINTA</span><em>elegí una lapicera</em></p>
           <div className="wall-note-inks">
             {NOTE_INKS.map((ink) => (
               <button
@@ -317,12 +317,12 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
                 onClick={() => choose(ink.id)}
               >
                 <NoteMark kind="pen" />
-                <span className="wall-note-pen-name"><b>{ink.label}</b>{pen === ink.id ? <small>in hand</small> : null}</span>
+                <span className="wall-note-pen-name"><b>{ink.label}</b>{pen === ink.id ? <small>en la mano</small> : null}</span>
                 {pen === ink.id ? <NoteMark kind="tick" /> : null}
               </button>
             ))}
           </div>
-          <p className="wall-note-tools-label"><span>PEN SIZE</span></p>
+          <p className="wall-note-tools-label"><span>GROSOR</span></p>
           <div className="wall-note-widths">
             {NOTE_WIDTHS.map((one) => (
               <button
@@ -343,12 +343,12 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
           </div>
           <button type="button" className="wall-note-pen wall-note-eraser" data-note-pen={NOTE_ERASER} aria-pressed={pen === NOTE_ERASER} onClick={() => choose(NOTE_ERASER)}>
             <NoteMark kind="eraser" />
-            <span className="wall-note-pen-name"><b>Eraser</b><small>{pen === NOTE_ERASER ? 'in hand · rubs out ink' : 'rubs out ink'}</small></span>
+            <span className="wall-note-pen-name"><b>Goma</b><small>{pen === NOTE_ERASER ? 'en la mano · borra la tinta' : 'borra la tinta'}</small></span>
             {pen === NOTE_ERASER ? <NoteMark kind="tick" /> : null}
           </button>
           <div className="wall-note-saving" role="status" data-note-saving={state.saving}>
             <NoteMark kind={saving.saved ? 'saved' : 'owed'} />
-            <p><b>{noRoom && state.strokes.length > 0 && state.saving !== 'full' ? 'The note is full' : saving.line}</b><span>{noRoom && state.strokes.length > 0 && state.saving !== 'full' ? 'clear it to write more' : saving.sub}</span></p>
+            <p><b>{noRoom && state.strokes.length > 0 && state.saving !== 'full' ? 'La nota está llena' : saving.line}</b><span>{noRoom && state.strokes.length > 0 && state.saving !== 'full' ? 'borrala para escribir más' : saving.sub}</span></p>
           </div>
         </aside>
       </div>

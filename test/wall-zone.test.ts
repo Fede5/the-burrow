@@ -163,7 +163,7 @@ describe('ISC-192 zone already open: FAMILY shows the scoreboard within 5 s of t
   test('zone already open: TasksWall on the wall draws the scoreboard from the reading it is handed', () => {
     const reading = { view: runningAt(Date.now()), skew: 0, refresh: () => {}, accept: () => {} };
     const html = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD, hosted: true, zone: reading }));
-    expect(html).toContain('aria-label="Zone mode"');
+    expect(html).toContain('aria-label="Modo zonas"');
     expect(html).not.toContain('aria-label="Tasks board"');
   });
 
@@ -352,7 +352,7 @@ describe('ISC-192 zone without a board: the wall\'s reader holding a session dra
     try {
       const tree = await rig.settle();
       expect(drawn(tree, ZoneWall)).not.toBeNull();
-      expect(foot(tree).problem).toBe('Parent PINs open once the Tasks board answers.');
+      expect(foot(tree).problem).toBe('Los PIN de los adultos se habilitan cuando responda el tablero de tareas.');
       // A parent's face does nothing yet: a parent's PIN opens on a girl's list, which needs the board.
       foot(tree).onParent({ id: 'u-sam', name: 'Sam', glyph: '🌸' });
       expect(drawn(await rig.settle(), TaskPin)).toBeNull();
@@ -394,7 +394,7 @@ describe('ISC-192 zone without a board: the wall\'s reader holding a session dra
     try {
       const tree = await rig.settle();
       expect(drawn(tree, ZoneWall)).toBeNull();
-      expect(renderToStaticMarkup(tree)).toBe('<p role="status">Opening the Tasks board…</p>');
+      expect(renderToStaticMarkup(tree)).toBe('<p role="status">Abriendo el tablero de tareas…</p>');
     } finally { rig.close(); }
   });
 });
@@ -463,7 +463,7 @@ describe('ISC-2 editor fits: the parents\' editor behind FAMILY never scrolls (p
 
   test('editor fits: what does not fit is paged by the wall\'s own pager, and never drawn smaller', () => {
     const wall = source('client/src/screens/TasksWall.tsx');
-    expect(wall).toContain('<WallFit className="tasks-wall-keeper" label="Change family lists" floor={1}><TasksKeeperArea request={request} initialUser={session.user} onLeave={()=>setEdit(false)} wall/></WallFit>');
+    expect(wall).toContain('<WallFit className="tasks-wall-keeper" label="Cambiar las listas de la familia" floor={1}><TasksKeeperArea request={request} initialUser={session.user} onLeave={()=>setEdit(false)} wall/></WallFit>');
     // Off the wall the editor is drawn as it always was.
     expect(wall).toContain('hosted?<WallFit');
   });

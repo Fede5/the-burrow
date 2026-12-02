@@ -264,7 +264,7 @@ export function PatLayerView({ state, onStop }: { state: PatState; onStop?: () =
             className="wall-pat-stop"
             data-pat="stop"
             data-no-press=""
-            aria-label={phase === 'message' ? 'Put this away' : 'Stop Pat'}
+            aria-label={phase === 'message' ? 'Guardar esto' : 'Frenar a Pat'}
             onClick={onStop}
           />
         ) : null}

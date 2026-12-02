@@ -60,5 +60,5 @@ export function turn(list: readonly CalendarCountdown[], shownId: string | null)
 
 /** Where the line is among several, in words: "2 of 9". */
 export function ofWords(index: number, count: number): string {
-  return `${index + 1} of ${count}`;
+  return `${index + 1} de ${count}`;
 }

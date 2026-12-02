@@ -23,11 +23,11 @@ export const WALL_REMOTE_PAD: readonly (PadCommand | null)[] = [
 ];
 
 const PAD_WORDS: Record<PadCommand, string> = {
-  up: 'Up',
-  down: 'Down',
-  left: 'Left',
-  right: 'Right',
-  select: 'Select',
+  up: 'Arriba',
+  down: 'Abajo',
+  left: 'Izquierda',
+  right: 'Derecha',
+  select: 'Aceptar',
 };
 
 /** One drawn arrow, pointing up; the others are the same path turned. */
@@ -58,16 +58,16 @@ function PlayPauseMark(): ReactElement {
 export function tvSays(device: MapDevice, remote: MapRemote): string {
   const playing = remote.now_playing;
   if (playing?.title) {
-    const by = playing.artist ? `, by ${playing.artist}` : '';
-    if (playing.state === 'paused') return `Paused: ${playing.title}${by}.`;
-    return `Playing ${playing.title}${by}.`;
+    const by = playing.artist ? `, de ${playing.artist}` : '';
+    if (playing.state === 'paused') return `En pausa: ${playing.title}${by}.`;
+    return `Suena ${playing.title}${by}.`;
   }
   const state = device.state;
-  if (state === 'off' || state === 'standby') return 'The TV is asleep. Home wakes it.';
-  if (state === 'unavailable') return 'The TV is out of reach.';
-  if (state === 'paused') return 'The TV is paused.';
-  if (state === 'playing') return 'The TV is playing.';
-  return 'The TV is on.';
+  if (state === 'off' || state === 'standby') return 'La tele está dormida. Inicio la despierta.';
+  if (state === 'unavailable') return 'La tele no responde.';
+  if (state === 'paused') return 'La tele está en pausa.';
+  if (state === 'playing') return 'La tele está reproduciendo.';
+  return 'La tele está prendida.';
 }
 
 export function WallMapRemoteCard({
@@ -113,26 +113,26 @@ export function WallMapRemoteCard({
       className="wall-map-card wall-remote"
       role="dialog"
       aria-modal="true"
-      aria-label={`The remote for ${device.display_name}`}
+      aria-label={`El control remoto de ${device.display_name}`}
       data-wall-map-card="remote"
     >
       <b>{device.display_name}</b>
       <p className="wall-map-card-says" aria-live="polite">{tvSays(device, remote)}</p>
       <div className="wall-remote-body">
-        <div className="wall-remote-pad" role="group" aria-label="Arrows and Select">
+        <div className="wall-remote-pad" role="group" aria-label="Flechas y Aceptar">
           {WALL_REMOTE_PAD.map((command, index) => (
             command
               ? button(command, PAD_WORDS[command], <PadMark command={command} />, 'wall-remote-key')
               : <span key={`space-${index}`} className="wall-remote-space" aria-hidden="true" />
           ))}
         </div>
-        <div className="wall-remote-side" role="group" aria-label="Menu, Home and Play or Pause">
-          {button('menu', 'Menu', 'Menu', 'wall-remote-word')}
-          {button('home', 'Home', 'Home', 'wall-remote-word')}
-          {button('play_pause', 'Play or Pause', <><PlayPauseMark /><span>Play / Pause</span></>, 'wall-remote-word')}
+        <div className="wall-remote-side" role="group" aria-label="Menú, Inicio y Reproducir o Pausar">
+          {button('menu', 'Menú', 'Menú', 'wall-remote-word')}
+          {button('home', 'Inicio', 'Inicio', 'wall-remote-word')}
+          {button('play_pause', 'Reproducir o Pausar', <><PlayPauseMark /><span>Reproducir / Pausar</span></>, 'wall-remote-word')}
         </div>
       </div>
-      {locked ? <p className="wall-remote-note" id={noteId}>A grown-up keeps this remote. Ask the Keeper to let the wall drive it.</p> : null}
+      {locked ? <p className="wall-remote-note" id={noteId}>Este control lo guarda un adulto. Pedile al Guardián que deje que la pared lo maneje.</p> : null}
       {refusal ? <p className="wall-map-card-refusal" role="alert" data-wall-map-card-refusal="">{refusal}</p> : null}
       {closeButton}
     </section>

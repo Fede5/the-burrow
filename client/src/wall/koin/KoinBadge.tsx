@@ -37,9 +37,9 @@ export function KoinBadgeView({ koin, name, arriving = null, kit = KIT }: KoinBa
   const owes = koin.balance < 0;
   const drop = <span className="wall-koin-drop" data-picture="koin-small"><KitPicture place="root" name="koin-small" on="card" size={DROP_PX} kit={kit} /></span>;
   return (
-    <span className="wall-koin" data-owes={owes ? 'true' : undefined} role="img" aria-label={`${koinSaid(name, koin.balance)}${arriving ? `, ${arriving.amount} just earned` : ''}`}>
+    <span className="wall-koin" data-owes={owes ? 'true' : undefined} role="img" aria-label={`${koinSaid(name, koin.balance)}${arriving ? `, ${arriving.amount} recién ganados` : ''}`}>
       {owes
-        ? <span className="wall-koin-owes"><small>owes</small><b>{-koin.balance}</b></span>
+        ? <span className="wall-koin-owes"><small>debe</small><b>{-koin.balance}</b></span>
         : <><span className="wall-koin-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={MARK_PX} kit={kit} /></span><b>{koin.balance}</b></>}
       {arriving ? (
         <span className="wall-koin-arrive" key={arriving.seq} aria-hidden="true">

@@ -49,9 +49,9 @@ describe('an event wears the faces its title names (ISC-12 to ISC-16)', () => {
   });
 
   test('several, in the title\'s order; three at the smaller ring', () => {
-    expect(faces('Dell and Cora: carpool')).toMatch(/data-event-faces="u-dell u-cora" aria-label="Dell and Cora"><span[^>]*data-size="event"[^>]*><b aria-hidden="true">D<\/b><\/span><span[^>]*data-size="event"[^>]*><b aria-hidden="true">C<\/b>/);
+    expect(faces('Dell and Cora: carpool')).toMatch(/data-event-faces="u-dell u-cora" aria-label="Dell y Cora"><span[^>]*data-size="event"[^>]*><b aria-hidden="true">D<\/b><\/span><span[^>]*data-size="event"[^>]*><b aria-hidden="true">C<\/b>/);
     const three = faces('Etta, Faye and Gwen: swim');
-    expect(three).toContain('aria-label="Etta, Faye and Gwen"');
+    expect(three).toContain('aria-label="Etta, Faye y Gwen"');
     expect(three.match(/data-size="small"/g)).toHaveLength(3);
   });
 
@@ -59,7 +59,7 @@ describe('an event wears the faces its title names (ISC-12 to ISC-16)', () => {
     const html = faces('Cora, Dell, Etta, Faye and Gwen: the fair');
     expect(html).toContain('data-event-faces="u-cora u-dell u-etta u-faye u-gwen"');
     expect(html.match(/class="wall-kring"/g)).toHaveLength(2);
-    expect(html).toContain('<span class="wall-kring wall-kring-more" data-size="small" role="img" aria-label="and 3 more"><b aria-hidden="true">+3</b></span>');
+    expect(html).toContain('<span class="wall-kring wall-kring-more" data-size="small" role="img" aria-label="y 3 más"><b aria-hidden="true">+3</b></span>');
   });
 
   test('a struck row draws its rings at the struck size', () => {
@@ -71,7 +71,7 @@ describe('an event wears the faces its title names (ISC-12 to ISC-16)', () => {
     for (const title of ['Church', 'Pick up mom and Annie', "Dad's dentist", 'Rosemary chicken']) {
       const html = faces(title);
       expect(html, title).toContain('data-event-faces="family"');
-      expect(html, title).toContain('aria-label="The whole family"');
+      expect(html, title).toContain('aria-label="Toda la familia"');
       expect(html, title).not.toContain('data-face="letter"');
     }
     // An older server that sends no people: every event is the family's.

@@ -117,11 +117,11 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(busy.kind).toBe('busy');
     expect(undoTapped(busy, T + 4_100)).toBe(busy);
     const undone = undoAnswered(busy, { state: 'removed', words: 'Removed from the family calendar.' }, T + 5_000);
-    expect(undone).toMatchObject({ kind: 'answered', result: 'undone', words: 'Undone. It is off the family calendar.', until: T + 5_000 + ANSWER_MS });
+    expect(undone).toMatchObject({ kind: 'answered', result: 'undone', words: 'Deshecho. Ya no está en la agenda de la familia.', until: T + 5_000 + ANSWER_MS });
     const refused = undoAnswered(busy, { state: 'not_removed', words: 'Undo has closed. A parent can remove it from Add event.' }, T + 5_000);
     expect(refused).toMatchObject({ result: 'kept', words: 'Undo has closed. A parent can remove it from Add event.' });
     // No answer at all (it was lost) is not known: never told as still on the calendar (digest #33, ISA line 3931).
-    expect(undoAnswered(busy, null, T + 5_000)).toMatchObject({ result: 'unsure', words: expect.stringContaining('may be off the calendar') });
+    expect(undoAnswered(busy, null, T + 5_000)).toMatchObject({ result: 'unsure', words: expect.stringContaining('quizás ya no esté en la agenda') });
     expect(undoAnswered(busy, { state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' }, T + 5_000))
       .toMatchObject({ result: 'unsure', words: 'Not sure it was removed. Look again in a minute.' });
   });
@@ -130,11 +130,11 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     const open = cardOf(offerArrived(EMPTY_DESK, offer('family:b0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', "Alma's pancake picnic"), T));
     const html = renderToStaticMarkup(createElement(WallFacesProvider, { people: PEOPLE, children: createElement(VoiceUndoCard, { state: open, now: T + 3_200, onUndo: () => undefined }) }));
     expect(READY).toBe(true);
-    expect(html).toContain('Pat added it to the family calendar');
+    expect(html).toContain('Pat lo agregó a la agenda de la familia');
     expect(html).toContain('Alma&#x27;s pancake picnic');
-    expect(html).toContain('Saturday 28 November · 9:00 AM – 10:00 AM');
-    expect(html).toContain('Undo for 7 more seconds');
-    expect(html).toMatch(/<button type="button" class="wall-voice-undo-btn" data-voice-undo-button=""[^>]*>.*Undo<\/button>/s);
+    expect(html).toContain('sábado 28 de noviembre · 9:00 AM – 10:00 AM');
+    expect(html).toContain('Se puede deshacer 7 segundos más');
+    expect(html).toMatch(/<button type="button" class="wall-voice-undo-btn" data-voice-undo-button=""[^>]*>.*Deshacer<\/button>/s);
     expect(html).toContain('data-event-faces="g-1"');
     expect(html).toContain('data-person-face=""');
   });
@@ -143,19 +143,19 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     const busy = undoTapped(desk().card, T + 1_000);
     const draw = (state: VoiceUndo) => renderToStaticMarkup(createElement(VoiceUndoCard, { state: state as Exclude<VoiceUndo, { kind: 'none' }>, now: T + 2_000, onUndo: () => undefined }));
     const undone = draw(undoAnswered(busy, { state: 'removed', words: '' }, T + 2_000));
-    expect(undone).toContain('>Undone<');
+    expect(undone).toContain('>Deshecho<');
     expect(undone).toContain('data-struck="true"');
     expect(undone).not.toContain('data-voice-undo-button');
     // Review S8: an Undo whose answer is "not sure" says so, and is not told as still on the calendar.
     const unsure = draw(undoAnswered(busy, { state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' }, T + 2_000));
-    expect(unsure).toContain('>Not sure it was removed<');
-    expect(unsure).not.toContain('Still on the family calendar');
+    expect(unsure).toContain('>No estoy seguro de que se haya sacado<');
+    expect(unsure).not.toContain('Sigue en la agenda de la familia');
     expect(unsure).not.toContain('data-struck');
     const still = draw(undoAnswered(busy, { state: 'not_removed', words: 'It changed on a phone. Look again.' }, T + 2_000));
-    expect(still).toContain('>Still on the family calendar<');
+    expect(still).toContain('>Sigue en la agenda de la familia<');
     expect(still).not.toContain('data-struck');
     const kept = draw(ticked(desk().card, T + 10_000));
-    expect(kept).toContain('Saved for good');
+    expect(kept).toContain('Queda guardado');
     expect(kept).not.toContain('data-voice-undo-button');
   });
 
@@ -293,14 +293,14 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       await layer.read(second);
       // The first keeps its card and its count; the second is not shown to the server until its own card draws.
       expect(layer.title()).toBe('Pancake picnic at the lake');
-      expect(layer.card()?.textContent).toContain('Undo for 7 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 7 segundos más');
       expect(layer.shown).toEqual([offer().id]);
       await layer.at(T + 10_000);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('kept');
       await layer.at(T + 10_000 + KEPT_MS);
       expect(layer.title()).toBe('Second picnic');
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
-      expect(layer.card()?.textContent).toContain('Undo for 10 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 10 segundos más');
       expect(layer.shown).toEqual([offer().id, second.id]);
       await layer.at(T + 10_000 + KEPT_MS + UNDO_GUARD_MS);
       await layer.tap();
@@ -347,7 +347,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       await layer.at(T + 100 + UNDO_GUARD_MS);
       await layer.tap();
       expect(layer.card()?.textContent).toContain('Not sure it was removed');
-      expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
+      expect(layer.card()?.textContent).not.toContain('Sigue en la agenda de la familia');
       expect(layer.card()?.getAttribute('data-undone')).toBeNull();
     } finally {
       await layer.done();
@@ -364,9 +364,9 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
         await layer.tap();
         expect(layer.undone).toEqual([offer().id]);
         expect(layer.card()?.getAttribute('data-voice-undo')).toBe('answered');
-        expect(layer.card()?.textContent).toContain('Not sure it was removed');
-        expect(layer.card()?.textContent).toContain('may be off the calendar');
-        expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
+        expect(layer.card()?.textContent).toContain('La pared perdió la respuesta de la M');
+        expect(layer.card()?.textContent).toContain('quizás ya no esté en la agenda');
+        expect(layer.card()?.textContent).not.toContain('Sigue en la agenda de la familia');
         expect(layer.card()?.textContent).not.toContain('still on the calendar');
         expect(layer.card()?.getAttribute('data-undone')).toBeNull();
       } finally {
@@ -386,12 +386,12 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
         await layer.tap();
         expect(layer.undone).toEqual([]);
         expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
-        expect(layer.card()?.querySelector('button.wall-voice-undo-btn')?.textContent).toBe('Undo');
+        expect(layer.card()?.querySelector('button.wall-voice-undo-btn')?.textContent).toBe('Deshacer');
       }
-      expect(layer.card()?.textContent).toContain('Undo for 10 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 10 segundos más');
       expect(layer.reloads()).toBe(0);
       await layer.at(T + UNDO_GUARD_MS);
-      expect(layer.card()?.textContent).toContain('Undo for 9 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 9 segundos más');
       await layer.tap();
       expect(layer.undone).toEqual([offer().id]);
       expect(layer.card()?.getAttribute('data-undone')).toBe('true');
@@ -434,18 +434,18 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       await layer.setAlarm(false);
       expect(layer.shown).toEqual([offer().id]);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
-      expect(layer.card()?.textContent).toContain('Undo for 10 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 10 segundos más');
 
       // Case 2: alarm triggers 3 s into the countdown, lasts 15 s, then clears -> remaining 7 s are held whole.
       await layer.at(T + 23_000);
-      expect(layer.card()?.textContent).toContain('Undo for 7 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 7 segundos más');
       await layer.setAlarm(true);
       setSystemTime(new Date(T + 38_000));
       await layer.at(T + 38_000);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
       await layer.setAlarm(false);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
-      expect(layer.card()?.textContent).toContain('Undo for 7 more seconds');
+      expect(layer.card()?.textContent).toContain('Se puede deshacer 7 segundos más');
       await layer.at(T + 44_999);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
       await layer.at(T + 45_000);
@@ -468,8 +468,8 @@ describe('"Put a face on it" (ISC-12, ISC-61)', () => {
     const [papa, alma, beatrix, cora] = people as [typeof people[0], typeof people[0], typeof people[0], typeof people[0]];
     expect(withPerson('', alma, people, 120)).toBe('Alma ');
     expect(withPerson('Piano with', beatrix, people, 120)).toBe('Piano with Beatrix ');
-    expect(withPerson('Swim for Beatrix ', cora, people, 120)).toBe('Swim for Beatrix and Cora ');
-    expect(withPerson('Swim for Beatrix', cora, people, 120)).toBe('Swim for Beatrix and Cora ');
+    expect(withPerson('Swim for Beatrix ', cora, people, 120)).toBe('Swim for Beatrix y Cora ');
+    expect(withPerson('Swim for Beatrix', cora, people, 120)).toBe('Swim for Beatrix y Cora ');
     expect(withPerson("Ally's recital", alma, people, 120)).toBe("Ally's recital");
     expect(withPerson('x'.repeat(118), papa, people, 120)).toBe('x'.repeat(118));
     expect(namedInTitle(withPerson('Swim for Beatrix', cora, people, 120), people)).toEqual(['g-2', 'g-3']);
@@ -478,7 +478,7 @@ describe('"Put a face on it" (ISC-12, ISC-61)', () => {
   test('each chip is a person in a gold ring and their name; one the title names says "in it"', () => {
     const html = renderToStaticMarkup(createElement(WallFacesProvider, { people: PEOPLE,
       children: createElement(FaceChips, { title: "Ally's recital", family: FAMILY, max: 120, onChange: () => undefined }) }));
-    expect(html).toContain('>Put a face on it<');
+    expect(html).toContain('>Ponele una cara<');
     expect(html.match(/<button type="button" class="wall-add-chip"/g)).toHaveLength(4);
     expect(html).toMatch(/aria-pressed="true" data-in="true">.*?<span>Alma<\/span><em>in it<\/em><\/button>/s);
     expect(html.match(/<em>in it<\/em>/g)).toHaveLength(1);

@@ -24,21 +24,21 @@ export const WEATHER_GONE_MS = 24 * 60 * 60 * 1_000;
 
 /** Each of Home Assistant's fifteen skies: its word on the wall and the kit mark that draws it. */
 export const SKY: Readonly<Record<string, { word: string; mark: string }>> = {
-  'clear-night': { word: 'Clear', mark: 'clear-night' },
-  sunny: { word: 'Sunny', mark: 'clear' },
-  partlycloudy: { word: 'Partly cloudy', mark: 'partly-cloudy' },
-  cloudy: { word: 'Cloudy', mark: 'cloudy' },
-  fog: { word: 'Fog', mark: 'fog' },
-  rainy: { word: 'Rain', mark: 'rain' },
-  pouring: { word: 'Pouring', mark: 'rain' },
-  hail: { word: 'Hail', mark: 'storm' },
-  lightning: { word: 'Storms', mark: 'storm' },
-  'lightning-rainy': { word: 'Storms', mark: 'storm' },
-  snowy: { word: 'Snow', mark: 'snow' },
-  'snowy-rainy': { word: 'Sleet', mark: 'snow' },
-  windy: { word: 'Windy', mark: 'wind' },
-  'windy-variant': { word: 'Windy', mark: 'wind' },
-  exceptional: { word: 'Wild weather', mark: 'storm' },
+  'clear-night': { word: 'Despejado', mark: 'clear-night' },
+  sunny: { word: 'Soleado', mark: 'clear' },
+  partlycloudy: { word: 'Algo nublado', mark: 'partly-cloudy' },
+  cloudy: { word: 'Nublado', mark: 'cloudy' },
+  fog: { word: 'Niebla', mark: 'fog' },
+  rainy: { word: 'Lluvia', mark: 'rain' },
+  pouring: { word: 'Aguacero', mark: 'rain' },
+  hail: { word: 'Granizo', mark: 'storm' },
+  lightning: { word: 'Tormentas', mark: 'storm' },
+  'lightning-rainy': { word: 'Tormentas', mark: 'storm' },
+  snowy: { word: 'Nieve', mark: 'snow' },
+  'snowy-rainy': { word: 'Aguanieve', mark: 'snow' },
+  windy: { word: 'Ventoso', mark: 'wind' },
+  'windy-variant': { word: 'Ventoso', mark: 'wind' },
+  exceptional: { word: 'Clima feroz', mark: 'storm' },
 };
 
 /** The sky's word, or null for a sky the wall does not know (it then names no sky). */
@@ -61,9 +61,9 @@ export function degrees(value: number | null): string | null {
 /** How old a reading is, in words: "40 minutes old", "3 hours old". */
 export function ageWords(ms: number): string {
   const minutes = Math.max(1, Math.floor(ms / 60_000));
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} old`;
+  if (minutes < 60) return `hace ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
   const hours = Math.floor(minutes / 60);
-  return `${hours} ${hours === 1 ? 'hour' : 'hours'} old`;
+  return `hace ${hours} ${hours === 1 ? 'hora' : 'horas'}`;
 }
 
 /**
@@ -117,7 +117,7 @@ export function forecastFor(weather: MapWeather | undefined, day: string, now: D
   const high = degrees(entry.high);
   const low = degrees(entry.low);
   if (!word && !high && !low) return null;
-  const label = [word, high ? `high ${high.slice(0, -1)} degrees` : null, low ? `low ${low.slice(0, -1)} degrees` : null]
+  const label = [word, high ? `máxima ${high.slice(0, -1)} grados` : null, low ? `mínima ${low.slice(0, -1)} grados` : null]
     .filter(Boolean).join(', ');
   return { day, word, mark: skyMark(entry.condition), high, low, label };
 }

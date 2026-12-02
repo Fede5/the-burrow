@@ -33,31 +33,31 @@ test('now playing: a group shows once by its leader with its title, and the card
     room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Carol of the Bells', artist: 'Pentatonix', members: [KITCHEN, STUDY] }),
     room(STUDY, 'Study', { state: 'Playing', title: 'Carol of the Bells', artist: 'Pentatonix', members: [KITCHEN, STUDY] }),
   ]);
-  expect(wallNowPlaying(state)).toMatchObject({ room: KITCHEN, title: 'Carol of the Bells', by: 'Pentatonix', rooms: 'Kitchen + 1 room', state: 'playing' });
+  expect(wallNowPlaying(state)).toMatchObject({ room: KITCHEN, title: 'Carol of the Bells', by: 'Pentatonix', rooms: 'Kitchen + 1 ambiente', state: 'playing' });
   const html = card(state);
   expect(html).toContain('Carol of the Bells');
-  expect(html).toContain('Kitchen + 1 room · Playing');
+  expect(html).toContain('Kitchen + 1 ambiente · Sonando');
   expect(html).toContain('data-playing="true"');
 });
 
 test('controls: back, pause and next are on the card while music plays, each a labelled button', () => {
   const html = card(house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Psalm 23' })]));
-  for (const label of ['Back', 'Pause', 'Next']) expect(html).toContain(`aria-label="${label}"`);
-  expect(card(house([room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Psalm 23' })]))).toContain('aria-label="Play"');
+  for (const label of ['Anterior', 'Pausar', 'Siguiente']) expect(html).toContain(`aria-label="${label}"`);
+  expect(card(house([room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Psalm 23' })]))).toContain('aria-label="Reproducir"');
 });
 
 test('idle: with nothing playing the card says "Nothing playing" in words and offers no player buttons', () => {
   const html = card(idleHouse());
-  expect(html).toContain('Nothing playing');
-  expect(html).not.toContain('aria-label="Pause"');
-  expect(html).not.toContain('aria-label="Next"');
+  expect(html).toContain('No suena nada');
+  expect(html).not.toContain('aria-label="Pausar"');
+  expect(html).not.toContain('aria-label="Siguiente"');
 });
 
 test('idle start: the hearted lists sit on the card with nothing playing, and say where they will play', () => {
   const html = card(idleHouse());
-  expect(html).toContain('Tap a list to play it in Kitchen');
+  expect(html).toContain('Tocá una lista para escucharla en Kitchen');
   expect((html.match(/data-music="list"/g) ?? []).length).toBe(2);
-  expect(html).toContain('aria-label="7 more lists"');
+  expect(html).toContain('aria-label="7 listas más"');
   expect(html).toContain('data-music="rooms"');
   expect(wallMusicChips(lists)).toMatchObject({ more: 7 });
   expect(wallPlayRooms(idleHouse(), [])).toBeUndefined();
@@ -76,11 +76,11 @@ test('rooms and unavailable: the sheet lists every speaker in words, and one the
     state, live: live(state), nowPlaying: null, chosen: [STUDY], onChosen: () => {}, onPlay: () => {}, onClose: () => {},
   }));
   expect(html).toContain('Kids 2');
-  expect(html).toContain('Unavailable');
+  expect(html).toContain('No disponible');
   expect(html).toContain("Not answering · check it&#x27;s plugged in");
-  expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Study.*?Chosen/s);
+  expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Study.*?Elegido/s);
   // Seven lists a page, so the sheet never scrolls: "1 of 2".
-  expect(html).toContain('1 of 2');
+  expect(html).toContain('1 de 2');
   expect((html.match(/data-music="sheet-list"/g) ?? []).length).toBe(7);
 });
 
@@ -93,14 +93,14 @@ test('volume: − and + step by 5% between silent and full, with no ceiling, and
   const html = renderToStaticMarkup(createElement(MusicSheet, {
     state, live: live(state), nowPlaying: null, chosen: [], onChosen: () => {}, onPlay: () => {}, onClose: () => {},
   }));
-  expect(html).toContain('aria-label="Kitchen louder"');
-  expect(html).toContain('aria-label="Kitchen quieter"');
+  expect(html).toContain('aria-label="Kitchen más alto"');
+  expect(html).toContain('aria-label="Kitchen más bajo"');
   expect(html).not.toContain('aria-label="Kids 2 louder"');
 });
 
 test('takeover: the question names whose music it is and what will play instead', () => {
   const words = wallTakeoverWords({ outcome: 'takeover', confirmation: 'c', question: { people: [{ room: 'Kitchen', name: 'Nora', title: 'Song', tv: false }], requested: 'Worship', rooms: ['Kitchen'], grouped_message: null } });
-  expect(words).toBe("Nora's music is playing in Kitchen. Play Worship instead?");
+  expect(words).toBe("La música de Nora está sonando en Kitchen. ¿Querés poner Worship en su lugar?");
 });
 
 test('no announce: the wall card only ever calls the music routes for play, control and group', () => {

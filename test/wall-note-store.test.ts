@@ -44,7 +44,7 @@ describe('the note\'s ink: the Owlery\'s points, a named pen, and the server\'s 
 
   test('five inks, each with its name and its token; no colour is written in the wall\'s source', () => {
     expect(NOTE_INKS.map((ink) => `${ink.label}:${ink.token}`)).toEqual([
-      'Black:--kit-note-black', 'Blue:--kit-note-blue', 'Red:--kit-note-red', 'Green:--kit-note-green', 'Gold:--kit-note-gold',
+      'Negro:--kit-note-black', 'Azul:--kit-note-blue', 'Rojo:--kit-note-red', 'Verde:--kit-note-green', 'Dorado:--kit-note-gold',
     ]);
     const tokens = source('design/tokens.css');
     for (const ink of NOTE_INKS) expect(tokens).toContain(`${ink.token}:`);
@@ -151,7 +151,7 @@ describe('the note store: every finished line reaches the house, once (ISC-54, I
     r.board.draw(line('lineAAAA1'));
     await settle();
     expect(r.board.state()).toMatchObject({ saving: 'not-here', owed: 1 });
-    expect(savingWords(r.board.state())).toEqual({ line: 'Not saved', sub: 'this screen may not write the note', saved: false });
+    expect(savingWords(r.board.state())).toEqual({ line: 'No se guardó', sub: 'esta pantalla quizás no puede escribir la nota', saved: false });
     expect(r.stored().map((op) => op.id)).toEqual(['lineAAAA1']);
   });
 
@@ -162,7 +162,7 @@ describe('the note store: every finished line reaches the house, once (ISC-54, I
     r.board.draw(line('lineAAAA1'));
     await settle();
     expect(r.board.state()).toMatchObject({ saving: 'full', owed: 0, strokes: [] });
-    expect(savingWords(r.board.state()).line).toBe('The note is full');
+    expect(savingWords(r.board.state()).line).toBe('La nota está llena');
   });
 
   test('an older answer never puts back an older note; a newer one does, with owed lines still on top', async () => {
@@ -200,7 +200,7 @@ describe('the note store: every finished line reaches the house, once (ISC-54, I
     r.board.clear();
     expect(r.board.state().strokes).toEqual([]);
     expect(r.board.state().cleared).toMatchObject({ until: r.clock.now() + UNDO_CLEAR_FOR });
-    expect(undoWords(r.board.state())).toEqual({ sub: 'bring the note back', can: true });
+    expect(undoWords(r.board.state())).toEqual({ sub: 'traer la nota de vuelta', can: true });
     r.board.undo();
     expect(r.board.state().strokes.map((s) => s.id)).toEqual(['lineAAAA1', 'lineBBBB2', 'lineCCCC3']);
     expect(r.board.state().cleared).toBeNull();
@@ -246,7 +246,7 @@ describe('the note store: every finished line reaches the house, once (ISC-54, I
     await settle();
     await r.clock.advance(UNDO_CLEAR_FOR);
     expect(r.board.state().cleared).toBeNull();
-    expect(undoWords(r.board.state())).toEqual({ sub: 'nothing to undo', can: false });
+    expect(undoWords(r.board.state())).toEqual({ sub: 'nada para deshacer', can: false });
     r.board.adopt(note([line('lineDDDD4'), line('lineEEEE5')], 99));
     r.board.undo();
     expect(r.board.state().strokes.map((s) => s.id)).toEqual(['lineDDDD4']);

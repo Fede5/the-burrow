@@ -9,9 +9,9 @@ import type { ReactNode } from 'react';
 import type { WallDoor } from '../contract.ts';
 
 export const WALL_VIEW_TITLE: Record<WallDoor, { title: string; sub: string }> = {
-  day: { title: 'THE DAY', sub: 'calendar · photos · the house list' },
-  family: { title: 'FAMILY', sub: 'tasks · verses' },
-  house: { title: 'THE HOUSE', sub: 'the Map · lights · spells' },
+  day: { title: 'EL DÍA', sub: 'agenda · fotos · la lista de la casa' },
+  family: { title: 'FAMILIA', sub: 'tareas' },
+  house: { title: 'LA CASA', sub: 'el mapa · luces · hechizos' },
 };
 
 export function WallDoorIcon({ door }: { door: WallDoor | 'home' }) {
@@ -46,9 +46,9 @@ export function WallViewBar({
   const { title, sub } = WALL_VIEW_TITLE[door];
   return (
     <header className={extra ? 'wall-view-bar has-extra' : 'wall-view-bar'}>
-      <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Home: back to the board" onClick={onHome}>
+      <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Inicio: volver al tablero" onClick={onHome}>
         <WallDoorIcon door="home" />
-        <span>HOME</span>
+        <span>INICIO</span>
       </button>
       <div className="wall-view-name">
         <WallDoorIcon door={door} />
@@ -59,7 +59,7 @@ export function WallViewBar({
       </div>
       {extra ?? null}
       {pages.length > 1 ? (
-        <nav className="wall-view-pages" aria-label={`${title} pages`}>
+        <nav className="wall-view-pages" aria-label={`Páginas de ${title}`}>
           {pages.map((one) => {
             const on = one.id === page;
             return (
@@ -72,7 +72,7 @@ export function WallViewBar({
                 onClick={() => onPage?.(one.id)}
               >
                 <span>{one.label}</span>
-                <small>{on ? 'showing' : 'tap to show'}</small>
+                <small>{on ? 'se muestra' : 'tocá para ver'}</small>
               </button>
             );
           })}

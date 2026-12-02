@@ -175,7 +175,7 @@ describe('ISC-42, ISC-43: her button', () => {
     expect(card(r.feed.state())).not.toContain('data-pat="stop"');
     r.socket().event('listening');
     const up = card(r.feed.state());
-    expect(up).toMatch(/<button type="button" class="wall-pat-stop" data-pat="stop" data-no-press="" aria-label="Stop Pat"><\/button>/);
+    expect(up).toMatch(/<button type="button" class="wall-pat-stop" data-pat="stop" data-no-press="" aria-label="Frenar a Pat"><\/button>/);
     // The card's button is the same tap as PAT: it cancels her run and the light goes.
     r.feed.tap();
     expect(commands(r.socket())).toEqual(['cancel_run']);
@@ -752,8 +752,8 @@ describe('ISC-50 to ISC-56: the glow, the words, the finish', () => {
 
   test('words: listening, thinking and speaking show Listening, Thinking and Pat', () => {
     const cases: [(s: FakeSocket) => void, string][] = [
-      [(s) => s.event('listening'), 'Listening'],
-      [(s) => (s.event('listening'), s.event('thinking')), 'Thinking'],
+      [(s) => s.event('listening'), 'Escuchando'],
+      [(s) => (s.event('listening'), s.event('thinking')), 'Pensando'],
       [(s) => (s.event('listening'), s.event('tts_text', { text: 'Hi.' })), 'Pat'],
     ];
     const words = cases.map(([go, want]) => {
@@ -959,7 +959,7 @@ describe('ISC-57, ISC-58, ISC-59: her own feed, reconnecting, and screens withou
     const api = patApiOf(r.feed.state(), () => {});
     expect(api.available).toBe(false);
     const html = renderToStaticMarkup(createElement(PatButtonView, { state: r.feed.state(), onTap: () => {} }));
-    expect(html).toContain('lives on the kitchen wall');
+    expect(html).toContain('vive en la pared de la cocina');
     expect(html).toContain('data-pat="button"');
     expect(html).toMatch(/^<button type="button"/);
   });
@@ -977,7 +977,7 @@ describe('ISC-57, ISC-58, ISC-59: her own feed, reconnecting, and screens withou
   test('no service: outside a provider, the parts render as Pat away and do not throw', () => {
     const Probe = () => createElement('i', { 'data-available': String(usePat().available) });
     expect(renderToStaticMarkup(createElement(Probe))).toContain('data-available="false"');
-    expect(renderToStaticMarkup(createElement(PatButton))).toContain('lives on the kitchen wall');
+    expect(renderToStaticMarkup(createElement(PatButton))).toContain('vive en la pared de la cocina');
     expect(renderToStaticMarkup(createElement(PatLayer))).toContain('data-pat-phase="idle"');
   });
 });
@@ -1091,13 +1091,13 @@ describe('ISC-98: the microphone muted', () => {
 
   test('muted: a muted snapshot, a muted event and an unmute each show on the button in words, with a mark', () => {
     const r = rig({ muted: true });
-    expect(button(r.feed.state())).toContain('microphone is off');
+    expect(button(r.feed.state())).toContain('el micrófono está apagado');
     expect(button(r.feed.state())).toContain('data-pat-status="muted"');
     expect(CSS).toMatch(/\[data-pat-status="muted"\] \.wall-pat-orb-mark \{ display: block; \}/);
     r.socket().event('muted', { muted: false });
-    expect(button(r.feed.state())).not.toContain('microphone is off');
+    expect(button(r.feed.state())).not.toContain('el micrófono está apagado');
     r.socket().event('muted');
-    expect(button(r.feed.state())).toContain('microphone is off');
+    expect(button(r.feed.state())).toContain('el micrófono está apagado');
     expect(patApiOf(r.feed.state(), () => {}).muted).toBe(true);
   });
 

@@ -50,11 +50,11 @@ describe('her list\'s read carries what the shop says she can get', () => {
 
 describe('the door\'s words', () => {
   test('the count in words, and the plain door when the read gave none', () => {
-    expect(shopDoorWords(4)).toEqual({ big: '4 things you can get', small: 'in the shop' });
-    expect(shopDoorWords(1)).toEqual({ big: '1 thing you can get', small: 'in the shop' });
-    expect(shopDoorWords(0)).toEqual({ big: 'Nothing you can get yet', small: 'in the shop' });
-    expect(shopDoorWords(null)).toEqual({ big: 'The shop', small: 'see what you can get' });
-    expect(shopDoorWords(undefined)).toEqual({ big: 'The shop', small: 'see what you can get' });
+    expect(shopDoorWords(4)).toEqual({ big: '4 cosas para conseguir', small: 'en la tienda' });
+    expect(shopDoorWords(1)).toEqual({ big: '1 cosa para conseguir', small: 'en la tienda' });
+    expect(shopDoorWords(0)).toEqual({ big: 'Todavía no podés conseguir nada', small: 'en la tienda' });
+    expect(shopDoorWords(null)).toEqual({ big: 'La tienda', small: 'mirá qué podés conseguir' });
+    expect(shopDoorWords(undefined)).toEqual({ big: 'La tienda', small: 'mirá qué podés conseguir' });
   });
 
   test('only a whole, non-negative count from her list\'s read is taken; a tick\'s answer carries none', () => {

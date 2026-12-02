@@ -39,19 +39,19 @@ export const PAT_TIMING = {
 
 /** The plain lines, in words a child can read (ISC-45). */
 export const PAT_LINES = {
-  noHouse: "Pat can't reach the house right now. Try again in a little while.",
-  error: "Pat didn't catch that. Please try again.",
-  dropped: 'Pat stopped listening. Try again in a moment.',
-  notReady: "Pat isn't ready yet. Try again in a moment.",
-  muted: "Pat's microphone is off.",
+  noHouse: "Pat no puede comunicarse con la casa ahora. Probá de nuevo en un rato.",
+  error: "Pat no te escuchó bien. Probá de nuevo, por favor.",
+  dropped: 'Pat dejó de escuchar. Probá de nuevo en un momento.',
+  notReady: "Pat todavía no está lista. Probá de nuevo en un momento.",
+  muted: "El micrófono de Pat está apagado.",
 } as const;
 
 /** The word on her card for each phase (ISC-51). */
 export const PAT_WORDS: Record<Exclude<PatPhase, 'idle'>, string> = {
-  listening: 'Listening',
-  thinking: 'Thinking',
+  listening: 'Escuchando',
+  thinking: 'Pensando',
   speaking: 'Pat',
-  message: 'Sorry',
+  message: 'Perdón',
 };
 
 export type PatLink = 'connecting' | 'open' | 'closed';
@@ -441,12 +441,12 @@ export function patNextDeadline(state: PatState): number | null {
 
 /** The small line under PAT on her button, in words (ISC-59, ISC-98). */
 export function patButtonLine(state: PatState): string {
-  if (!state.wanted) return 'lives on the kitchen wall';
-  if (inTurn(state)) return 'tap to stop';
-  if (state.link !== 'open') return "can't hear right now";
-  if (state.muted) return 'microphone is off';
-  if (state.haConnected === false) return "can't reach the house";
-  return 'say "Hey Pat" or tap';
+  if (!state.wanted) return 'vive en la pared de la cocina';
+  if (inTurn(state)) return 'tocá para frenar';
+  if (state.link !== 'open') return "no escucha ahora";
+  if (state.muted) return 'el micrófono está apagado';
+  if (state.haConnected === false) return "no llega a la casa";
+  return 'decí "Hey Pat" o tocá';
 }
 
 /** Which look her button wears, so a state is told by a word and a mark, never colour alone. */

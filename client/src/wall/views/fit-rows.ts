@@ -161,7 +161,7 @@ export function fenceToWindow(box: HTMLElement): void {
 
 /** The words on a list's paging button. */
 export function fitPageWords(page: number, pages: number): string {
-  return page < pages - 1 ? `More · page ${page + 1} of ${pages}` : `Back to the start · page ${pages} of ${pages}`;
+  return page < pages - 1 ? `Más · página ${page + 1} de ${pages}` : `Volver al principio · página ${pages} de ${pages}`;
 }
 
 /**
@@ -171,8 +171,8 @@ export function fitPageWords(page: number, pages: number): string {
  */
 export function moreWords(hiddenToDo: number, hiddenDone = 0): string {
   const parts: string[] = [];
-  if (hiddenToDo > 0) parts.push(`${hiddenToDo} more to do`);
-  if (hiddenDone > 0) parts.push(`${hiddenDone} done`);
+  if (hiddenToDo > 0) parts.push(`${hiddenToDo} más por hacer`);
+  if (hiddenDone > 0) parts.push(`${hiddenDone} hechas`);
   return parts.length ? `+${parts.join(' · ')}` : '';
 }
 

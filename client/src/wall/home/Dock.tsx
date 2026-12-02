@@ -14,7 +14,7 @@ const ICONS: Record<WallDoor, ReactNode> = {
  */
 export function Dock({ onDoor, pat }: { onDoor: (door: WallDoor) => void; pat: ReactNode }) {
   return (
-    <nav className="wall-dock" data-wall-card="dock" aria-label="The wall's doors">
+    <nav className="wall-dock" data-wall-card="dock" aria-label="Las puertas de la pared">
       {WALL_DOCK.map((door) => door.id === 'pat'
         ? <div key={door.id} className="wall-door-slot wall-door-slot-pat">{pat}</div>
         : (

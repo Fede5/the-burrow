@@ -51,7 +51,7 @@ export function koinArrival(lastSeen: number | undefined, koin: TasksKoinBoard |
 
 /** Her balance in words for a reader (ISC-88): a debt is said whole, never hidden or rounded. */
 export function koinSaid(name: string, balance: number): string {
-  return balance < 0 ? `${name} owes ${-balance} Burrow Koin` : `${name} has ${balance} Burrow Koin`;
+  return balance < 0 ? `${name} debe ${-balance} Koin de la Madriguera` : `${name} tiene ${balance} Koin de la Madriguera`;
 }
 
 /** A whole number with its sign, as the story writes an amount: "+5", "−3" (a true minus), "0". */
@@ -61,44 +61,44 @@ export function signed(n: number): string {
 
 /** One row of her story: what happened, and the word beside its number (the approved mockup, beats-7 history). */
 export function storyWords(row: KoinStoryRow): { what: string; detail: string | null; word: string; number: string | null } {
-  const who = row.by ?? 'You';
+  const who = row.by ?? 'Vos';
   switch (row.kind) {
-    case 'earn': return { what: row.task_name ?? 'A task', detail: null, word: 'earned', number: signed(row.amount) };
-    case 'take_back': return { what: row.task_name ?? 'A task', detail: row.sent_back ? `${row.by ?? 'A parent'} sent it back` : 'unticked', word: 'taken back', number: signed(row.amount) };
-    case 'give': return { what: `${who} gave you ${row.amount}`, detail: row.reason ? `“${row.reason}”` : null, word: 'given', number: signed(row.amount) };
-    case 'take': return { what: `${who} took ${-row.amount}`, detail: row.reason ? `“${row.reason}”` : null, word: 'taken', number: signed(row.amount) };
-    case 'hold': return { what: row.item_name ?? 'Something from the shop', detail: 'you asked', word: 'set aside', number: signed(row.amount) };
-    case 'spend': return { what: row.item_name ?? 'Something from the shop', detail: `${row.by ?? 'A parent'} said yes`, word: 'spent', number: null };
+    case 'earn': return { what: row.task_name ?? 'Una tarea', detail: null, word: 'ganados', number: signed(row.amount) };
+    case 'take_back': return { what: row.task_name ?? 'Una tarea', detail: row.sent_back ? `${row.by ?? 'Un adulto'} la devolvió` : 'destildada', word: 'devueltos', number: signed(row.amount) };
+    case 'give': return { what: `${who} te dio ${row.amount}`, detail: row.reason ? `“${row.reason}”` : null, word: 'regalados', number: signed(row.amount) };
+    case 'take': return { what: `${who} sacó ${-row.amount}`, detail: row.reason ? `“${row.reason}”` : null, word: 'sacados', number: signed(row.amount) };
+    case 'hold': return { what: row.item_name ?? 'Algo de la tienda', detail: 'lo pediste', word: 'reservados', number: signed(row.amount) };
+    case 'spend': return { what: row.item_name ?? 'Algo de la tienda', detail: `${row.by ?? 'Un adulto'} dijo que sí`, word: 'gastados', number: null };
     case 'refund': return row.reason === 'released'
-      ? { what: row.item_name ?? 'Something from the shop', detail: `given back when ${row.because_task ?? 'a task'} was taken back`, word: 'came back', number: signed(row.amount) }
-      : { what: row.item_name ?? 'Something from the shop', detail: `${row.by ?? 'A parent'} said not this time`, word: 'came back', number: signed(row.amount) };
+      ? { what: row.item_name ?? 'Algo de la tienda', detail: `devueltos cuando ${row.because_task ?? 'una tarea'} se destildó`, word: 'volvieron', number: signed(row.amount) }
+      : { what: row.item_name ?? 'Algo de la tienda', detail: `${row.by ?? 'Un adulto'} dijo que esta vez no`, word: 'volvieron', number: signed(row.amount) };
   }
 }
 
 /** What the purse says about her newest take-back (ISC-88, ISC-136), or null when it left her owing nothing and gave nothing back. */
 export function noticeWords(notice: KoinNotice | null): string | null {
   if (!notice) return null;
-  const task = notice.task_name ?? 'a task';
-  const what = notice.sent_back ? `${notice.by ?? 'A parent'} sent back ${task}. It had paid ${notice.amount}.` : `${task} was unticked. It had paid ${notice.amount}.`;
+  const task = notice.task_name ?? 'una tarea';
+  const what = notice.sent_back ? `${notice.by ?? 'Un adulto'} devolvió ${task}. Había pagado ${notice.amount}.` : `${task} se destildó. Había pagado ${notice.amount}.`;
   const released = notice.released.length
-    ? ` So your newest ${notice.released.length === 1 ? 'ask' : 'asks'} came back first: ${notice.released.join(', ')}.`
+    ? ` Por eso volvió primero ${notice.released.length === 1 ? 'tu último pedido' : 'tus últimos pedidos'}: ${notice.released.join(', ')}.`
     : '';
-  const owes = notice.owes > 0 ? ` You owe ${notice.owes}. The next ${notice.owes} Koin you earn pay it back first.` : '';
+  const owes = notice.owes > 0 ? ` Debés ${notice.owes}. Los próximos ${notice.owes} Koin que ganes los devuelven primero.` : '';
   return `${what}${released}${owes}`;
 }
 
 /** The time a row was written, as the kitchen reads it ("3:51 PM"), in the family's time. */
 export function storyTime(at: string): string {
-  return new Date(at).toLocaleTimeString('en-US', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit' });
+  return new Date(at).toLocaleTimeString('es-AR', { timeZone: houseTimeZone(), hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 }
 
 /** A day heading: "Today", "Yesterday", or the weekday, then the date. */
 export function storyDay(day: string, today: string): string {
   const date = new Date(`${day}T12:00:00Z`);
-  const words = date.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  const words = date.toLocaleDateString('es-AR', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
   const yesterday = new Date(`${today}T12:00:00Z`); yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  if (day === today) return `Today · ${words}`;
-  if (day === yesterday.toISOString().slice(0, 10)) return `Yesterday · ${words}`;
+  if (day === today) return `Hoy · ${words}`;
+  if (day === yesterday.toISOString().slice(0, 10)) return `Ayer · ${words}`;
   return words;
 }
 
@@ -122,11 +122,11 @@ export function itemWords(item: WallShopItem, shop: Pick<WallShop, 'waiting' | '
   if (item.asked) {
     const holds = shop.waiting.filter((w) => w.item_id === item.id);
     const held = holds.length ? holds.reduce((sum, w) => sum + w.price, 0) : item.price;
-    return `${held} set aside`;
+    return `${held} reservados`;
   }
-  if (item.more > 0) return `${item.more} more to go`;
-  if (shop.waiting.length >= shop.most_waiting) return `${shop.most_waiting} are waiting already`;
-  return 'You can get this';
+  if (item.more > 0) return `Faltan ${item.more}`;
+  if (shop.waiting.length >= shop.most_waiting) return `Ya hay ${shop.most_waiting} esperando`;
+  return 'Lo podés conseguir';
 }
 
 /** A fresh idempotency key safe on plain HTTP LAN origins where crypto.randomUUID is unavailable. */
@@ -145,21 +145,21 @@ export function randomKoinKey(prefix: string, cryptoApi: Partial<Pick<Crypto, 'r
 /** The line at the top of the shop after she taps Ask for it. */
 export function askWords(answer: Pick<AskAnswer, 'state' | 'more' | 'price'>, item: string, most = 3): string {
   switch (answer.state) {
-    case 'asked': case 'already': return `You asked for ${item}. Mom and Dad can see it on their phones now.`;
-    case 'cannot_afford': return `${item} needs ${answer.more ?? 0} more Koin. Keep ticking your list.`;
-    case 'three_waiting': return `${most} things are waiting already. When Mom or Dad answers one, you can ask again.`;
-    case 'not_in_shop': return `${item} is not in the shop any more.`;
-    case 'price_changed': return `The price of ${item} changed to ${answer.price ?? 0} Koin. Nothing was set aside. Look again, and ask if you still want it.`;
-    case 'name_changed': return `${item} was changed in the shop. Nothing was set aside. Look again, and ask if you still want it.`;
+    case 'asked': case 'already': return `Pediste ${item}. Mamá y Papá ya lo ven en sus celulares.`;
+    case 'cannot_afford': return `A ${item} le faltan ${answer.more ?? 0} Koin. Seguí tildando tu lista.`;
+    case 'three_waiting': return `Ya hay ${most} cosas esperando. Cuando Mamá o Papá respondan una, podés pedir de nuevo.`;
+    case 'not_in_shop': return `${item} ya no está en la tienda.`;
+    case 'price_changed': return `El precio de ${item} cambió a ${answer.price ?? 0} Koin. No se reservó nada. Fijate de nuevo y pedilo si todavía lo querés.`;
+    case 'name_changed': return `${item} cambió en la tienda. No se reservó nada. Fijate de nuevo y pedilo si todavía lo querés.`;
   }
 }
 
 /** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back. */
 export function answerWords(a: WallShop['answered'][number]): { title: string; line: string } {
-  const who = a.by ?? 'A parent';
-  if (a.outcome === 'yes') return { title: `${who} said yes!`, line: `The ${a.item_name} is yours.` };
-  if (a.outcome === 'no') return { title: `${who} said not this time`, line: `Your ${a.price} Koin came back to you.` };
-  return { title: `${a.item_name} came back`, line: `A task was taken back, so your ${a.price} Koin came back first.` };
+  const who = a.by ?? 'Un adulto';
+  if (a.outcome === 'yes') return { title: `¡${who} dijo que sí!`, line: `${a.item_name} es tuyo.` };
+  if (a.outcome === 'no') return { title: `${who} dijo que esta vez no`, line: `Tus ${a.price} Koin volvieron a vos.` };
+  return { title: `${a.item_name} volvió`, line: `Se destildó una tarea, así que tus ${a.price} Koin volvieron primero.` };
 }
 
 /**

@@ -44,7 +44,7 @@ export function PeopleRow({ people, chosen, onChoose }: PeopleRowProps) {
         className={`wall-ppl-btn${on ? ' is-on' : ''}`}
         data-wall-person={id ?? 'all'}
         aria-pressed={on}
-        aria-label={id === null ? `Everyone${on ? ', showing' : ''}` : `${name}'s week${on ? ', showing' : ''}`}
+        aria-label={id === null ? `Todos${on ? ', se muestra' : ''}` : `La semana de ${name}${on ? ', se muestra' : ''}`}
         onClick={() => onChoose(chooseFace(chosen, id))}
       >
         <span className="wall-ppl-face">{ring}{on ? <Tick /> : null}</span>
@@ -53,8 +53,8 @@ export function PeopleRow({ people, chosen, onChoose }: PeopleRowProps) {
     );
   };
   return (
-    <nav className="wall-ppl" aria-label="Whose week" data-wall-people="">
-      {button(null, 'All', <FamilyRing size="event" />)}
+    <nav className="wall-ppl" aria-label="La semana de quién" data-wall-people="">
+      {button(null, 'Todos', <FamilyRing size="event" />)}
       {people.map((person) => button(person.id, person.name, <PersonMark shape="event" id={person.id} size="event" />))}
     </nav>
   );
