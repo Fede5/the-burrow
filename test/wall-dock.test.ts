@@ -329,7 +329,7 @@ describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind he
     const html = render('family');
     expect(html).toContain('aria-label="Tablero de tareas"');
     expect(html).toContain('Abrir la lista de Nora con un PIN');
-    expect(html).toContain('Open Eli’s list with a PIN');
+    expect(html).toContain('Abrir la lista de Eli con un PIN');
     expect(html).toContain('Tap your face, then your PIN, to tick your list.');
     expect(html).toContain('aria-label="The Remembrall"');
     expect(html).toContain('3 <small>due</small>');
