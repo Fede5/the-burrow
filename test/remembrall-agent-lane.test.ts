@@ -95,7 +95,7 @@ describe('the agent acts as its person, and is recorded as itself', () => {
     const loose = mintToken(h.db, 'fixture unbound', ['scriptorium:read']);
     const reply = await h.call({ token: loose.token }, 'GET', '/study/status');
     expect(reply.status).toBe(403);
-    expect(reply.body.message).toBe('this token is not bound to a person');
+    expect(reply.body.message).toBe('este token no está asociado a ninguna persona');
     // A girl's session may not name her sister either.
     expect((await h.call(MAYA, 'GET', `/study/status?user=${LEO}`)).status).toBe(403);
   });

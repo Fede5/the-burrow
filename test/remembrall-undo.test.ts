@@ -199,7 +199,7 @@ describe('the undo stack: today only, thirty steps, never unticks a day', () => 
     const deckId = makeDeck(db, { name: 'Dormant' });
     const [cardId] = makeNote(db, { deckId, kind: 'basic', place: 0 }).cards;
     const noon = at('2026-03-02', '12:00:00');
-    const refused = (f: () => unknown) => expect(f).toThrow('not switched');
+    const refused = (f: () => unknown) => expect(f).toThrow('no está activado');
     refused(() => undoLast(db, MAYA, noon));
     refused(() => answer(db, { answerId: answerId(), owner: MAYA, cardId: cardId!, rating: 3, presser: own(MAYA), clock: noon }));
     refused(() => cardAction(db, { owner: MAYA, cardId: cardId!, action: 'bury', presser: own(MAYA), clock: noon }));

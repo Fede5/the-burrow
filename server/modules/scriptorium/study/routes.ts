@@ -75,10 +75,10 @@ function clockNow(): SchedClock {
 /** The only gate before the switch: 409 `not_switched` on every route. */
 const dormant = (ctx: Ctx) => requireSwitched(ctx.db);
 
-/** A person who exists and is not switched off; anyone else is "no such person". */
+/** A person who exists and is not switched off; anyone else is "no existe esa persona". */
 function existingPerson(db: DB, id: string): string {
   const person = getUser(db, id);
-  if (!person || person.disabled_at) throw notFound('no such person');
+  if (!person || person.disabled_at) throw notFound('no existe esa persona');
   return person.id;
 }
 
@@ -106,7 +106,7 @@ export function mayParent(db: DB, actor: Actor): boolean {
  */
 function parentBehind(ctx: Ctx): string {
   const parent = keeperPerson(ctx.db, ctx.actor);
-  if (!mayParent(ctx.db, ctx.actor)) throw forbidden('that one is for grown-ups');
+  if (!mayParent(ctx.db, ctx.actor)) throw forbidden('eso es para los grandes');
   return parent;
 }
 
@@ -126,17 +126,17 @@ export function studyPerson(ctx: Ctx): string {
   if (actor.kind === 'user') {
     const me = actor.user.id;
     if (named === null || named === me) return me;
-    if (!mayParent(ctx.db, actor)) throw forbidden('a person studies only her own cards');
+    if (!mayParent(ctx.db, actor)) throw forbidden('cada persona estudia solo sus propias tarjetas');
     return existingPerson(ctx.db, named);
   }
   if (actor.kind === 'agent') {
     const bound = actor.user_id;
-    if (!bound) throw forbidden('this token is not bound to a person');
+    if (!bound) throw forbidden('este token no está asociado a ninguna persona');
     if (named === null || named === bound) return existingPerson(ctx.db, bound);
-    if (!keeperAgent(ctx.db, actor)) throw forbidden('a bound token acts only as its own person');
+    if (!keeperAgent(ctx.db, actor)) throw forbidden('un token asociado actúa solo como su propia persona');
     return existingPerson(ctx.db, named);
   }
-  throw forbidden('sign in first');
+  throw forbidden('primero iniciá sesión');
 }
 
 /**
@@ -162,7 +162,7 @@ export function mayCreateDecks(actor: Actor): boolean {
 
 function studyDeck(db: DB, slug: string): DeckRow {
   const deck = getDeckBySlug(db, slug);
-  if (!deck) throw notFound('no such deck');
+  if (!deck) throw notFound('no existe ese mazo');
   return deck;
 }
 
@@ -290,7 +290,7 @@ async function bodyOf(ctx: Ctx): Promise<Body> {
 }
 
 function text(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !value.trim()) throw badRequest(`${field} is required`);
+  if (typeof value !== 'string' || !value.trim()) throw badRequest(`falta ${field}`);
   return value;
 }
 
@@ -478,7 +478,7 @@ export const studyRoutes: Route[] = [
       const person = actorPerson(ctx.actor);
       const at = new Date().toISOString();
       const deck = ctx.db.transaction(() => {
-        if (getDeckBySlug(ctx.db, slug)) throw new HttpError(409, 'there is already a deck by that name', 'deck_exists');
+        if (getDeckBySlug(ctx.db, slug)) throw new HttpError(409, 'ya hay un mazo con ese nombre', 'deck_exists');
         // Sort 0: the deck list orders by name among them, as Anki's deck list is alphabetical.
         const made = insertDeck(ctx.db, { name, kind: 'plain', sort: 0, createdBy: person, at });
         setDeckOptions(ctx.db, made.id, stockOptions(person, at));
@@ -497,7 +497,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       const person = studyPerson(ctx);
       const deck = studyDeck(ctx.db, ctx.params.slug!);
-      if (!studies(ctx.db, deck.id, person)) throw forbidden('she does not study that deck');
+      if (!studies(ctx.db, deck.id, person)) throw forbidden('no estudia ese mazo');
       return studyNext(ctx.db, ctx.actor, person, deck, clockNow());
     },
   },
@@ -568,7 +568,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       const person = studyPerson(ctx);
       const b = await bodyOf(ctx);
-      if (typeof b.action !== 'string' || !ACTIONS.has(b.action)) throw badRequest('no such card action');
+      if (typeof b.action !== 'string' || !ACTIONS.has(b.action)) throw badRequest('no existe esa tarjeta action');
       const clock = clockNow();
       const cardId = ctx.params.id!;
       const result = cardAction(ctx.db, {
@@ -874,7 +874,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       parentBehind(ctx);
       const verse = getVerse(ctx.db, ctx.params.id!);
-      if (!verse) throw notFound('no such verse');
+      if (!verse) throw notFound('no existe ese versículo');
       if (waitingOn(ctx.db, verse.id) > 0) {
         throw new HttpError(409, `${verse.reference} already has meaning questions waiting for a parent`, 'drafts_waiting');
       }
@@ -1014,7 +1014,7 @@ export const studyRoutes: Route[] = [
     scope: 'scriptorium:write',
     handler: async (ctx) => {
       dormant(ctx);
-      if (!mayEditCards(ctx.actor)) throw forbidden('only Dad edits a shared card');
+      if (!mayEditCards(ctx.actor)) throw forbidden('solo Papá edita una tarjeta compartida');
       const b = await bodyOf(ctx);
       const note = editNote(ctx.db, { noteId: ctx.params.id!, fields: b.fields, person: actorPerson(ctx.actor), at: new Date().toISOString() });
       const payload = notePayload(ctx.db, note);
@@ -1032,7 +1032,7 @@ export const studyRoutes: Route[] = [
     scope: 'scriptorium:write',
     handler: (ctx) => {
       dormant(ctx);
-      if (!mayEditCards(ctx.actor)) throw forbidden('only Dad deletes a shared card');
+      if (!mayEditCards(ctx.actor)) throw forbidden('solo Papá borra una tarjeta compartida');
       const gone = deleteNote(ctx.db, ctx.params.id!);
       audit(ctx.db, ctx.actor, 'scriptorium.study.note.delete', gone.note.id, { deck: gone.note.deck_id, cards: gone.cards.length });
       return { deleted: gone.note.id, cards: gone.cards };

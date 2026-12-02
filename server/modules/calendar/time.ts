@@ -47,11 +47,11 @@ function dayFormatter(zone: string): Intl.DateTimeFormat {
 function clockFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = clockFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', {
+    fmt = new Intl.DateTimeFormat('es-AR', {
       timeZone: zone,
-      hour: 'numeric',
+      hour: '2-digit',
       minute: '2-digit',
-      hour12: true,
+      hourCycle: 'h23',
     });
     clockFormatters.set(zone, fmt);
   }

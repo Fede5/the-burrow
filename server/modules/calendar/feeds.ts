@@ -276,7 +276,7 @@ export function boundPerson(
 }
 
 function labelFor(db: DB, config: FeedConfig): string {
-  return config.id === 'family' ? 'Family' : `${workLabel(db)} · work`;
+  return config.id === 'family' ? 'Familia' : `${workLabel(db)} · trabajo`;
 }
 
 function personOf(db: DB, row: FeedRow): { id: string; name: string } | null {
@@ -367,8 +367,8 @@ export function forFamily(db: DB, feeds: CalendarFeed[], viewerId: string | null
     return {
       ...feed,
       label: feed.person && !guestVisible(db, feed.person.id, viewerId)
-        ? 'Work · work'
-        : feed.id === 'work' && name && derived ? `${name} · work` : feed.label,
+        ? 'Trabajo'
+        : feed.id === 'work' && name && derived ? `${name} · trabajo` : feed.label,
       person: feed.person ? { id: '', name: name! } : null,
       account_email: null,
       last_error: null,

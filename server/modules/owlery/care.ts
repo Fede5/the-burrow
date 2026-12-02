@@ -29,10 +29,10 @@ export type OwlCare = OwlCareState &
   };
 
 export const TRINKET_LADDER: readonly Trinket[] = [
-  { key: 'ribbon', label: 'a ribbon', glyph: '🎀', at: 5 },
-  { key: 'feather', label: 'a feather', glyph: '🪶', at: 10 },
-  { key: 'bell', label: 'a little bell', glyph: '🔔', at: 25 },
-  { key: 'golden-feather', label: 'a golden feather', glyph: '✨', at: 50 },
+  { key: 'ribbon', label: 'un moño', glyph: '🎀', at: 5 },
+  { key: 'feather', label: 'una pluma', glyph: '🪶', at: 10 },
+  { key: 'bell', label: 'una campanita', glyph: '🔔', at: 25 },
+  { key: 'golden-feather', label: 'una pluma dorada', glyph: '✨', at: 50 },
 ];
 
 export function owlState({
@@ -65,11 +65,11 @@ export function trinkets(flights: number): {
 }
 
 export function careWords(state: OwlCareState, owlName: string): string {
-  if (state.resting) return `${owlName} is resting`;
-  if (state.hungry && state.ruffled) return `${owlName} came home hungry and ruffled`;
-  if (state.hungry) return `${owlName} came home hungry`;
-  if (state.ruffled) return `${owlName} is ruffled`;
-  return `${owlName} is content`;
+  if (state.resting) return `${owlName} está descansando`;
+  if (state.hungry && state.ruffled) return `${owlName} volvió con hambre y despeinada`;
+  if (state.hungry) return `${owlName} volvió con hambre`;
+  if (state.ruffled) return `${owlName} está despeinada`;
+  return `${owlName} está contenta`;
 }
 
 export function lastFlightHome(db: DB, userId: string, at: Date): string | null {
@@ -129,7 +129,7 @@ export function careFor(db: DB, userId: string, at = new Date()): OwlCare | null
 
 function requireOwl(db: DB, userId: string): void {
   if (!db.query('SELECT 1 FROM owlery_owls WHERE user_id = ?').get(userId)) {
-    throw badRequest('claim an owl first');
+    throw badRequest('primero elegí una lechuza');
   }
 }
 

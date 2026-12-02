@@ -31,13 +31,13 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
   const client = async () => { try { return await deps.homeAssistant(); } catch { return deps.current(); } };
   const required = async () => {
     const ha = await client();
-    if (!ha) throw badRequest('The house is not connected.');
+    if (!ha) throw badRequest('La casa no está conectada.');
     return ha;
   };
   const visible = (ctx: Ctx, ha: HomeAssistantClient, id: unknown) => {
     if (typeof id !== 'string') throw badRequest('entity_id is required');
     const device = deps.devices(ctx.db, ha, isAdmin(ctx.actor)).find(d => d.entity_id === id);
-    if (!device) throw notFound('No such family map device.');
+    if (!device) throw notFound('No existe ese dispositivo del mapa de la familia.');
     return device;
   };
   const decorate = (device: Device, ha: HomeAssistantClient | undefined) => {
@@ -63,8 +63,8 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
     const id = deps.person(ctx);
     // guests: returns no other person's name: current control actor only
     const row = ctx.db.query<{ name: string; slug: string; role: string; disabled_at: string | null }, [string]>('SELECT name, slug, role, disabled_at FROM users WHERE id = ?').get(id);
-    if (!row) throw notFound('No such family member.');
-    if (row.role === 'guest' || row.disabled_at) throw badRequest('That person cannot control the family house.');
+    if (!row) throw notFound('No existe ese integrante de la familia.');
+    if (row.role === 'guest' || row.disabled_at) throw badRequest('Esa persona no puede controlar la casa de la familia.');
     return { id, name: row.name, playerId: row.slug };
   };
   const identity = (ctx: Ctx, body: Record<string, unknown>) => ({
@@ -80,7 +80,7 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
     return value as Record<string, unknown>;
   };
   const allowKeys = (body: Record<string, unknown>, keys: readonly string[]) => {
-    if (Object.keys(body).some(key => !keys.includes(key))) throw badRequest('That control field is not available.');
+    if (Object.keys(body).some(key => !keys.includes(key))) throw badRequest('Ese campo de control no está disponible.');
   };
   const claimable = (kind: unknown, devices: Device[], ha: HomeAssistantClient | undefined) => {
     const status = musicStatus(ha, devices);
@@ -128,7 +128,7 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
       const byId = new Map(devices.map(device => [device.entity_id, device]));
       const selected = ids.map(id => typeof id === 'string' ? byId.get(id) : undefined);
       if (selected.some(device => !device) || selected.some(device => !claimable(body?.kind, devices, ha)(device!))) {
-        throw badRequest('Those devices cannot use that control.');
+        throw badRequest('Esos dispositivos no pueden usar ese control.');
       }
       const lease = claimDevices(ctx.db, who, body);
       audit(ctx.db, ctx.actor, 'map.controls.claim', lease.deviceIds.join(','), {
@@ -156,8 +156,8 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
       const body = await ctx.body<Record<string, unknown>>();
       if (body?.state !== 'on' && body?.state !== 'off') throw badRequest('state must be on or off');
       const ha = await required(); const device = visible(ctx, ha, body?.entity_id);
-      if (device.kind !== 'light' && device.kind !== 'switch') throw badRequest('Only lights and switches have power controls.');
-      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'That device is not current.', 'unavailable');
+      if (device.kind !== 'light' && device.kind !== 'switch') throw badRequest('Solo las luces y los interruptores tienen control de encendido.');
+      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'Ese dispositivo no está al día.', 'unavailable');
       authorizeDeviceCommand(ctx.db, identity(ctx, body), [device.entity_id]);
       let result;
       try {
@@ -171,30 +171,30 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
     { method: 'POST', path: '/light', scope: 'map:write', handler: async ctx => {
       const body = await objectBody(ctx);
       const allowed = new Set(['entity_id', 'state', 'brightness', 'rgb_color', 'color_temp_kelvin', 'client_id', 'control_token']);
-      if (Object.keys(body).some(key => !allowed.has(key))) throw badRequest('That light setting is not available.');
+      if (Object.keys(body).some(key => !allowed.has(key))) throw badRequest('Ese ajuste de luz no está disponible.');
       const ha = await required(); const device = visible(ctx, ha, body.entity_id);
-      if (device.kind !== 'light') throw badRequest('That is not a light.');
-      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'That device is not current.', 'unavailable');
+      if (device.kind !== 'light') throw badRequest('Eso no es una luz.');
+      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'Ese dispositivo no está al día.', 'unavailable');
       const hasBrightness = body.brightness !== undefined;
       const hasRgb = body.rgb_color !== undefined;
       const hasTemp = body.color_temp_kelvin !== undefined;
       if (body.state !== undefined && body.state !== 'on' && body.state !== 'off') throw badRequest('state must be on or off');
-      if (body.state === undefined && !hasBrightness && !hasRgb && !hasTemp) throw badRequest('Choose a light setting.');
-      if (body.state === 'off' && (hasBrightness || hasRgb || hasTemp)) throw badRequest('Light settings can only be combined with on.');
-      if (hasRgb && hasTemp) throw badRequest('Choose RGB color or white temperature, not both.');
+      if (body.state === undefined && !hasBrightness && !hasRgb && !hasTemp) throw badRequest('Elegí un ajuste de luz.');
+      if (body.state === 'off' && (hasBrightness || hasRgb || hasTemp)) throw badRequest('Los ajustes de luz solo se combinan con encendido.');
+      if (hasRgb && hasTemp) throw badRequest('Elegí color RGB o temperatura de blanco, no los dos.');
       const caps = lightControlExtra(ha.getState(device.entity_id)).capabilities;
       const data: Record<string, unknown> = {};
       if (hasBrightness) {
-        if (!caps.brightness || !Number.isInteger(body.brightness) || Number(body.brightness) < 1 || Number(body.brightness) > 255) throw badRequest('Brightness is not supported or is out of range.');
+        if (!caps.brightness || !Number.isInteger(body.brightness) || Number(body.brightness) < 1 || Number(body.brightness) > 255) throw badRequest('El brillo no es compatible o está fuera de rango.');
         data.brightness = body.brightness;
       }
       if (hasRgb) {
-        if (!caps.rgb_color || !Array.isArray(body.rgb_color) || body.rgb_color.length !== 3 || body.rgb_color.some(value => !Number.isInteger(value) || value < 0 || value > 255)) throw badRequest('RGB color is not supported or is out of range.');
+        if (!caps.rgb_color || !Array.isArray(body.rgb_color) || body.rgb_color.length !== 3 || body.rgb_color.some(value => !Number.isInteger(value) || value < 0 || value > 255)) throw badRequest('El color RGB no es compatible o está fuera de rango.');
         data.rgb_color = body.rgb_color;
       }
       if (hasTemp) {
         const value = body.color_temp_kelvin;
-        if (!caps.color_temp_kelvin || !Number.isInteger(value) || Number(value) < (caps.min_color_temp_kelvin ?? 1_000) || Number(value) > (caps.max_color_temp_kelvin ?? 10_000)) throw badRequest('White temperature is not supported or is out of range.');
+        if (!caps.color_temp_kelvin || !Number.isInteger(value) || Number(value) < (caps.min_color_temp_kelvin ?? 1_000) || Number(value) > (caps.max_color_temp_kelvin ?? 10_000)) throw badRequest('La temperatura de blanco no es compatible o está fuera de rango.');
         data.color_temp_kelvin = value;
       }
       authorizeDeviceCommand(ctx.db, identity(ctx, body), [device.entity_id]);
@@ -218,25 +218,25 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
     { method: 'POST', path: '/media/settings', scope: 'map:write', handler: async ctx => {
       const body = await objectBody(ctx);
       const allowed = new Set(['entity_id', 'power', 'volume_level', 'is_volume_muted', 'client_id', 'control_token']);
-      if (Object.keys(body).some(key => !allowed.has(key))) throw badRequest('That media setting is not available.');
+      if (Object.keys(body).some(key => !allowed.has(key))) throw badRequest('Ese ajuste multimedia no está disponible.');
       const settings = ['power', 'volume_level', 'is_volume_muted'].filter(key => body[key] !== undefined);
-      if (settings.length !== 1) throw badRequest('Choose exactly one media setting.');
+      if (settings.length !== 1) throw badRequest('Elegí un solo ajuste multimedia.');
       const ha = await required(); const device = visible(ctx, ha, body.entity_id);
-      if (device.kind !== 'media') throw badRequest('That is not a media player.');
-      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'That device is not current.', 'unavailable');
+      if (device.kind !== 'media') throw badRequest('Eso no es un reproductor.');
+      if (!ha.getSync().fresh || ['unavailable', 'unknown'].includes(device.state)) throw new HttpError(503, 'Ese dispositivo no está al día.', 'unavailable');
       const caps = mediaControlExtra(ha.getState(device.entity_id)).capabilities;
       let service: 'turn_on' | 'turn_off' | 'volume_set' | 'volume_mute';
       let data: Record<string, unknown> | undefined;
       let desiredState: 'on' | 'off' | undefined;
       if (settings[0] === 'power') {
         if (body.power !== 'on' && body.power !== 'off') throw badRequest('power must be on or off');
-        if (body.power === 'on' ? !caps.power_on : !caps.power_off) throw badRequest('That power action is not supported.');
+        if (body.power === 'on' ? !caps.power_on : !caps.power_off) throw badRequest('Esa acción de encendido no es compatible.');
         service = body.power === 'on' ? 'turn_on' : 'turn_off'; desiredState = body.power;
       } else if (settings[0] === 'volume_level') {
-        if (!caps.volume_level || typeof body.volume_level !== 'number' || !Number.isFinite(body.volume_level) || body.volume_level < 0 || body.volume_level > 1) throw badRequest('Volume is not supported or is out of range.');
+        if (!caps.volume_level || typeof body.volume_level !== 'number' || !Number.isFinite(body.volume_level) || body.volume_level < 0 || body.volume_level > 1) throw badRequest('El volumen no es compatible o está fuera de rango.');
         service = 'volume_set'; data = { volume_level: body.volume_level };
       } else {
-        if (!caps.is_volume_muted || typeof body.is_volume_muted !== 'boolean') throw badRequest('Mute is not supported or is invalid.');
+        if (!caps.is_volume_muted || typeof body.is_volume_muted !== 'boolean') throw badRequest('El silencio no es compatible o no es válido.');
         service = 'volume_mute'; data = { is_volume_muted: body.is_volume_muted };
       }
       authorizeDeviceCommand(ctx.db, identity(ctx, body), [device.entity_id]);
@@ -256,7 +256,7 @@ export function houseControlRoutes(deps: Dependencies): BurrowModule['routes'] {
     } },
     { method: 'GET', path: '/artwork/:entityId', scope: 'map:read', handler: async ctx => {
       deps.person(ctx); const ha = await required(); const device = visible(ctx, ha, ctx.params.entityId);
-      if (device.kind !== 'media') throw notFound('No artwork for that device.');
+      if (device.kind !== 'media') throw notFound('Ese dispositivo no tiene imagen.');
       return mediaArtwork(ha, device.entity_id);
     } },
     ...(['library', 'search'] as const).map(path => ({ method: 'GET' as const, path: `/music/${path}`, scope: 'map:read', handler: async (ctx: Ctx) => {

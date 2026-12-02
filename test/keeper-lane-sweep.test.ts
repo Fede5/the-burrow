@@ -124,7 +124,7 @@ async function blocked(route: AdminRoute, response: Response): Promise<boolean> 
   if (!MODULES.find(module => module.id === route.module)?.parentsOnly) return response.status === 403;
   if (response.status !== 404) return false;
   const body = await response.json().catch(() => null);
-  return body?.error === 'not_found' && body.message === 'no such module';
+  return body?.error === 'not_found' && body.message === 'no existe ese módulo';
 }
 
 describe('the keeper lane reaches every module’s grown-up gate', () => {

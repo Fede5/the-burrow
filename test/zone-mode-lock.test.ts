@@ -174,7 +174,7 @@ test('C44: a parent unlocks with POST /zone-mode/unlock; a girl, a girl\'s wall 
   expect(body.view.lock).toMatchObject({ state: 'lifted', reason: 'parent', lifted_at: new Date(T0 + 40 * MIN).toISOString(), lifted_by_name: 'Sam', open: [] });
   expect(lockCues(h)).toEqual(['lock', 'unlock']);
   expect(row(h, id)).toMatchObject({ lock_reason: 'parent', lock_lifted_by: userId('Sam'), lock_lifted_label: 'Sam' });
-  expect(await (await unlock(h, 'Alex')).json()).toEqual({ ok: false, result: 'not_locked', message: 'Nothing is locked.' });
+  expect(await (await unlock(h, 'Alex')).json()).toEqual({ ok: false, result: 'not_locked', message: 'No hay nada bloqueado.' });
   expect(lockCues(h)).toEqual(['lock', 'unlock']);
   const audit = h.app.db.query<{ actor: string; meta: string }, []>("SELECT actor,meta FROM audit_log WHERE action='tasks.zone.unlock' ORDER BY id").all();
   expect(audit.map(a => JSON.parse(a.meta))).toEqual([{ via: 'home', label: 'Sam', result: 'ok' }, { via: 'home', label: 'Alex', result: 'not_locked' }]);

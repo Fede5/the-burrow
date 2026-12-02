@@ -34,7 +34,7 @@ export async function removeEvent(db: DB, payloadId: string, editor: Editor): Pr
       closed = true;
       audit(db, editor.actor, action, id, { via, outcome: 'removed' });
     }).immediate();
-    return answerEdit(200, 'removed', id, 'Removed from the family calendar.');
+    return answerEdit(200, 'removed', id, 'Borrado del calendario familiar.');
   };
   const notRemoved = (outcome: 'refused' | 'not_sure', auditOutcome: string, status: number, words: string): EditAnswer => {
     const alreadyRemoved = db.transaction(() => {
@@ -49,7 +49,7 @@ export async function removeEvent(db: DB, payloadId: string, editor: Editor): Pr
       audit(db, editor.actor, action, id, { via, outcome: auditOutcome });
       return false;
     }).immediate();
-    if (alreadyRemoved) return answerEdit(200, 'removed', id, 'Already removed.');
+    if (alreadyRemoved) return answerEdit(200, 'removed', id, 'Ya estaba borrado.');
     return answerEdit(status, outcome === 'not_sure' ? 'not_sure' : 'not_removed', id, words);
   };
   try {
@@ -60,15 +60,15 @@ export async function removeEvent(db: DB, payloadId: string, editor: Editor): Pr
     try {
       reply = await deleteWallEvent(db, token, id, etag, editGate(db));
     } catch (error) {
-      if (error instanceof WallRefusal) return notRemoved('refused', 'not_removed', 200, `Not removed. ${error.message}`);
+      if (error instanceof WallRefusal) return notRemoved('refused', 'not_removed', 200, `No se borró. ${error.message}`);
       if (!(error instanceof LostAnswer)) throw error;
     }
     if (reply) {
       if ((reply.status >= 200 && reply.status < 300) || reply.status === 410) return removed();
-      if (reply.status === 412) return notRemoved('refused', 'changed_on_phone', 200, 'It changed on a phone. Look again.');
+      if (reply.status === 412) return notRemoved('refused', 'changed_on_phone', 200, 'Se cambió desde un celular. Mirá de nuevo.');
       if (reply.status >= 400 && reply.status < 500) {
         if (reply.status === 401) dropToken();
-        return notRemoved('refused', 'not_removed', 200, 'Not removed. Google said no.');
+        return notRemoved('refused', 'not_removed', 200, 'No se borró. Google dijo que no.');
       }
     }
     // No answer, or a busy one: ask whether it is still there.
@@ -78,7 +78,7 @@ export async function removeEvent(db: DB, payloadId: string, editor: Editor): Pr
     } catch (error) {
       if (!(error instanceof LostAnswer || error instanceof WallRefusal)) throw error;
     }
-    return notRemoved('not_sure', 'not_sure', 202, 'Not sure it was removed. Look again in a minute.');
+    return notRemoved('not_sure', 'not_sure', 202, 'No se sabe si se borró. Mirá de nuevo en un minuto.');
   } finally {
     if (!closed) {
       try {

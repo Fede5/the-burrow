@@ -54,14 +54,14 @@ export function navigation(
       )
     : mods;
   return [
-    { label: 'Home', glyph: '🏠', href: '/', order: 10 },
+    { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
     ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => m.nav),
     ...(viewer?.family === false
       ? []
-      : [{ label: 'Family', glyph: '🃏', href: '/family', order: 90 }]),
+      : [{ label: 'Familia', glyph: '🃏', href: '/family', order: 90 }]),
     ...(viewer?.admin
       ? [
-          { label: 'The kitchen wall', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
+          { label: 'La pared de la cocina', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
           { label: 'Keeper', glyph: '🗝', href: '/admin', order: 95 },
         ]
       : []),

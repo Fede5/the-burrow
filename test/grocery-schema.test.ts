@@ -66,9 +66,9 @@ describe('grocery module skeleton', () => {
 
     expect(MODULES.filter(({ id }) => id === 'grocery')).toEqual([grocery]);
     expect(grocery.id).toBe('grocery');
-    expect(grocery.title).toBe('Groceries');
+    expect(grocery.title).toBe('La lista');
     expect(grocery.nav).toEqual({
-      label: 'Groceries',
+      label: 'La lista',
       glyph: '🧺',
       href: '/grocery',
       order: 74,

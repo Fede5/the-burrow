@@ -306,7 +306,7 @@ describe('the Owlery letter route rings the house best-effort', () => {
     const fake = recordingHouse(async () => ({
       ok: false,
       reason: 'actor_budget',
-      message: 'Let’s give the house a moment.',
+      message: 'Démosle un momento a la casa.',
       retryAfterMs: 1_000,
     }));
     configureHomeAssistant(fake.house);

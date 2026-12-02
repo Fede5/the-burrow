@@ -113,18 +113,18 @@ export type HACommandRefusal =
   | {
       ok: false;
       reason: 'not_allowed';
-      message: 'That command is not available.';
+      message: 'Ese comando no está disponible.';
     }
   | {
       ok: false;
       reason: 'entity_cooldown';
-      message: 'That device needs a moment.';
+      message: 'Ese dispositivo necesita un momento.';
       retryAfterMs: number;
     }
   | {
       ok: false;
       reason: 'actor_budget';
-      message: 'Let’s give the house a moment.';
+      message: 'Démosle un momento a la casa.';
       retryAfterMs: number;
     };
 
@@ -428,7 +428,7 @@ export class HomeAssistantClient {
       return {
         ok: false,
         reason: 'not_allowed',
-        message: 'That command is not available.',
+        message: 'Ese comando no está disponible.',
       };
     }
 
@@ -491,7 +491,7 @@ export class HomeAssistantClient {
       || Object.getPrototypeOf(variables) !== Object.prototype
       || names.length === 0 || names.length > 8
       || names.some(name => !/^[a-z_]{1,20}$/.test(name) || typeof variables[name] !== 'string' || variables[name]!.length > 2_000)) {
-      return { ok: false, reason: 'not_allowed', message: 'That command is not available.' };
+      return { ok: false, reason: 'not_allowed', message: 'Ese comando no está disponible.' };
     }
     // A caller that has already given up (Zone Mode's bound, or a stop that
     // superseded this cue) never sends the request at all.
@@ -519,7 +519,7 @@ export class HomeAssistantClient {
       return {
         ok: false,
         reason: 'entity_cooldown',
-        message: 'That device needs a moment.',
+        message: 'Ese dispositivo necesita un momento.',
         retryAfterMs: entityCooldownMs - (now - lastEntityCommand),
       };
     }
@@ -533,7 +533,7 @@ export class HomeAssistantClient {
       return {
         ok: false,
         reason: 'actor_budget',
-        message: 'Let’s give the house a moment.',
+        message: 'Démosle un momento a la casa.',
         retryAfterMs: actorWindow[0]! + HA_ACTOR_WINDOW_MS - now,
       };
     }

@@ -36,13 +36,13 @@ function unknown(label: string, feed: CalendarFeed | null, zone?: string): Calen
   // An unreadable stamp is treated exactly like no stamp: 'last checked
   // Invalid Date' on a kitchen wall helps nobody.
   const checked = lastSynced ? clockLabelOf(lastSynced, zone) : null;
-  const tail = checked ? `last checked ${checked}` : 'not connected';
+  const tail = checked ? `última revisión ${checked}` : 'sin conectar';
   return {
     kind: 'unknown',
     label,
     until: null,
     until_label: null,
-    text: `Not sure about ${label} — ${tail}`,
+    text: `No se sabe de ${label} — ${tail}`,
   };
 }
 
@@ -64,7 +64,7 @@ export function buildPill(input: PillInput, zone?: string): CalendarPill {
   });
 
   if (covering.length === 0) {
-    return { kind: 'free', label, until: null, until_label: null, text: `${label} is free` };
+    return { kind: 'free', label, until: null, until_label: null, text: `${label} está libre` };
   }
 
   const untilMs = Math.max(...covering.map((event) => Date.parse(event.end!)));
@@ -74,6 +74,6 @@ export function buildPill(input: PillInput, zone?: string): CalendarPill {
     label,
     until: new Date(untilMs).toISOString(),
     until_label: untilLabel,
-    text: `${label} is busy until ${untilLabel}`,
+    text: `${label} está ocupado hasta las ${untilLabel}`,
   };
 }

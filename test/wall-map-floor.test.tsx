@@ -651,8 +651,8 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
     const markup = renderToStaticMarkup(WallMapFloor(props(house(), 1)));
     // the name on its ribbon (ISC-15), the degrees straight after the ribbon's right end, whether
     // that end is a tail or cut square (a tail is never drawn over a mark or another room's name)
-    expect(markup).toMatch(/(PANTRY|Pantry)<\/span><\/b>(?:<svg class="wmf-scroll-end is-right"[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>)?<\/span><em>65°/);
-    expect(markup).toMatch(/G(?:UEST|uest)[\s\S]*?65°/);
+    expect(markup).toMatch(/(DESPENSA|Despensa)<\/span><\/b>(?:<svg class="wmf-scroll-end is-right"[^>]*>(?:(?!<\/svg>)[\s\S])*<\/svg>)?<\/span><em>65°/);
+    expect(markup).toMatch(/B(?:AÑO|año)[\s\S]*?65°/);
     expect(renderToStaticMarkup(WallMapFloor(props(house(), 2)))).toContain('72°');
   });
 });
@@ -1768,7 +1768,7 @@ describe('ISC-21 dogs: Biscuit the fawn pug and Pip the blue merle Aussie, etche
 
   test('ISC-21 the floor names them and their mode in the room where they are, and draws both figures', () => {
     const resting = renderToStaticMarkup(WallMapFloor(props(house(), 1)));
-    expect(resting).toContain('aria-label="Biscuit and Pip are resting in the Kitchen"');
+    expect(resting).toContain('aria-label="Biscuit and Pip are resting in the Cocina"');
     const awake = renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'master', at: null, mode: 'awake' } }), 2)));
     expect(awake).toMatch(/aria-label="Biscuit and Pip are awake in the [^"]+"/);
     for (const markup of [resting, awake]) {

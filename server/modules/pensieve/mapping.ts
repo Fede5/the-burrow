@@ -66,9 +66,9 @@ export function setMapping(db: DB, personId: string, userId: string | null, immi
  */
 export function requireParent(ctx: Ctx): string {
   const id = keeperPerson(ctx.db, ctx.actor);
-  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('pensieve:keeper')) throw forbidden('that one is for grown-ups');
+  if (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('pensieve:keeper')) throw forbidden('eso es para los grandes');
   const person = getUser(ctx.db, id);
-  if (!person || person.disabled_at || person.role !== 'admin') throw forbidden('that one is for grown-ups');
+  if (!person || person.disabled_at || person.role !== 'admin') throw forbidden('eso es para los grandes');
   return id;
 }
 

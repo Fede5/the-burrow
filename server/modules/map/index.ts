@@ -212,7 +212,7 @@ const SPELL_ZONE_IDS = new Set(SPELL_ZONES.map((zone) => zone.id));
 function spellZone(value: unknown): string | null {
   if (value === null) return null;
   if (typeof value === 'string' && SPELL_ZONE_IDS.has(value)) return value;
-  throw badRequest('that is not a room or area of this house');
+  throw badRequest('eso no es un cuarto ni una zona de esta casa');
 }
 
 function mapSpells(db: DB): MapSpellRow[] {
@@ -828,7 +828,7 @@ function mapSpell(db: DB, id: number): MapSpellRow {
     const demo = demoMapSpells().find((s) => s.id === id);
     if (demo) return demo;
   }
-  throw notFound('no such spell');
+  throw notFound('no existe ese hechizo');
 }
 
 function mapSpellByEntity(db: DB, entityId: string): MapSpellRow {
@@ -844,7 +844,7 @@ function mapSpellByEntity(db: DB, entityId: string): MapSpellRow {
     const demo = demoMapSpells().find((s) => s.entity_id === entityId);
     if (demo) return demo;
   }
-  throw notFound('no such spell');
+  throw notFound('no existe ese hechizo');
 }
 
 const SPELL_VERB_BY_DOMAIN = {
@@ -873,7 +873,7 @@ function spellCastInput(
     throw badRequest('a spell cast requires entity_id and verb');
   }
   if (typeof body.entity_id !== 'string') throw badRequest('entity_id is required');
-  if (isDinnerScript(body.entity_id)) throw forbidden('dinner call uses its own parent control');
+  if (isDinnerScript(body.entity_id)) throw forbidden('el aviso de cena usa su propio control de adultos');
 
   // Registry membership is intentionally resolved before verb and audience gates.
   const spell = mapSpellByEntity(db, body.entity_id);
@@ -881,7 +881,7 @@ function spellCastInput(
   const expectedVerb = SPELL_VERB_BY_DOMAIN[domain];
   if (body.verb !== expectedVerb) throw badRequest('that verb does not cast this spell');
   if (!includeAdults && spell.cast_by === 'adults') {
-    throw forbidden('that spell is for grown-ups');
+    throw forbidden('ese hechizo es para los grandes');
   }
   const service = expectedVerb.slice(expectedVerb.indexOf('.') + 1);
   return { spell, verb: expectedVerb, domain, service };
@@ -919,7 +919,7 @@ function spellText(
   maximum: number,
 ): string {
   if (typeof value !== 'string' || !value.trim()) {
-    throw badRequest(`${field} is required`);
+    throw badRequest(`falta ${field}`);
   }
   const trimmed = value.trim();
   if ([...trimmed].length > maximum) throw badRequest(`${field} is too long`);
@@ -942,7 +942,7 @@ function spellInput(
   }
   const body = input as Record<string, unknown>;
   const unknown = Object.keys(body).find((key) => !allowed.includes(key));
-  if (unknown) throw badRequest(`${unknown} cannot be changed here`);
+  if (unknown) throw badRequest(`${unknown} no se puede cambiar acá`);
   return body;
 }
 
@@ -954,14 +954,14 @@ async function addSpell(db: DB, input: unknown): Promise<MapSpellRow> {
   if (typeof body.entity_id !== 'string' || !SPELL_ENTITY_ID.test(body.entity_id)) {
     throw badRequest('entity_id must be a scene, script, or automation');
   }
-  if (isDinnerScript(body.entity_id)) throw badRequest('dinner call uses its own parent control');
+  if (isDinnerScript(body.entity_id)) throw badRequest('el aviso de cena usa su propio control de adultos');
   const client = await requiredHomeAssistant();
   const candidate = client.getState(body.entity_id);
-  if (!candidate) throw badRequest('that spell is not in the house');
+  if (!candidate) throw badRequest('ese hechizo no está en la casa');
   if (db.query<{ id: number }, [string]>(
     'SELECT id FROM map_spells WHERE entity_id = ?',
   ).get(body.entity_id)) {
-    throw badRequest('that spell is already in the book');
+    throw badRequest('ese hechizo ya está en el libro');
   }
   const displayName = body.display_name === undefined
     ? houseDisplayName(candidate)
@@ -992,7 +992,7 @@ function editSpell(
 ): { spell: MapSpellRow; changed: Record<string, unknown> } {
   const body = spellInput(input, ['display_name', 'glyph', 'cast_by', 'sort', 'zone']);
   const current = mapSpell(db, id);
-  if (isDinnerScript(current.entity_id)) throw badRequest('dinner call uses its own parent control');
+  if (isDinnerScript(current.entity_id)) throw badRequest('el aviso de cena usa su propio control de adultos');
   const changed: Record<string, unknown> = {};
   const next = {
     display_name: current.display_name,
@@ -1025,7 +1025,7 @@ function editSpell(
     ) throw badRequest('sort must be a zero-based position');
     requestedSort = body.sort;
   }
-  if (!Object.keys(body).length) throw badRequest('say what should change');
+  if (!Object.keys(body).length) throw badRequest('decí qué querés cambiar');
 
   db.transaction(() => {
     db.query(
@@ -1071,12 +1071,12 @@ function entity(db: DB, entityId: unknown): MapEntityRow {
     const demo = demoMapEntities(false).find((e) => e.entity_id === entityId);
     if (demo) return demo as MapEntityRow;
   }
-  throw notFound('no such map device');
+  throw notFound('no existe ese dispositivo del mapa');
 }
 
 async function requiredHomeAssistant(): Promise<HomeAssistantClient> {
   const client = await homeAssistant();
-  if (!client) throw badRequest('the house is not connected');
+  if (!client) throw badRequest('la casa no está conectada');
   return client;
 }
 
@@ -1095,7 +1095,7 @@ async function toggle(
 ): Promise<MapCommandResult> {
   const row = entity(db, entityId);
   if (row.kind !== 'light' && row.kind !== 'switch') {
-    throw badRequest('only candles and switches can toggle');
+    throw badRequest('solo las velas y los interruptores se pueden prender y apagar');
   }
   authorizeDeviceCommand(db, ownership, [row.entity_id]);
   const result = await (await requiredHomeAssistant()).callService(
@@ -1116,7 +1116,7 @@ async function media(
   ownership: DeviceControlIdentity = { personId: actor },
 ): Promise<MapCommandResult> {
   const row = entity(db, entityId);
-  if (row.kind !== 'media') throw badRequest('that is not a media player');
+  if (row.kind !== 'media') throw badRequest('eso no es un reproductor');
   if (
     action !== 'play'
     && action !== 'pause'
@@ -1130,7 +1130,7 @@ async function media(
   const current = ha.getState(row.entity_id);
   const rawMembers = current?.attributes.group_members;
   const targets = rawMembers === undefined ? [row.entity_id] : sonosMembers(current);
-  if (!targets) throw badRequest('that speaker group is not available');
+  if (!targets) throw badRequest('ese grupo de parlantes no está disponible');
   authorizeDeviceCommand(db, ownership, targets);
   let result: HACommandResult;
   if (action === 'play' || action === 'pause') {
@@ -1221,10 +1221,10 @@ async function remote(
   const client = await requiredHomeAssistant();
   const remoteId = remoteEntityId(row);
   if (!remoteId || !client.getState(remoteId)) {
-    throw badRequest('that screen has no remote');
+    throw badRequest('esa pantalla no tiene control remoto');
   }
   if (!includeAdults && row.drive_by === 'adults') {
-    throw forbidden('that remote is for grown-ups');
+    throw forbidden('ese control remoto es para los grandes');
   }
   authorizeDeviceCommand(db, ownership, [row.entity_id]);
   const result = command === 'play_pause'
@@ -1250,13 +1250,13 @@ async function remote(
 
 async function snapshot(db: DB, entityId: unknown): Promise<Response> {
   const row = entity(db, entityId);
-  if (row.kind !== 'camera') throw badRequest('that is not a camera');
+  if (row.kind !== 'camera') throw badRequest('eso no es una cámara');
   return (await requiredHomeAssistant()).snapshot(row.entity_id);
 }
 
 async function stream(db: DB, entityId: unknown): Promise<Response> {
   const row = entity(db, entityId);
-  if (row.kind !== 'camera') throw badRequest('that is not a camera');
+  if (row.kind !== 'camera') throw badRequest('eso no es una cámara');
   return (await requiredHomeAssistant()).stream(row.entity_id);
 }
 
@@ -1272,7 +1272,7 @@ function mappingValue(
   input: Record<string, unknown>,
 ): { entity: MapMappingEntity; changed: MapMappingChange } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw badRequest('say what should change');
+    throw badRequest('decí qué querés cambiar');
   }
   const current = entity(db, input.entity_id);
   const allowed = new Set([
@@ -1289,7 +1289,7 @@ function mappingValue(
     'drive_by',
   ]);
   const unknown = Object.keys(input).find((key) => !allowed.has(key));
-  if (unknown) throw badRequest(`${unknown} cannot be changed here`);
+  if (unknown) throw badRequest(`${unknown} no se puede cambiar acá`);
 
   const next: MapMappingChange = {};
   const nextRoom = 'room' in input ? input.room : current.room;
@@ -1313,7 +1313,7 @@ function mappingValue(
       throw badRequest('floor must be 1, 2, or null');
     }
     if (roomDefinition && input.floor !== roomDefinition.floor) {
-      throw badRequest(`${roomDefinition.label} belongs on floor ${roomDefinition.floor}`);
+      throw badRequest(`${roomDefinition.label} va en el piso ${roomDefinition.floor}`);
     }
     next.floor = input.floor;
   } else if (roomDefinition && nextFloor !== roomDefinition.floor) {
@@ -1344,7 +1344,7 @@ function mappingValue(
 
   if ('display_name' in input) {
     if (typeof input.display_name !== 'string' || !input.display_name.trim()) {
-      throw badRequest('display_name is required');
+      throw badRequest('falta el nombre para mostrar');
     }
     const displayName = input.display_name.trim();
     next.display_name = displayName;
@@ -1368,7 +1368,7 @@ function mappingValue(
   }
 
   const supplied = Object.keys(next) as (keyof MapMappingChange)[];
-  if (!supplied.length) throw badRequest('say what should change');
+  if (!supplied.length) throw badRequest('decí qué querés cambiar');
 
   const currentMapping: MapMappingEntity = {
     ...current,
@@ -1426,7 +1426,7 @@ function mappingValue(
 async function refreshMapping(db: DB): Promise<MapRefreshReport> {
   const client = await requiredHomeAssistant();
   const states = client.getStates();
-  if (!states.length) throw badRequest('the house has nothing to report');
+  if (!states.length) throw badRequest('la casa no tiene nada para informar');
 
   const seeded = seedMapEntities(db, states, mapSeedAreas());
   const byId = new Map(states.map((state) => [state.entity_id, state]));
@@ -1495,7 +1495,7 @@ async function panelBody(ctx: PanelApiCtx): Promise<Record<string, unknown>> {
 function panelDevice(db: DB, entityId: unknown): void {
   const row = entity(db, entityId);
   if (!mapEntities(db, true).some(shown => shown.entity_id === row.entity_id)) {
-    throw notFound('no such map device');
+    throw notFound('no existe ese dispositivo del mapa');
   }
 }
 
@@ -1585,9 +1585,9 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
 
 export const map: BurrowModule = {
   id: 'map',
-  title: "The Marauder's Map",
+  title: 'Mapa',
   nav: {
-    label: "Marauder's Map",
+    label: 'Mapa',
     glyph: '🗺',
     href: '/map',
     order: 60,

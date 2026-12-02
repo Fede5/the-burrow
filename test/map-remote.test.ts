@@ -178,14 +178,14 @@ describe('HomeAssistantClient remote commands', () => {
     expect(await press()).toEqual({
       ok: false,
       reason: 'entity_cooldown',
-      message: 'That device needs a moment.',
+      message: 'Ese dispositivo necesita un momento.',
       retryAfterMs: 150,
     });
     fixture.setNow(249);
     expect(await press()).toEqual({
       ok: false,
       reason: 'entity_cooldown',
-      message: 'That device needs a moment.',
+      message: 'Ese dispositivo necesita un momento.',
       retryAfterMs: 1,
     });
     fixture.setNow(250);
@@ -217,7 +217,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'actor_budget',
-      message: 'Let’s give the house a moment.',
+      message: 'Démosle un momento a la casa.',
       retryAfterMs: HA_ACTOR_WINDOW_MS,
     });
 
@@ -244,7 +244,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'actor_budget',
-      message: 'Let’s give the house a moment.',
+      message: 'Démosle un momento a la casa.',
       retryAfterMs: HA_ACTOR_WINDOW_MS,
     });
 
@@ -258,7 +258,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'actor_budget',
-      message: 'Let’s give the house a moment.',
+      message: 'Démosle un momento a la casa.',
       retryAfterMs: 1,
     });
     expect(await fixture.client.callService(
@@ -269,7 +269,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'actor_budget',
-      message: 'Let’s give the house a moment.',
+      message: 'Démosle un momento a la casa.',
       retryAfterMs: 1,
     });
 
@@ -303,7 +303,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'not_allowed',
-      message: 'That command is not available.',
+      message: 'Ese comando no está disponible.',
     });
     expect(await fixture.client.callService(
       'user:nora',
@@ -313,7 +313,7 @@ describe('HomeAssistantClient remote commands', () => {
     )).toEqual({
       ok: false,
       reason: 'not_allowed',
-      message: 'That command is not available.',
+      message: 'Ese comando no está disponible.',
     });
     expect(fixture.requests).toHaveLength(0);
   });
@@ -612,7 +612,7 @@ describe("Marauder's Map remote server contract", () => {
         body: { entity_id: MEDIA_ENTITY, command: 'up' },
       });
       expect(denied.status).toBe(403);
-      expect((await denied.json()).message).toBe('that remote is for grown-ups');
+      expect((await denied.json()).message).toBe('ese control remoto es para los grandes');
       expect(postRequests(fixture.requests)).toHaveLength(0);
 
       const invalidAudience = await mapRequest(app, '/mapping', {
@@ -698,7 +698,7 @@ describe("Marauder's Map remote server contract", () => {
 
       for (const [entityId, command, message] of [
         [MEDIA_ENTITY, 'volume_up', 'command is not available'],
-        ['media_player.screen_without_remote', 'up', 'that screen has no remote'],
+        ['media_player.screen_without_remote', 'up', 'esa pantalla no tiene control remoto'],
       ] as const) {
         const refused = await mapRequest(app, '/remote', {
           method: 'POST',
@@ -828,13 +828,13 @@ describe("Marauder's Map remote client contract", () => {
     const html = renderToStaticMarkup(createElement(MapRemoteCard, {
       remote,
       busy: false,
-      problem: 'Let’s give the house a moment.',
+      problem: 'Démosle un momento a la casa.',
       onCommand: () => undefined,
     }));
 
     expect(html).toContain('class="map-remote-problem"');
     expect(html).toContain('role="alert"');
-    expect(html).toContain('Let’s give the house a moment.');
+    expect(html).toContain('Démosle un momento a la casa.');
   });
 
   test('remote card also locks every control while a command is in flight', () => {

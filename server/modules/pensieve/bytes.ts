@@ -100,9 +100,9 @@ export async function assetImageResponse(
 ): Promise<Response> {
   const id = uuid(rawId);
   const cfg = immichConfig();
-  if (!id || !cfg) throw notFound('no such photo');
+  if (!id || !cfg) throw notFound('no existe esa foto');
   const verdict = await verdictFor(db, cfg, id, signal, opts.wall ? WALL_VERDICT_GRACE_MS : undefined);
-  if (!verdict?.show || (opts.wall && verdict.video)) throw notFound('no such photo');
+  if (!verdict?.show || (opts.wall && verdict.video)) throw notFound('no existe esa foto');
   const maxAge = opts.wall ? Math.max(0, Math.floor(verdict.leftMs / 1000)) : FAMILY_MAX_AGE_S;
   const key = cacheKey(size === 'thumbnail' ? 'thumb' : 'preview', id);
   const hit = cacheRead(db, key);
@@ -114,7 +114,7 @@ export async function assetImageResponse(
     bytes = null;
   }
   const type = bytes ? imageType(bytes) : null;
-  if (!bytes || !type) throw notFound('no such photo');
+  if (!bytes || !type) throw notFound('no existe esa foto');
   cacheWrite(db, key, bytes, type);
   return imageOut(bytes, type, maxAge);
 }
@@ -136,7 +136,7 @@ export async function wallShowsPhoto(db: DB, id: string, signal?: AbortSignal): 
 export async function faceResponse(db: DB, rawId: unknown, signal?: AbortSignal): Promise<Response> {
   const person = knownPerson(db, rawId, null);
   const cfg = immichConfig();
-  if (!person || !cfg) throw notFound('no such person');
+  if (!person || !cfg) throw notFound('no existe esa persona');
   const key = cacheKey('face', person.id);
   const hit = cacheRead(db, key);
   if (hit) return imageOut(hit.bytes, hit.type);
@@ -147,7 +147,7 @@ export async function faceResponse(db: DB, rawId: unknown, signal?: AbortSignal)
     bytes = null;
   }
   const type = bytes ? imageType(bytes) : null;
-  if (!bytes || !type) throw notFound('no such person');
+  if (!bytes || !type) throw notFound('no existe esa persona');
   cacheWrite(db, key, bytes, type);
   return imageOut(bytes, type);
 }
@@ -165,18 +165,18 @@ function rangeOf(value: string | null): string | null {
 export async function videoResponse(db: DB, rawId: unknown, req: Request): Promise<Response> {
   const id = uuid(rawId);
   const cfg = immichConfig();
-  if (!id || !cfg) throw notFound('no such video');
+  if (!id || !cfg) throw notFound('no existe ese video');
   const verdict = await verdictFor(db, cfg, id, req.signal);
-  if (!verdict?.show || !verdict.video) throw notFound('no such video');
+  if (!verdict?.show || !verdict.video) throw notFound('no existe ese video');
   let upstream: Response;
   try {
     upstream = await videoPlayback(cfg, id, rangeOf(req.headers.get('range')), req.signal);
   } catch {
-    throw notFound('no such video');
+    throw notFound('no existe ese video');
   }
   if (upstream.status !== 200 && upstream.status !== 206 && upstream.status !== 416) {
     await upstream.body?.cancel().catch(() => {});
-    throw notFound('no such video');
+    throw notFound('no existe ese video');
   }
   const type = upstream.headers.get('content-type') ?? '';
   const headers: Record<string, string> = {

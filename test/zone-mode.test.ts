@@ -114,7 +114,7 @@ test('C7: start opens one session of the configured minutes for the current part
   expect(res.view.active).toBe(true);
   expect(res.view.session).toMatchObject({ part: 'morning', started_at: new Date(T0).toISOString(), ends_at: new Date(T0 + 30 * MIN).toISOString(), seconds_left: 1800, started_by_name: 'Sam', via: 'home' });
   const again = await (await h.control('start', 'Alex')).json();
-  expect(again).toEqual({ ok: false, result: 'already_running', message: 'Zone mode is already running.' });
+  expect(again).toEqual({ ok: false, result: 'already_running', message: 'El modo zonas ya está en marcha.' });
   expect(h.app.db.query('SELECT COUNT(*) AS n FROM tasks_zone_sessions').get()).toEqual({ n: 1 });
   await h.control('stop');
   await h.call('Sam', '/api/m/tasks/zone-mode/settings', 'PATCH', { minutes: 20 });
@@ -138,7 +138,7 @@ test('C8: the girls are exactly those with a zone open in this part; with none, 
   const today = await (await h.call('Maya', '/api/m/tasks/today')).json() as any;
   expect(today.items.some((i: any) => !i.done && !/ zone$/.test(i.name))).toBe(true);
   const before = h.cues().length, sessions = h.app.db.query('SELECT COUNT(*) AS n FROM tasks_zone_sessions').get();
-  expect(await (await h.control('start')).json()).toEqual({ ok: false, result: 'no_zones', message: 'Nobody has a zone open right now.' });
+  expect(await (await h.control('start')).json()).toEqual({ ok: false, result: 'no_zones', message: 'Nadie tiene una zona abierta ahora.' });
   expect(h.cues().length).toBe(before);
   expect(h.app.db.query('SELECT COUNT(*) AS n FROM tasks_zone_sessions').get()).toEqual(sessions);
 });
@@ -196,7 +196,7 @@ test('C12: stop ends the session as stopped and records who stopped it and how',
   expect(res.view.active).toBe(false);
   expect(res.view.last).toMatchObject({ outcome: 'stopped', ended_by_name: 'Alex', ended_at: new Date(T0 + 7 * MIN).toISOString() });
   expect(session(h)).toMatchObject({ ended_by: userId('Alex'), ended_label: 'Alex', ended_via: 'home' });
-  expect(await (await h.control('stop')).json()).toEqual({ ok: false, result: 'not_running', message: 'Zone mode is not running.' });
+  expect(await (await h.control('stop')).json()).toEqual({ ok: false, result: 'not_running', message: 'El modo zonas no está en marcha.' });
   expect(await (await h.control('extend')).json()).toMatchObject({ ok: false, result: 'not_running' });
   expect(await (await h.control('restart')).json()).toMatchObject({ ok: false, result: 'not_running' });
 });
@@ -217,7 +217,7 @@ test('C13: restart keeps every mark, gives a fresh full clock from now, and fire
   expect(girls.find((g: any) => g.name === 'Maya').done_count).toBe(1);
   expect(count(h, 'start')).toBe(1);
   expect(count(h, 'restart')).toBe(1);
-  expect(h.cues().at(-1)!.variables.message).toContain('30 minutes');
+  expect(h.cues().at(-1)!.variables.message).toContain('30 minutos');
   // The new round's moments run against the new clock.
   await h.advance(T0 + 34 * MIN);
   expect(count(h, 'fifteen')).toBe(2);
@@ -306,8 +306,8 @@ test('C16: each moment fires exactly once across a whole session that ends in a 
   const fired = Object.fromEntries(['start', 'finished', 'fifteen', 'five', 'one', 'sweep', 'buzzer', 'extend', 'stop', 'restart'].map(c => [c, count(h, c)]));
   expect(fired).toEqual({ start: 1, finished: 3, fifteen: 1, five: 1, one: 0, sweep: 1, buzzer: 0, extend: 0, stop: 0, restart: 0 });
   expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).toEqual(
-    ['Eli', 'Maya', 'Leo'].map(n => `${n} finished their zones!`));
-  expect(h.cues().at(-1)!.variables.message).toBe('Nora finished their zones! Every zone is done. Zone mode is over!');
+    ['Eli', 'Maya', 'Leo'].map(n => `¡${n} terminó sus zonas!`));
+  expect(h.cues().at(-1)!.variables.message).toBe('¡Nora terminó sus zonas! ¡Todas las zonas están listas! Se terminó el modo zonas.');
   const keys = h.moments().map(m => m.key);
   expect(new Set(keys).size).toBe(keys.length);
   expect(h.moments().find(m => m.key.startsWith(`finish:${userId('Nora')}`))!.result).toBe('folded');

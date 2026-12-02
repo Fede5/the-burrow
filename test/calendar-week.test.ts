@@ -36,7 +36,7 @@ function bodies(css: string, selector: string): string[] {
 
 const FAMILY: CalendarFeed = {
   id: 'family',
-  label: 'Family',
+  label: 'Familia',
   person: null,
   state: 'connected',
   account_email: 'family@example.com',
@@ -94,7 +94,7 @@ const EVENTS: CalendarEvent[] = [
     id: 'family:grandma',
     feed: 'family',
     title: 'Grandma stays',
-    location: 'The Burrow',
+    location: 'La Madriguera',
     all_day: true,
     start: null,
     end: null,

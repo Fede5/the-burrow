@@ -74,7 +74,7 @@ describe('ISC-110 · every answer records who pressed as well as whose card it w
       byUser: 'agent:tok_loose',
       byActor: 'agent:tok_loose',
     });
-    expect(() => presserOf({ kind: 'anon', scopes: [] })).toThrow('sign in');
+    expect(() => presserOf({ kind: 'anon', scopes: [] })).toThrow('iniciá sesión');
   });
 });
 

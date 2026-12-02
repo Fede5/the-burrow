@@ -154,8 +154,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-taco',
       feed_id: 'family',
-      title: 'Family Taco Night',
-      location: 'The Burrow Kitchen',
+      title: 'Noche de tacos en familia',
+      location: 'Cocina de La Madriguera',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -165,8 +165,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-work-review',
       feed_id: 'work',
-      title: 'Architecture Review',
-      location: 'Study',
+      title: 'Revisión de arquitectura',
+      location: 'Estudio',
       all_day: 0,
       start_at: atTime(today, 9, 0),
       end_at: atTime(today, 10, 0),
@@ -176,8 +176,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-piano',
       feed_id: 'family',
-      title: "Maya's Piano Lesson",
-      location: 'Oak Street Music Studio',
+      title: "Clase de piano de Maya",
+      location: 'Estudio de música Calle Roble',
       all_day: 0,
       start_at: atTime(today, 15, 30),
       end_at: atTime(today, 16, 30),
@@ -187,8 +187,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-soccer',
       feed_id: 'family',
-      title: "Leo's Soccer Practice",
-      location: 'Meadow Park Field 3',
+      title: "Entrenamiento de fútbol de Leo",
+      location: 'Cancha 3 del Parque del Prado',
       all_day: 0,
       start_at: atTime(today, 17, 0),
       end_at: atTime(today, 18, 15),
@@ -198,8 +198,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-dentist',
       feed_id: 'family',
-      title: "Sam's Dentist Appointment",
-      location: 'Valley Dental',
+      title: "Turno con el dentista de Sam",
+      location: 'Consultorio Valle',
       all_day: 0,
       start_at: atTime(tomorrow, 10, 30),
       end_at: atTime(tomorrow, 11, 30),
@@ -209,8 +209,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-art',
       feed_id: 'family',
-      title: "Nora's Art Club",
-      location: 'Community Studio',
+      title: "Taller de arte de Nora",
+      location: 'Taller comunitario',
       all_day: 0,
       start_at: atTime(tomorrow, 16, 0),
       end_at: atTime(tomorrow, 17, 0),
@@ -220,8 +220,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-library',
       feed_id: 'family',
-      title: "Eli's Library Story Time",
-      location: 'Town Library',
+      title: "Hora del cuento de Eli en la biblioteca",
+      location: 'Biblioteca del pueblo',
       all_day: 0,
       start_at: atTime(day2, 10, 0),
       end_at: atTime(day2, 11, 0),
@@ -231,8 +231,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-games',
       feed_id: 'family',
-      title: 'Family Board Game Night',
-      location: 'Living Room',
+      title: 'Noche de juegos de mesa en familia',
+      location: 'Living',
       all_day: 0,
       start_at: atTime(day3, 18, 30),
       end_at: atTime(day3, 20, 0),
@@ -242,8 +242,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-camping',
       feed_id: 'family',
-      title: 'Weekend Camping Trip',
-      location: 'Pine Ridge State Park',
+      title: 'Campamento de fin de semana',
+      location: 'Parque Provincial Pine Ridge',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -253,8 +253,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-pancakes',
       feed_id: 'family',
-      title: 'Sunday Pancake Breakfast',
-      location: 'The Burrow Kitchen',
+      title: 'Desayuno de panqueques del domingo',
+      location: 'Cocina de La Madriguera',
       all_day: 0,
       start_at: atTime(day5, 9, 0),
       end_at: atTime(day5, 10, 30),
@@ -264,8 +264,8 @@ export function demoCalendarEventRecords(at = Date.now(), zone = tz()): DemoCale
     {
       id: 'demo-cal-bday-maya',
       feed_id: 'family',
-      title: "Maya's Birthday",
-      location: 'The Burrow',
+      title: "Cumpleaños de Maya",
+      location: 'La Madriguera',
       all_day: 1,
       start_at: null,
       end_at: null,
@@ -280,7 +280,7 @@ export function demoCalendarFeeds(at: number, workLabel = 'Dad'): CalendarFeed[]
   return [
     {
       id: 'family',
-      label: 'Family',
+      label: 'Familia',
       person: null,
       state: 'connected',
       account_email: 'family@example.com',
@@ -339,7 +339,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'Oak Creek Trail',
+    place: 'Sendero Arroyo del Roble',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
@@ -354,7 +354,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Backyard',
+    place: 'Patio de La Madriguera',
     people: [
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
       { id: DEMO_PERSON_IDS.nora, name: 'Nora' },
@@ -370,7 +370,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'The Burrow Kitchen',
+    place: 'Cocina de La Madriguera',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.eli, name: 'Eli' },
@@ -384,7 +384,7 @@ export function demoPensieveStoredView(at = Date.now()): {
     w: 960,
     h: 720,
     durationSec: null,
-    place: 'Living Room',
+    place: 'Living',
     people: [
       { id: DEMO_PERSON_IDS.maya, name: 'Maya' },
       { id: DEMO_PERSON_IDS.leo, name: 'Leo' },
@@ -504,22 +504,22 @@ export const DEMO_MUSIC_PLAYLISTS: readonly MusicItem[] = [
   {
     id: 'spotify:playlist:1111111111111111111111',
     type: 'playlist',
-    title: 'Saturday Pancake Morning',
+    title: 'Mañana de panqueques del sábado',
     subtitle: 'Warm Hearth Trio',
     art: null,
   },
   {
     id: 'spotify:playlist:2222222222222222222222',
     type: 'playlist',
-    title: 'Evening Acoustic',
+    title: 'Acústico de la tarde',
     subtitle: 'Acoustic Pines',
     art: null,
   },
   {
     id: 'spotify:playlist:3333333333333333333333',
     type: 'playlist',
-    title: 'Road Trip Singalong',
-    subtitle: 'The Burrow Family',
+    title: 'Cantando en el viaje',
+    subtitle: 'La familia de La Madriguera',
     art: null,
   },
 ];
@@ -1122,7 +1122,7 @@ const DEMO_SPELLS: readonly DemoMapSpellRow[] = [
   {
     id: 1,
     entity_id: 'scene.movie_time',
-    display_name: 'Movie Time',
+    display_name: 'Hora de película',
     glyph: '🎬',
     sort: 1,
     cast_by: 'all',
@@ -1131,7 +1131,7 @@ const DEMO_SPELLS: readonly DemoMapSpellRow[] = [
   {
     id: 2,
     entity_id: 'script.goodnight_house',
-    display_name: 'Goodnight House',
+    display_name: 'Buenas noches, casa',
     glyph: '🌙',
     sort: 2,
     cast_by: 'all',
@@ -1140,7 +1140,7 @@ const DEMO_SPELLS: readonly DemoMapSpellRow[] = [
   {
     id: 3,
     entity_id: 'scene.morning_sunshine',
-    display_name: 'Morning Sunshine',
+    display_name: 'Sol de la mañana',
     glyph: '☀️',
     sort: 3,
     cast_by: 'all',

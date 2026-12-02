@@ -68,7 +68,7 @@ function personFor(ctx: Ctx): string {
 
 function objectValue(
   value: unknown,
-  message = 'a grocery item is required',
+  message = 'falta el ítem de la lista',
 ): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw badRequest(message);
@@ -77,9 +77,9 @@ function objectValue(
 }
 
 function itemName(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('name is required');
+  if (typeof value !== 'string') throw badRequest('falta el nombre');
   const name = value.trim().replace(/\s+/g, ' ');
-  if (!name) throw badRequest('name is required');
+  if (!name) throw badRequest('falta el nombre');
   return name;
 }
 
@@ -171,10 +171,10 @@ function widget(ctx: ViewCtx) {
 }
 
 const DEMO_GROCERY_ITEMS: GroceryPanelItem[] = [
-  { id: 'demo_gri_1', name: 'Organic whole milk', qty_note: '2 gallons' },
-  { id: 'demo_gri_2', name: 'Sourdough loaf', qty_note: '1 loaf' },
-  { id: 'demo_gri_3', name: 'Honeycrisp apples', qty_note: '6' },
-  { id: 'demo_gri_4', name: 'Crispy taco shells', qty_note: '2 boxes' },
+  { id: 'demo_gri_1', name: 'Leche entera orgánica', qty_note: '2 litros' },
+  { id: 'demo_gri_2', name: 'Pan de masa madre', qty_note: '1 pan' },
+  { id: 'demo_gri_3', name: 'Manzanas', qty_note: '6' },
+  { id: 'demo_gri_4', name: 'Tortillas para tacos', qty_note: '2 cajas' },
 ];
 
 function panel(ctx: ViewCtx) {
@@ -405,8 +405,8 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 
 export const grocery: BurrowModule = {
   id: 'grocery',
-  title: 'Groceries',
-  nav: { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+  title: 'La lista',
+  nav: { label: 'La lista', glyph: '🧺', href: '/grocery', order: 74 },
   migrations: [
     {
       name: 'grocery/001_schema.sql',
@@ -452,7 +452,7 @@ export const grocery: BurrowModule = {
 
         return ctx.db.transaction(() => {
           const item = intakeItem(ctx.db, id, userId);
-          if (!item) throw notFound('no such active grocery item');
+          if (!item) throw notFound('no existe ese ítem activo de la lista');
           ctx.db.query(
             "UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ?",
           ).run(resolvedAt, id);

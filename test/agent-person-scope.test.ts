@@ -217,7 +217,7 @@ describe('An agent acts only as the person it is bound to (ISC-532)', () => {
     const forged = await call(app, `${path}?user=${userId('Maya')}`, { bearer: hers });
     expect(forged.status).toBe(403);
     expect(((await forged.json()) as { message: string }).message).toBe(
-      'a bound token acts only as its own person',
+      'un token asociado actúa solo como su propia persona',
     );
     expect((await call(app, `${path}?user=${nora}`, { bearer: unbound })).status).toBe(403);
     app.db.close();

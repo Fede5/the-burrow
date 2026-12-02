@@ -193,7 +193,7 @@ async function proveAccess(db: DB, token: string): Promise<string> {
     if (typeof role === 'string' && WALL_ROLES.includes(role)) return role;
     throw new WallRefusal('refused', `the wall account's role on the family calendar is ${typeof role === 'string' ? role : 'unknown'}; share it with "Make changes", never "Make changes and manage sharing"`);
   }
-  if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google is busy; try again in a minute');
+  if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google está ocupado; probá de nuevo en un minuto');
   throw new WallRefusal('refused', `Google refused the wall account on the family calendar (${reply.status}); check the share`);
 }
 
@@ -211,7 +211,7 @@ async function refresh(db: DB, h: Held): Promise<string> {
       }).toString(),
     });
     if (reply.status !== 200) {
-      if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google is busy; try again in a minute');
+      if (busy(reply.status, reply.body)) throw new WallRefusal('busy', 'Google está ocupado; probá de nuevo en un minuto');
       const code = typeof reply.body.error === 'string' ? reply.body.error : `http ${reply.status}`;
       throw new WallRefusal('refused', ['invalid_client', 'unauthorized_client'].includes(code)
         ? "the wall's key was made with a different OAuth client"

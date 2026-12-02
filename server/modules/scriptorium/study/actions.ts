@@ -136,7 +136,7 @@ function applied(state: CardState, req: CardActionRequest, today: string): { sta
       };
     }
     default:
-      throw badRequest('no such card action');
+      throw badRequest('no existe esa tarjeta action');
   }
 }
 
@@ -211,7 +211,7 @@ export type OptionsChangeRequest = {
 export function changeDeckOptions(db: DB, req: OptionsChangeRequest): { action: ActionRow; options: DeckOptions } {
   requireSwitched(db);
   return db.transaction(() => {
-    if (!getDeck(db, req.deckId)) throw notFound('no such deck');
+    if (!getDeck(db, req.deckId)) throw notFound('no existe ese mazo');
     const current = getDeckOptions(db, req.deckId);
     if (!current) throw notFound('that deck has no options');
     const at = new Date(req.clock.now).toISOString();

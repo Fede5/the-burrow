@@ -259,6 +259,6 @@ describe('the phone gate itself', () => {
     expect(gate({ kind: 'agent', id: 'a', name: 'A made-up helper', scopes: ['*'], user_id: sam.id })).toThrow('on a phone');
     expect(gate({ kind: 'anon', scopes: [] })).toThrow('on a phone');
     h.db.query("UPDATE users SET role='member' WHERE id=?").run(sam.id);
-    expect(gate({ kind: 'user', user: sam, scopes: [] })).toThrow('grown-ups');
+    expect(gate({ kind: 'user', user: sam, scopes: [] })).toThrow('los grandes');
   });
 });

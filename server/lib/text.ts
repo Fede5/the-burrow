@@ -6,7 +6,7 @@ export function hasLineBreak(text: string): boolean {
 
 export function singleLine(text: string, field: string): string {
   const trimmed = text.trim();
-  if (hasLineBreak(trimmed)) throw badRequest(`${field} must be a single line`);
+  if (hasLineBreak(trimmed)) throw badRequest(`${field} tiene que ir en una sola línea`);
   return trimmed;
 }
 
@@ -42,8 +42,8 @@ export function assertWellFormedJson(value: unknown): void {
   while (pending.length) {
     const item = pending.pop();
     if (typeof item === 'string') {
-      if (!item.isWellFormed()) throw badRequest('That text has a broken character.');
-      if (item.includes('\0')) throw badRequest('That text contains a NUL character.');
+      if (!item.isWellFormed()) throw badRequest('Ese texto tiene un carácter roto.');
+      if (item.includes('\0')) throw badRequest('Ese texto tiene un carácter nulo.');
     } else if (item && typeof item === 'object') {
       for (const [key, child] of Object.entries(item)) pending.push(key, child);
     }

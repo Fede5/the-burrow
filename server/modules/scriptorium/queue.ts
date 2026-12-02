@@ -741,7 +741,7 @@ export function gradeCard(
       'SELECT * FROM review_state WHERE card_id = ? AND user_id = ?',
     )
     .get(cardId, userId);
-  if (!row) throw notFound('that card is not on your shelf');
+  if (!row) throw notFound('esa tarjeta no está en tu estante');
 
   // Idempotent within the window: report the schedule the first answer set,
   // and write nothing. Deliberately not keyed on the rating — the failure this
@@ -1064,7 +1064,7 @@ export function actOnCard(
       'SELECT * FROM review_state WHERE card_id = ? AND user_id = ?',
     )
     .get(cardId, userId);
-  if (!row) throw notFound('that card is not on your shelf');
+  if (!row) throw notFound('esa tarjeta no está en tu estante');
 
   switch (action) {
     case 'suspend':

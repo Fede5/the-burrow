@@ -138,11 +138,11 @@ function pageParam(raw: string | null): number | null {
  */
 function libraryYear(stored: StoredView | null, raw: unknown): { year: number; known: boolean } {
   const year = yearParam(raw);
-  if (year === null) throw notFound('no such year');
+  if (year === null) throw notFound('no existe ese año');
   if (!stored || stored.library.length === 0) return { year, known: false };
   const first = stored.library[stored.library.length - 1]!.year;
   const last = stored.library[0]!.year;
-  if (year < first || year > last) throw notFound('no such year');
+  if (year < first || year > last) throw notFound('no existe ese año');
   return { year, known: true };
 }
 
@@ -156,7 +156,7 @@ export async function yearView(db: DB, rawYear: unknown, rawPage: string | null,
   const stored = storedView(db);
   const { year, known } = libraryYear(stored, rawYear);
   const page = pageParam(rawPage);
-  if (page === null) throw notFound('no such page');
+  if (page === null) throw notFound('no existe esa página');
   const empty = (status: PensieveStatus): PensieveYearPage => ({ status, year, page, items: [], nextPage: null });
   const cfg = immichConfig();
   if (!cfg) return empty('not_connected');
@@ -181,7 +181,7 @@ export async function dayView(db: DB, rawYear: unknown, at: number, viewerId: st
   const { year, known } = libraryYear(stored, rawYear);
   const date = stored?.day ?? dayOf(at, tz());
   const thisYear = Number(date.slice(0, 4));
-  if (known && year >= thisYear) throw notFound('no such year');
+  if (known && year >= thisYear) throw notFound('no existe ese año');
   const empty = (status: PensieveStatus): PensieveDay => ({ status, date, year, ago: agoWords(thisYear - year), items: [] });
   const cfg = immichConfig();
   if (!cfg) return empty('not_connected');
@@ -458,7 +458,7 @@ export async function wallDayView(db: DB, rawYear: unknown, at: number): Promise
       items: held.items.filter((i) => i.kind === 'image').map((item) => wallPhoto(item, names)),
     };
   }
-  if (!stored || !cfg || year === null || !held) throw notFound('no such year');
+  if (!stored || !cfg || year === null || !held) throw notFound('no existe ese año');
   const days = wallDaysFor(db, stored.day);
   const names = mappedNames(db, null);
   const answer = (status: PensieveStatus, items: readonly StoredItem[]): PensieveWallYearDay => ({
@@ -488,10 +488,10 @@ export async function wallDayView(db: DB, rawYear: unknown, at: number): Promise
     items = await asking;
   } catch {
     days.failed.set(year, at);
-    if (!stillShown()) throw notFound('no such year');
+    if (!stillShown()) throw notFound('no existe ese año');
     return unanswered();
   }
-  if (!stillShown()) throw notFound('no such year');
+  if (!stillShown()) throw notFound('no existe ese año');
   days.years.set(year, { at, items });
   return answer('ok', items);
 }
@@ -581,7 +581,7 @@ function personAssets(cfg: ImmichConfig, id: string, size: number, signal?: Abor
 export async function personView(db: DB, id: unknown, viewerId: string | null, signal?: AbortSignal): Promise<{ person: PensievePerson; status: PensieveStatus; items: PensieveItem[] }> {
   const person = knownPerson(db, id, viewerId);
   const cfg = immichConfig();
-  if (!person || !cfg) throw notFound('no such person');
+  if (!person || !cfg) throw notFound('no existe esa persona');
   try {
     const items = storedItems(await personAssets(cfg, person.id, PERSON_LIMIT, signal)).slice(0, PERSON_LIMIT);
     return { person, status: 'ok', items: rendered(db, items, viewerId) };

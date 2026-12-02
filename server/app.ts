@@ -174,9 +174,9 @@ function checkOrigin(req: Request): void {
   if (!origin) return; // non-browser client (an agent with a bearer token)
   const host = req.headers.get('host');
   try {
-    if (new URL(origin).host !== host) throw forbidden('cross-site request refused');
+    if (new URL(origin).host !== host) throw forbidden('pedido de otro sitio rechazado');
   } catch {
-    throw forbidden('bad origin');
+    throw forbidden('origen no permitido');
   }
 }
 
@@ -194,7 +194,7 @@ async function handle(
     const host = req.headers.get('host');
     if (!host || !allowed.includes(host.toLowerCase())) {
       return json(
-        { error: 'misdirected_request', message: 'that host is not allowed' },
+        { error: 'misdirected_request', message: 'ese host no está permitido' },
         { status: 421 },
       );
     }
@@ -209,7 +209,7 @@ async function handle(
     }
     if (path.startsWith('/api/')) {
       const site = req.headers.get('sec-fetch-site');
-      if (site === 'same-site' || site === 'cross-site') throw forbidden('cross-origin API request refused');
+      if (site === 'same-site' || site === 'cross-site') throw forbidden('pedido de API de otro origen rechazado');
     }
     if (path.startsWith('/api/')) {
       checkOrigin(req);
@@ -232,7 +232,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
 
   if (path === '/api/session' && req.method === 'POST') {
     const b = await body<{ username: string; secret: string }>();
-    if (!b?.username || typeof b.secret !== 'string') throw badRequest('username and secret');
+    if (!b?.username || typeof b.secret !== 'string') throw badRequest('falta el usuario y la clave');
     const { user, cookie } = await login(
       db,
       b.username,
@@ -383,11 +383,11 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const rest = path.slice('/api/panel/m/'.length);
     const modId = rest.split('/')[0]!;
     const mod = MODULES.find((m) => m.id === modId);
-    if (!mod?.panelApi) throw notFound('no such panel module');
+    if (!mod?.panelApi) throw notFound('no existe ese módulo del panel');
     let subPath = '/' + rest.slice(modId.length).replace(/^\//, '');
     let panelBody = body;
     if (isDemoMode() && modId === 'owlery' && req.method === 'POST' && subPath === '/note') {
-      if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('the note is written only at the kitchen wall');
+      if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('la nota se escribe solo en la pared de la cocina');
       const raw = await body<Record<string, unknown>>({ optional: true });
       const first =
         raw && typeof raw === 'object' && Array.isArray((raw as { strokes?: unknown }).strokes)
@@ -456,7 +456,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       panelBody = async <T>() => normalized as unknown as T;
     }
     const response = await mod.panelApi({ db, req, ip, method: req.method, subPath, body: panelBody });
-    if (!response) throw notFound('no such panel route');
+    if (!response) throw notFound('no existe esa ruta del panel');
     return response;
   }
 
@@ -540,7 +540,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:write');
     const form = await readRequestBody(req, { format: 'multipart' });
     const file = form.get('file');
-    if (!(file instanceof File)) throw badRequest('no file in the upload');
+    if (!(file instanceof File)) throw badRequest('no llegó ningún archivo');
     // 2026-09-06: the uploader is a PERSON — the signed-in one, or the person
     // a bound agent acts for. It recorded null for every agent, on the column
     // whose whole job is to say who put the bytes there.
@@ -568,7 +568,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       .map((gate) => gate.may(db, actor, row.id))
       .filter((verdict): verdict is boolean => verdict !== null);
     if (verdicts.length > 0 && !verdicts.every(Boolean)) {
-      throw forbidden('that recording belongs to someone else');
+      throw forbidden('esa grabación es de otra persona');
     }
     // Bun serves a Node Buffer as a body perfectly well. The DOM's `BodyInit`
     // does not know that, and copying a multi-megabyte audio file on every
@@ -585,14 +585,14 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
 
   if (path === '/api/audit' && req.method === 'GET') {
     requireScope(actor, 'core:read');
-    if (!isAdmin(actor)) throw forbidden('the log is for grown-ups');
+    if (!isAdmin(actor)) throw forbidden('el registro es para los grandes');
     return json(recentAudit(db, Number(url.searchParams.get('limit') ?? 100)));
   }
 
   // ── core administration, before modules and behind one grown-up gate ──
   if (path.startsWith('/api/admin/')) {
     requireScope(actor, 'core:read');
-    if (!isAdmin(actor)) throw forbidden("the keeper's desk is for grown-ups");
+    if (!isAdmin(actor)) throw forbidden("el escritorio del Keeper es para los grandes");
     return json(await handleAdmin(db, actor, req, url, body));
   }
 
@@ -601,11 +601,11 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const rest = path.slice('/api/m/'.length);
     const modId = rest.split('/')[0]!;
     const mod = MODULES.find((m) => m.id === modId);
-    if (!mod) throw notFound('no such module');
+    if (!mod) throw notFound('no existe ese módulo');
     // Private modules must not name their scope in a denied response. Keep
     // the route's scope/admin checks and its live handler check below as well.
     if (mod.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, mod.id)) {
-      throw notFound('no such module');
+      throw notFound('no existe ese módulo');
     }
     const sub = '/' + rest.slice(modId.length).replace(/^\//, '');
 
@@ -623,14 +623,14 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       // its own `scope` was already required above, and its handler still owns
       // its audit row, which names the AGENT, never the Keeper.
       if (route.admin && !isAdmin(actor) && !keeperByProxy(db, actor, mod.id)) {
-        throw forbidden('that one is for grown-ups');
+        throw forbidden('eso es para los grandes');
       }
       return ((result: unknown) => result instanceof Response ? result : json(result))(await route.handler(ctx));
     }
-    throw notFound('no such route');
+    throw notFound('no existe esa ruta');
   }
 
-  throw notFound('no such route');
+  throw notFound('no existe esa ruta');
 }
 
 // ── static client ────────────────────────────────────────────────────────────

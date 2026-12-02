@@ -48,7 +48,7 @@ describe('dormant: no wall key, the switch off', () => {
     configureWall();
     const res = await h.add(picnic(), { session: h.pin('Nora') });
     expect(res.status).toBe(409);
-    expect((await res.json()).words).toContain('A parent has not turned on adding');
+    expect((await res.json()).words).toContain('Un adulto no activó agregar');
     expect(h.google.calls).toEqual([]);
     expect(h.audits().map((a) => JSON.parse(a.meta!))).toEqual([{ via: 'wall', outcome: 'switched_off' }]);
   });
@@ -131,7 +131,7 @@ describe('nothing settled by a guess (ISC-68, ISC-117, ISC-141)', () => {
       h.google.answer = (call) => (call.method === 'POST' && call.url === EVENTS ? Response.json({}, { status }) : undefined);
       const body = await (await h.add(picnic(), { session: h.pin('Nora') })).json();
       expect(body.state).toBe('not_saved');
-      expect(body.words).toStartWith('Not saved.');
+      expect(body.words).toStartWith('No se guardó.');
       expect(body).not.toHaveProperty('event');
       expect(rows(h)).toEqual([]);
       expect(h.app.db.query('SELECT COUNT(*) AS n FROM calendar_events').get()).toEqual({ n: 0 });
@@ -185,7 +185,7 @@ describe('nothing settled by a guess (ISC-68, ISC-117, ISC-141)', () => {
     h.google.answer = (call) => (call.method === 'POST' && call.url === EVENTS ? Response.json({}, { status: 409 }) : undefined);
     const body = await (await h.add(picnic(), { session: h.pin('Nora') })).json();
     expect(body.state).toBe('not_saved');
-    expect(body.words).toContain('Another event already has this id');
+    expect(body.words).toContain('Otro evento ya tiene este id');
     expect(rows(h)).toEqual([]);
   });
 
@@ -193,7 +193,7 @@ describe('nothing settled by a guess (ISC-68, ISC-117, ISC-141)', () => {
     const h = ready();
     h.google.answer = (call) => (call.url === TOKEN_URL ? Response.json({}, { status: 503 }) : undefined);
     const body = await (await h.add(picnic(), { session: h.pin('Nora') })).json();
-    expect(body).toMatchObject({ state: 'not_saved', words: 'Not saved. Google is busy; try again in a minute.' });
+    expect(body).toMatchObject({ state: 'not_saved', words: 'No se guardó. Google está ocupado; probá de nuevo en un minuto.' });
     expect(h.google.calls.map((c) => c.url)).toEqual([TOKEN_URL]);
   });
 
@@ -261,7 +261,7 @@ describe('the hourly cap counts every unsure and confirmed add (ISC-126)', () =>
     const inserts = h.google.inserts().length;
     const res = await h.add(picnic(99), { session });
     expect(res.status).toBe(429);
-    expect((await res.json()).words).toContain('10 events this hour');
+    expect((await res.json()).words).toContain('10 eventos esta hora');
     expect(h.google.inserts().length).toBe(inserts);
   });
 
@@ -335,7 +335,7 @@ describe('settling a save whose answer was lost (ISC-141)', () => {
     h.app.db.query('UPDATE calendar_wall_writes SET started_at = started_at - 86400001').run();
     await settleDue(h.app.db, Date.now());
     expect(rows(h)[0]!.state).toBe('abandoned');
-    expect((await (await h.add(picnic(), { session: h.pin('Nora') })).json()).words).toBe('This did not save.');
+    expect((await (await h.add(picnic(), { session: h.pin('Nora') })).json()).words).toBe('Esto no se guardó.');
     h.google.events.set(id, { id, summary: 'Pancake picnic', status: 'confirmed', updated: new Date().toISOString(),
       // The next real day (an all-day end is exclusive), on every day of the year: never "-32" on the 31st.
       start: { date: picnic().day }, end: { date: new Date(Date.parse(`${picnic().day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10) },
@@ -423,7 +423,7 @@ describe('the independent review of H1 (calendar-h1-review.md)', () => {
     const capped = await h.add(picnic(50), { session });
     expect(capped.status).toBe(429);
     const words = (await capped.json()).words;
-    expect(words).toContain('10 adds are still being checked');
+    expect(words).toContain('Todavía se están revisando con Google 10 eventos agregados');
     expect(words).not.toContain('has added');
     h.app.db.query('UPDATE calendar_wall_writes SET started_at = started_at - 3600001').run();
     h.google.answer = () => undefined;

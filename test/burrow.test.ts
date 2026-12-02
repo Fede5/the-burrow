@@ -537,7 +537,7 @@ describe('api surface', () => {
       .get(maya)!.n;
     const peeked = await get(`/queue?user=${maya}&limit=1`, noraToken);
     expect(peeked.status).toBe(403);
-    expect((await peeked.json()).message).toBe('a bound token acts only as its own person');
+    expect((await peeked.json()).message).toBe('un token asociado actúa solo como su propia persona');
     const forged = await app.fetch(
       req(`/api/m/scriptorium/review?user=${maya}`, {
         method: 'POST',
@@ -556,7 +556,7 @@ describe('api surface', () => {
     for (const path of ['/queue?limit=1', `/queue?user=${nora}&limit=1`, '/prefs']) {
       const refused = await get(path, unbound);
       expect(`${path} → ${refused.status}`).toBe(`${path} → 403`);
-      expect((await refused.json()).message).toBe('this token is not bound to a person');
+      expect((await refused.json()).message).toBe('este token no está asociado a ninguna persona');
     }
 
     // The family-wide views are the same leak wearing a different hat: `all`
@@ -1325,10 +1325,10 @@ describe('authoring', () => {
       app.fetch(req('/api/m/scriptorium/decks/family-verses/notes', { method: 'POST', cookie, body }));
 
     for (const [body, wants] of [
-      [{ kind: 'basic', text: 'back only' }, 'front'],
-      [{ kind: 'basic', prompt: 'front only', text: '' }, 'back'],
+      [{ kind: 'basic', text: 'back only' }, 'frente'],
+      [{ kind: 'basic', prompt: 'front only', text: '' }, 'dorso'],
       [{ kind: 'cloze', text: 'no deletions at all' }, 'c1'],
-      [{ kind: 'verse', text: 'no reference' }, 'reference'],
+      [{ kind: 'verse', text: 'no reference' }, 'referencia'],
     ] as const) {
       const res = await post(body);
       expect(res.status).toBe(400);

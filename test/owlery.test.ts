@@ -159,8 +159,8 @@ describe('owlery registry and schema', () => {
   test('the registered object has the full contract and filtering it removes its own hooks', () => {
     const registered = MODULES.find((module) => module.id === 'owlery');
     expect(registered).toBe(owlery);
-    expect(registered?.title).toBe('The Owlery');
-    expect(owlery.nav).toEqual({ label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 });
+    expect(registered?.title).toBe('Owlery');
+    expect(owlery.nav).toEqual({ label: 'Owlery', glyph: '✉', href: '/owlery', order: 40 });
     expect(navigation().some((entry) => entry.href === '/owlery')).toBe(true);
     expect(owlery.migrations.map((migration) => migration.name)).toEqual([
       'owlery/001_schema.sql',
@@ -343,7 +343,7 @@ describe('owlery registry and schema', () => {
     const forged = await call(app, `/mailbox?user=${userId('Maya')}`, { bearer: hers });
     expect(forged.status).toBe(403);
     expect(((await forged.json()) as { message: string }).message).toBe(
-      'a bound token acts only as its own person',
+      'un token asociado actúa solo como su propia persona',
     );
     expect((await call(app, `/mailbox?user=${userId('Nora')}`, { bearer: unbound })).status)
       .toBe(403);
@@ -366,7 +366,7 @@ describe('owlery flight physics and validation', () => {
       name: 'Juniper',
     });
     expect(() => claimOwl(db, nora, 1, 'Another', claimedAt)).toThrow(
-      'already has an owl',
+      'ya tiene una lechuza',
     );
     expect(rowCount(db, 'owlery_owls')).toBe(1);
   });
@@ -402,7 +402,7 @@ describe('owlery flight physics and validation', () => {
         new Date('2026-07-27T12:01:59.999Z'),
         600,
       ),
-    ).toThrow("Athena is still away — she can carry the next letter when she's home");
+    ).toThrow("Athena todavía está de viaje: puede llevar la próxima carta cuando vuelva");
 
     const secondAt = new Date('2026-07-27T12:02:00.000Z');
     expect(owlAway(db, maya, secondAt)).toBe(false);
@@ -434,7 +434,7 @@ describe('owlery flight physics and validation', () => {
         body_text: '   ',
         stamps_json: JSON.stringify({ placed: [{ g: '★', slot: 0 }] }),
       }),
-    ).toThrow('a letter needs words, a drawing, or a voice');
+    ).toThrow('una carta necesita palabras, un dibujo o una voz');
     expect(rowCount(db, 'owlery_letters')).toBe(0);
   });
 
@@ -451,7 +451,7 @@ describe('owlery flight physics and validation', () => {
         voice_media_id: 'voice-over-sixty',
         voice_seconds: 60.001,
       }),
-    ).toThrow('voice can be at most 60 seconds');
+    ).toThrow('la voz puede durar 60 segundos como máximo');
     expect(rowCount(db, 'owlery_letters')).toBe(0);
   });
 });
@@ -570,7 +570,7 @@ describe('owlery mailbox and privacy gate', () => {
       const mailbox = await (await call(app, '/mailbox', { cookie: cookies.Leo })).json();
       expect(
         mailbox.sealed.find((letter: { id: string }) => letter.id === personal)?.landed,
-      ).toBe('yesterday');
+      ).toBe('ayer');
 
       const block = (await (await app.fetch(req('/api/panel'))).json()).blocks.owlery;
       expect(
@@ -636,7 +636,7 @@ describe('owlery mailbox and privacy gate', () => {
         )
         .get(id)!.opened_at,
     ).toBe(openedAt.toISOString());
-    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no such letter');
+    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no existe esa carta');
 
     for (const [name, cookie] of [
       ['Maya', cookies.Maya],
@@ -650,7 +650,7 @@ describe('owlery mailbox and privacy gate', () => {
       expect(JSON.stringify(body)).not.toContain('opened_at');
       if (name === 'Maya') {
         expect(body.opened).toBe(true);
-        expect(body.opened_day).toBe('today');
+        expect(body.opened_day).toBe('hoy');
       } else {
         expect(body).not.toHaveProperty('opened');
         expect(body).not.toHaveProperty('opened_day');
@@ -708,7 +708,7 @@ describe('owlery mailbox and privacy gate', () => {
         expect.objectContaining({
           id: mayaPersonal,
           status: 'landed',
-          landed: 'today',
+          landed: 'hoy',
           opened: false,
           opened_day: null,
         }),
@@ -724,7 +724,7 @@ describe('owlery mailbox and privacy gate', () => {
           id: mayaPersonal,
           status: 'opened',
           opened: true,
-          opened_day: 'today',
+          opened_day: 'hoy',
         }),
       );
 
@@ -733,7 +733,7 @@ describe('owlery mailbox and privacy gate', () => {
         .query('UPDATE sessions SET expires_at = ?')
         .run(new Date('2026-07-28T19:00:00.000Z').toISOString());
       const nextDay = await (await call(app, '/outbox', { cookie: cookies.Maya })).json();
-      expect(nextDay.letters[0].opened_day).toBe('yesterday');
+      expect(nextDay.letters[0].opened_day).toBe('ayer');
       setSystemTime(viewedAt);
 
       const noraOutbox = await (await call(app, '/outbox', { cookie: cookies.Nora })).json();
@@ -752,7 +752,7 @@ describe('owlery mailbox and privacy gate', () => {
       const everyone = noraOutbox.letters.find(
         (letter: { id: string }) => letter.id === broadcast,
       );
-      expect(everyone).toEqual(expect.objectContaining({ status: 'everyone', landed: 'today' }));
+      expect(everyone).toEqual(expect.objectContaining({ status: 'everyone', landed: 'hoy' }));
       expect(everyone).not.toHaveProperty('opened');
       expect(everyone).not.toHaveProperty('opened_day');
       const noraPersonalBefore = noraOutbox.letters.find(
@@ -763,7 +763,7 @@ describe('owlery mailbox and privacy gate', () => {
           status: 'landed',
           opened: false,
           opened_day: null,
-          landed: 'today',
+          landed: 'hoy',
         }),
       );
 
@@ -782,7 +782,7 @@ describe('owlery mailbox and privacy gate', () => {
         expect.objectContaining({
           status: 'opened',
           opened: true,
-          opened_day: 'today',
+          opened_day: 'hoy',
         }),
       );
 

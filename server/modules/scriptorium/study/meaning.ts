@@ -109,7 +109,7 @@ export async function draftMeaning(
 ): Promise<{ status: DraftingStatus; drafts: MeaningDraftRow[] }> {
   requireSwitched(db);
   const verse = getVerse(db, verseId);
-  if (!verse) throw notFound('no such verse');
+  if (!verse) throw notFound('no existe ese versículo');
   const outcome = await requestQuestions(db, actor, { prompt: meaningPrompt(verse.reference, verse.text) });
   if (outcome.kind !== 'ok') return { status: outcome.kind, drafts: [] };
   const questions = usableQuestions(outcome.questions);
@@ -181,7 +181,7 @@ export function waitingDrafts(db: DB, deckId: string): MeaningDraftRow[] {
 
 function waitingDraft(db: DB, draftId: string): MeaningDraftRow {
   const draft = getMeaningDraft(db, draftId);
-  if (!draft || draft.status === 'deleted') throw notFound('no such draft');
+  if (!draft || draft.status === 'deleted') throw notFound('no existe ese borrador');
   if (draft.status !== 'draft') throw new HttpError(409, 'that meaning card is already approved', 'already_approved');
   return draft;
 }
@@ -260,7 +260,7 @@ export function approveDraft(
   return db.transaction((): Approved => {
     const draft = waitingDraft(db, input.draftId);
     const verse = getVerse(db, draft.verse_id);
-    if (!verse) throw notFound('no such verse');
+    if (!verse) throw notFound('no existe ese versículo');
     const last = db
       .query<{ p: number | null }, [string]>('SELECT MAX(place) AS p FROM scriptorium_notes WHERE verse_id = ?')
       .get(verse.id)!.p;

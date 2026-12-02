@@ -214,27 +214,27 @@ export function activityForUser(db: DB, userId: string, at = new Date()): Activi
   const person = activityOverview(db, at, userId).people.find(
     (candidate) => candidate.user_id === userId,
   );
-  if (!person) throw notFound('no such person');
+  if (!person) throw notFound('no existe esa persona');
   return person;
 }
 
 function entityWords(target: string | null): string {
-  if (!target) return 'house device';
+  if (!target) return 'dispositivo de la casa';
   const [kind, ...parts] = target.split('.');
   const name = parts.join(' ').replaceAll('_', ' ').trim();
-  return `${name || 'house'} ${kind === 'light' ? 'light' : 'device'}`;
+  return `${kind === 'light' ? 'luz' : 'dispositivo'} ${name || 'de la casa'}`;
 }
 
 function auditWords(action: string, target: string | null): string {
-  if (action === 'map.toggle') return `toggled the ${entityWords(target)}`;
-  if (action === 'map.media') return `used the ${entityWords(target)}`;
-  if (action === 'session.login') return 'signed in';
-  if (action === 'session.logout') return 'signed out';
-  if (action.startsWith('scriptorium.')) return 'tended The Remembrall';
-  if (action.startsWith('owlery.')) return 'tended The Owlery';
-  if (action.startsWith('ai.') || action.includes('illuminator')) return 'made an illustration';
-  if (action.startsWith('admin.')) return "changed something at the Keeper's Desk";
-  return 'changed something in The Burrow';
+  if (action === 'map.toggle') return `prendió o apagó: ${entityWords(target)}`;
+  if (action === 'map.media') return `usó: ${entityWords(target)}`;
+  if (action === 'session.login') return 'inició sesión';
+  if (action === 'session.logout') return 'cerró sesión';
+  if (action.startsWith('scriptorium.')) return 'cuidó el Remembrall';
+  if (action.startsWith('owlery.')) return 'cuidó la Owlery';
+  if (action.startsWith('ai.') || action.includes('illuminator')) return 'hizo una ilustración';
+  if (action.startsWith('admin.')) return "cambió algo en el escritorio del Keeper";
+  return 'cambió algo en La Madriguera';
 }
 
 /** A merged feed with no raw audit metadata. */
@@ -244,9 +244,9 @@ export function activityLog(
 ): ActivityLogPage {
   const page = options.page ?? 1;
   const limit = options.limit ?? 50;
-  if (!Number.isSafeInteger(page) || page < 1) throw badRequest('page must be a positive number');
+  if (!Number.isSafeInteger(page) || page < 1) throw badRequest('la página tiene que ser un número positivo');
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
-    throw badRequest('limit must be between 1 and 100');
+    throw badRequest('el límite tiene que estar entre 1 y 100');
   }
 
   const items: ActivityLogItem[] = [];
@@ -347,7 +347,7 @@ function adminPerson(db: DB, user: User) {
 
 function personOrThrow(db: DB, id: string): User {
   const user = getUser(db, id);
-  if (!user) throw notFound('no such person');
+  if (!user) throw notFound('no existe esa persona');
   return user;
 }
 
@@ -360,7 +360,7 @@ function keepOneActiveAdmin(db: DB, user: User): void {
     ).get()?.n ?? 0;
   if (admins <= 1) {
     throw badRequest(
-      'that would leave nobody holding the keys — make someone else a keeper first',
+      'así no quedaría nadie con las llaves: primero nombrá Keeper a otra persona',
     );
   }
 }
@@ -406,25 +406,25 @@ function filteredAudit(db: DB, url: URL): AuditRow[] {
 
 function scopeOptions() {
   const labels = new Map<string, string>([
-    ['core:read', 'The Burrow (core) — read'],
-    ['core:write', 'The Burrow (core) — write'],
+    ['core:read', 'La Madriguera (núcleo): lectura'],
+    ['core:write', 'La Madriguera (núcleo): escritura'],
   ]);
   for (const module of MODULES) {
-    labels.set(`${module.id}:read`, `${module.title} — read`);
-    labels.set(`${module.id}:write`, `${module.title} — write`);
+    labels.set(`${module.id}:read`, `${module.title}: lectura`);
+    labels.set(`${module.id}:write`, `${module.title}: escritura`);
   }
   // The keeper-by-proxy scopes are enumerated by hand in `auth.ts`, so their
   // labels are written by hand here — one line each, beside the scope that
   // earned it. A scope with no label would render as an unnamed checkbox on a
   // page that hands out access; there is no derivation to fall back on.
-  labels.set('scriptorium:keeper', "The Remembrall · keeper's desk (acts for a Keeper)");
-  labels.set('owlery:keeper', "The Owlery · keeper's desk (acts for a Keeper)");
-  labels.set('grocery:keeper', "Groceries · keeper's desk (acts for a Keeper)");
-  labels.set('calendar:keeper', "The Calendar · keeper's desk (acts for a Keeper)");
-  labels.set('music:keeper', "Music · home speakers (acts for a Keeper)");
-  labels.set('pensieve:keeper', "Pensieve · who is who in the photos (acts for a Keeper)");
-  labels.set('tasks:keeper', "Tasks · keeper's desk (acts for a Keeper); never Burrow Koin's gifts, takes, prices or approvals, what a task pays, who earns, the shape of a paying task or a PIN: those are a parent's on a phone");
-  labels.set('map:keeper', "The Marauder's Map · keeper's desk (acts for a Keeper)");
+  labels.set('scriptorium:keeper', "Remembrall · escritorio del Keeper (actúa por un Keeper)");
+  labels.set('owlery:keeper', "Owlery · escritorio del Keeper (actúa por un Keeper)");
+  labels.set('grocery:keeper', "La lista · escritorio del Keeper (actúa por un Keeper)");
+  labels.set('calendar:keeper', "Calendario · escritorio del Keeper (actúa por un Keeper)");
+  labels.set('music:keeper', "Música · parlantes de la casa (actúa por un Keeper)");
+  labels.set('pensieve:keeper', "Pensieve · quién es quién en las fotos (actúa por un Keeper)");
+  labels.set('tasks:keeper', "Tareas · escritorio del Keeper (actúa por un Keeper); nunca los regalos, descuentos, precios o aprobaciones de Koin, lo que paga una tarea, quién gana, la forma de una tarea que paga ni un PIN: eso es de un padre o madre desde el celular");
+  labels.set('map:keeper', "Mapa · escritorio del Keeper (actúa por un Keeper)");
   return mintableScopes().map((scope) => ({
     scope, label: labels.get(scope)!, family_only: FAMILY_ONLY_MODULES.has(scope.split(':')[0]),
   }));
@@ -513,7 +513,7 @@ export async function handleAdmin(
   if (sub === '/people' && req.method === 'POST') {
     const input = await body<Record<string, unknown>>();
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
-      throw badRequest('say who should live here');
+      throw badRequest('decí quién vive acá');
     }
     const secret = input.secret;
     assertPassword(secret);
@@ -601,10 +601,10 @@ export async function handleAdmin(
     // agent scopes still pass the shared Keeper gate by design, but may never
     // use an accompanying cookie to mutate that person's session.
     if (actor.kind !== 'user' || actor.via) {
-      throw forbidden("the keeper's desk is for grown-ups");
+      throw forbidden("el escritorio del Keeper es para los grandes");
     }
     const sessionId = sessionIdFor(req);
-    if (!sessionId) throw notFound('no such session');
+    if (!sessionId) throw notFound('no existe esa sesión');
 
     const target = db.transaction(() => {
       const at = now();
@@ -619,23 +619,23 @@ export async function handleAdmin(
         || session.user_id !== actor.user.id
         || session.expires_at <= at
       ) {
-        throw notFound('no such session');
+        throw notFound('no existe esa sesión');
       }
 
       const real = getUser(db, session.user_id);
       if (!real || real.disabled_at || real.role !== 'admin') {
-        throw forbidden("the keeper's desk is for grown-ups");
+        throw forbidden("el escritorio del Keeper es para los grandes");
       }
       if (session.acting_as !== null) {
-        throw forbidden("the keeper's desk is for grown-ups");
+        throw forbidden("el escritorio del Keeper es para los grandes");
       }
 
       const currentTarget = personOrThrow(db, impersonateRoute.userId!);
       if (currentTarget.role === 'admin') {
-        throw forbidden('you can only see the Burrow as a member or a guest');
+        throw forbidden('solo podés ver La Madriguera como integrante o invitado');
       }
       if (currentTarget.disabled_at) {
-        throw badRequest('that person cannot use the Burrow right now');
+        throw badRequest('esa persona no puede usar La Madriguera ahora');
       }
 
       const changed = db
@@ -644,7 +644,7 @@ export async function handleAdmin(
              WHERE id = ? AND user_id = ? AND acting_as IS NULL AND expires_at > ?`,
         )
         .run(currentTarget.id, sessionId, real.id, at).changes;
-      if (!changed) throw notFound('no such session');
+      if (!changed) throw notFound('no existe esa sesión');
       audit(
         db,
         { kind: 'user', user: real, scopes: actor.scopes },
@@ -658,12 +658,12 @@ export async function handleAdmin(
   }
 
   if (sub === '/impersonate' && req.method === 'DELETE') {
-    throw forbidden("the keeper's desk is for grown-ups");
+    throw forbidden("el escritorio del Keeper es para los grandes");
   }
 
   const sessionRoute = matchPath('/sessions/:id', sub);
   if (sessionRoute && req.method === 'DELETE') {
-    if (!endSession(db, sessionRoute.id!)) throw notFound('no such session');
+    if (!endSession(db, sessionRoute.id!)) throw notFound('no existe esa sesión');
     audit(db, actor, 'admin.session.end', sessionRoute.id!, {});
     return { ok: true };
   }
@@ -694,7 +694,7 @@ export async function handleAdmin(
 
   const revokeRoute = matchPath('/tokens/:id/revoke', sub);
   if (revokeRoute && req.method === 'POST') {
-    if (!revokeToken(db, revokeRoute.id!)) throw notFound('no such token');
+    if (!revokeToken(db, revokeRoute.id!)) throw notFound('no existe ese token');
     audit(db, actor, 'admin.token.revoke', revokeRoute.id!, {});
     return { ok: true };
   }
@@ -703,5 +703,5 @@ export async function handleAdmin(
     return scopeOptions();
   }
 
-  throw notFound('no such admin route');
+  throw notFound('no existe esa ruta de administración');
 }

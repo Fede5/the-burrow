@@ -84,7 +84,7 @@ test('B1016-ISC-5 a parent calls exactly the configured dinner script through HA
   const fake = house();
   const response = await request('/dinner');
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ ok: true, result: 'called', message: 'Dinner called.' });
+  expect(await response.json()).toEqual({ ok: true, result: 'called', message: 'Se avisó que está la cena.' });
   expect(fake.calls).toEqual([{ path: '/api/services/script/turn_on', body: { entity_id: 'script.dinner_call' } }]);
 });
 
@@ -179,7 +179,7 @@ test.each([undefined, '', '  ', 'scene.dinner_call', 'script.Bad-Name', 'script.
     else process.env.BURROW_DINNER_SCRIPT = script;
     const response = await request('/dinner');
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ ok: false, result: 'not_set_up', message: 'Dinner call is not set up.' });
+    expect(await response.json()).toEqual({ ok: false, result: 'not_set_up', message: 'El aviso de cena no está configurado.' });
     expect(fake.calls).toEqual([]);
     expect(app.db.query("SELECT meta FROM audit_log WHERE action = 'map.dinner'").all())
       .toEqual([{ meta: '{"result":"not_set_up"}' }]);
@@ -189,7 +189,7 @@ test.each([undefined, '', '  ', 'scene.dinner_call', 'script.Bad-Name', 'script.
 test('B1016-ISC-7 a valid script without a house client is honestly dormant', async () => {
   const response = await request('/dinner');
   expect(response.status).toBe(200);
-  expect(await response.json()).toEqual({ ok: false, result: 'not_set_up', message: 'Dinner call is not set up.' });
+  expect(await response.json()).toEqual({ ok: false, result: 'not_set_up', message: 'El aviso de cena no está configurado.' });
 });
 
 test.each(['timeout', '500', 'entity_cooldown', 'actor_budget'])(
@@ -223,7 +223,7 @@ test.each(['timeout', '500', 'entity_cooldown', 'actor_budget'])(
       expect(response.status).toBe(200);
       const result = await response.json();
       expect(result).toEqual({ ok: false, result: failure === 'timeout' || failure === '500' ? 'failed' : failure,
-        message: "The house didn't answer." });
+        message: "La casa no respondió." });
       expect(fake.calls).toHaveLength(['entity_cooldown', 'actor_budget'].includes(failure) ? 0 : 1);
       const rows = app.db.query<{ actor: string; meta: string }, []>(
         "SELECT actor, meta FROM audit_log WHERE action = 'map.dinner'").all();
@@ -241,7 +241,7 @@ test('B1016-ISC-8/10 a repeat within 30 seconds is just called, across parents a
   expect((await (await request('/dinner')).json()).result).toBe('called');
   advance(29_999);
   expect(await (await request('/dinner', cookie('Alex'))).json())
-    .toEqual({ ok: true, result: 'just_called', message: 'Dinner was just called.' });
+    .toEqual({ ok: true, result: 'just_called', message: 'Ya se avisó que está la cena.' });
   expect((await (await request('/dinner', agent('Sam').auth)).json()).result).toBe('just_called');
   expect(fake.calls).toHaveLength(1);
   advance(30_000);

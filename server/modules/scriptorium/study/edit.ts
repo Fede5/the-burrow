@@ -108,7 +108,7 @@ export function readFields(db: DB, kind: NoteKind, value: unknown): { fields: St
     fields = { text, extra: fieldNodes(db, o.extra, 'Extra', kind) };
   } else {
     const front = fieldNodes(db, o.front, 'Front', kind);
-    if (!hasContent(front)) throw badRequest('Front is empty');
+    if (!hasContent(front)) throw badRequest('el frente está vacío');
     fields = { front, back: fieldNodes(db, o.back, 'Back', kind) };
   }
   const media = new Set<string>();
@@ -159,7 +159,7 @@ export function saveVerse(
   const reference = input.reference.trim().replace(/\s+/g, ' ');
   const text = verseText(input.text);
   if (!reference || reference.length > 120) throw badRequest('a reference is one line of at most 120 characters');
-  if (!referenceKey(reference)) throw badRequest('a reference is required');
+  if (!referenceKey(reference)) throw badRequest('falta la referencia');
   if (text.length > MAX_FIELD_CHARS) throw badRequest(`a verse is at most ${MAX_FIELD_CHARS} characters`);
   let pile: Pile;
   try {
@@ -180,9 +180,9 @@ export function saveVerse(
     let verse: VerseRow;
     let waited = false;
     if (existing) {
-      if (existing.status === 'live') throw new HttpError(409, `${existing.reference} is already in ${input.deck.name}`, 'verse_exists');
+      if (existing.status === 'live') throw new HttpError(409, `${existing.reference} ya está en ${input.deck.name}`, 'verse_exists');
       if (!input.parent) throw new HttpError(403, 'a verse waiting in Add a verse is saved by a parent', 'parents_only');
-      if (notesOfVerse(db, existing.id).length > 0) throw new HttpError(409, `${existing.reference} already has cards`, 'verse_has_cards');
+      if (notesOfVerse(db, existing.id).length > 0) throw new HttpError(409, `${existing.reference} ya tiene tarjetas`, 'verse_has_cards');
       setVerseText(db, existing.id, reference, text);
       setVerseStatus(db, existing.id, 'live');
       verse = { ...existing, reference, text, status: 'live' };
@@ -277,7 +277,7 @@ export function addNote(
 export function editNote(db: DB, input: { noteId: string; fields: unknown; person: string | null; at: string }): NoteRow {
   requireSwitched(db);
   const note = getNote(db, input.noteId);
-  if (!note) throw notFound('no such card');
+  if (!note) throw notFound('no existe esa tarjeta');
   const { fields, media } = readFields(db, note.kind, input.fields);
   return db.transaction(() => {
     updateNoteFields(db, note.id, fields, input.person, input.at);
@@ -303,7 +303,7 @@ export function editNote(db: DB, input: { noteId: string; fields: unknown; perso
 export function deleteNote(db: DB, noteId: string): { note: NoteRow; cards: string[] } {
   requireSwitched(db);
   const note = getNote(db, noteId);
-  if (!note) throw notFound('no such card');
+  if (!note) throw notFound('no existe esa tarjeta');
   return db.transaction(() => {
     const cards = cardsOfNote(db, note.id).map((c) => c.id);
     for (const cardId of cards) {

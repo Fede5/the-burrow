@@ -92,26 +92,27 @@ const INVISIBLE = /[\p{Cc}\p{Cf}]/u;
  * empty box; so is anything invisible.
  */
 export function dishText(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('dinner needs a line of words');
+  if (typeof value !== 'string') throw badRequest('la cena necesita una línea de texto');
   const dish = value.replace(/\s+/g, ' ').trim();
-  if (!dish) throw badRequest('dinner needs a line of words');
-  if (PICTURE.test(dish)) throw badRequest('dinner is words only: the kitchen wall cannot draw emoji');
-  if (INVISIBLE.test(dish)) throw badRequest('dinner is words only');
+  if (!dish) throw badRequest('la cena necesita una línea de texto');
+  if (PICTURE.test(dish)) throw badRequest('la cena va solo en palabras: la pared de la cocina no dibuja emojis');
+  if (INVISIBLE.test(dish)) throw badRequest('la cena va solo en palabras');
   // The export writes a dish on its own line beside its `<!-- grocery-dinner:… -->` marker, so a dish may never open a comment.
-  if (dish.includes('<!--')) throw badRequest('dinner is words only');
-  if ([...dish].length > DISH_MAX) throw badRequest(`dinner is one short line: ${DISH_MAX} letters at most`);
+  if (dish.includes('<!--')) throw badRequest('la cena va solo en palabras');
+  if ([...dish].length > DISH_MAX) throw badRequest(`la cena es una línea corta: ${DISH_MAX} letras como máximo`);
   return dish;
 }
 
 /** A day a dinner may be set for, against today's house day; refused in words otherwise. */
 export function dinnerDay(value: unknown, today: string): string {
   if (!validDay(value)) throw badRequest('a dinner day is written YYYY-MM-DD');
-  if (value < today) throw badRequest('that day has gone by');
-  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`dinner can be set ${DINNER_DAYS_AHEAD} days ahead at most`);
+  if (value < today) throw badRequest('ese día ya pasó');
+  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`la cena se puede cargar con ${DINNER_DAYS_AHEAD} días de anticipación como máximo`);
   return value;
 }
 
 const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+const ES_WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] as const;
 const weekdayOf = (day: string) => new Date(`${day}T00:00:00.000Z`).getUTCDay();
 
 /**
@@ -134,11 +135,11 @@ export function spokenDay(value: unknown, today: string): string {
 export function saidBack(day: string, today: string, dish: string): string {
   const ahead = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
   const name = WEEKDAYS[weekdayOf(day)]!;
-  const when = ahead === 0 ? 'tonight'
-    : ahead === 1 ? 'tomorrow'
-      : ahead === 7 ? `next ${name[0]!.toUpperCase()}${name.slice(1)}`
-        : `on ${name[0]!.toUpperCase()}${name.slice(1)}`;
-  return `Dinner ${when} is ${dish}.`;
+  const when = ahead === 0 ? 'de hoy'
+    : ahead === 1 ? 'de mañana'
+      : ahead === 7 ? `del próximo ${ES_WEEKDAYS[weekdayOf(day)]}`
+        : `del ${ES_WEEKDAYS[weekdayOf(day)]}`;
+  return `La cena ${when} es ${dish}.`;
 }
 
 // ---------------------------------------------------------------- the store
@@ -156,9 +157,9 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_dinners LIMIT 1').get();
     if (!anyRow) {
       return [
-        { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
-        { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
-        { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },
+        { day: today, dish: 'Tacos crocantes de carne con arroz con cilantro y lima' },
+        { day: addDays(today, 1), dish: 'Noche de pizza margherita a la leña' },
+        { day: addDays(today, 2), dish: 'Pollo al horno con limón, hierbas y papas' },
       ];
     }
   }
@@ -228,7 +229,7 @@ export type DinnerState = ReturnType<typeof dinnerState>;
 
 async function objectBody(ctx: Ctx): Promise<Record<string, unknown>> {
   const body = await ctx.body<unknown>();
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('dinner needs a line of words');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('la cena necesita una línea de texto');
   return body as Record<string, unknown>;
 }
 

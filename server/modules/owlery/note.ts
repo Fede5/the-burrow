@@ -68,7 +68,7 @@ export const RESTORE_FOR_MS = 24 * 60 * 60 * 1000;
 
 const NOTE_FILE = 'owlery/note.json';
 const OP_ID = /^[A-Za-z0-9_-]{8,64}$/;
-const FULL = 'the note is full: clear it to write more';
+const FULL = 'la nota está llena: borrala para escribir más';
 const MAX_SEEN_OPS = 10_000;
 
 type SeenOps = { strokes: Set<string>; clears: Set<string> };
@@ -315,7 +315,7 @@ export function unclearNote(db: DB, clearOp: string, op: string, at: Date): bool
       .get(clearOp);
     if (!cleared?.cleared_at) return false;
     if (at.getTime() - Date.parse(cleared.cleared_at) > WALL_UNCLEAR_MS) {
-      throw badRequest('too late to undo the clear here: a parent can bring the note back from a phone today');
+      throw badRequest('ya es tarde para deshacer el borrado acá: un adulto puede recuperar la nota desde el celular hoy');
     }
     const current = sheetIn(db, 'current');
     if (current && db.query('SELECT 1 FROM owlery_note_strokes WHERE sheet = ?').get(current.id)) return false;
@@ -329,7 +329,7 @@ export function restoreCleared(db: DB, sheetId: string, at: Date): void {
   db.transaction(() => {
     const cleared = sheetIn(db, 'cleared');
     if (!cleared?.cleared_at || cleared.id !== sheetId || at.getTime() - Date.parse(cleared.cleared_at) > RESTORE_FOR_MS) {
-      throw notFound('there is no cleared note to bring back');
+      throw notFound('no hay ninguna nota borrada para recuperar');
     }
     bringBack(db, cleared, rid('nrs'), at.toISOString());
   }).immediate();
@@ -337,7 +337,7 @@ export function restoreCleared(db: DB, sheetId: string, at: Date): void {
 
 /** The wall's writes answer only the wall's own networks; unset, they answer nobody. */
 function fromTheWall(ip: string): void {
-  if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('the note is written only at the kitchen wall');
+  if (!inNets(ip, process.env.BURROW_WALL_NETS)) throw forbidden('la nota se escribe solo en la pared de la cocina');
 }
 
 /**

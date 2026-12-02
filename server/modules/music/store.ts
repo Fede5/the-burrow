@@ -7,14 +7,14 @@ export const DEFAULT_MA_ENTRY = 'ma_default_entry';
 export const DEFAULT_MA_PROVIDER = 'spotify--default';
 
 export const DEFAULT_ROOM_NAMES: Readonly<Record<string, string>> = {
-  'media_player.starter_kitchen': 'Kitchen',
-  'media_player.starter_dining_room': 'Dining Room',
-  'media_player.starter_living_room': 'Living Room',
-  'media_player.starter_study': 'Study',
-  'media_player.starter_playroom': 'Playroom',
-  'media_player.starter_primary_bedroom': 'Primary Bedroom',
-  'media_player.starter_kids_room_1': 'Kids Room 1',
-  'media_player.starter_kids_room_2': 'Kids Room 2',
+  'media_player.starter_kitchen': 'Cocina',
+  'media_player.starter_dining_room': 'Comedor',
+  'media_player.starter_living_room': 'Living',
+  'media_player.starter_study': 'Estudio',
+  'media_player.starter_playroom': 'Sala de juegos',
+  'media_player.starter_primary_bedroom': 'Dormitorio principal',
+  'media_player.starter_kids_room_1': 'Cuarto de los chicos 1',
+  'media_player.starter_kids_room_2': 'Cuarto de los chicos 2',
 };
 
 function defaultLabelForEntity(entityId: string): string {
@@ -88,11 +88,11 @@ export function musicItem(value: unknown): MusicItem {
   if (!item || !musicIdType(item.id)
     || item.type !== musicIdType(item.id) || typeof item.title !== 'string' || !item.title.trim() || item.title.length > 200
     || typeof item.subtitle !== 'string' || item.subtitle.length > 200 || hasLineBreak(item.title) || hasLineBreak(item.subtitle)
-    || !(item.art === null || musicArtwork(item.art))) throw badRequest('Choose a Spotify song, album, artist or playlist.');
+    || !(item.art === null || musicArtwork(item.art))) throw badRequest('Elegí una canción, álbum, artista o lista de Spotify.');
   return { id: item.id, type: item.type, title: item.title, subtitle: item.subtitle, art: item.art };
 }
 export function roomId(value: unknown): string {
-  if (typeof value !== 'string' || !Object.hasOwn(ROOM_NAMES, value)) throw badRequest('Choose a room in the house.');
+  if (typeof value !== 'string' || !Object.hasOwn(ROOM_NAMES, value)) throw badRequest('Elegí un cuarto de la casa.');
   return value;
 }
 export function personalItems(db: DB, table: 'music_hearts' | 'music_recents', user: string): MusicItem[] {

@@ -80,7 +80,7 @@ export function presserOf(actor: Actor): Presser {
     return { byUser: id, byActor: `user:${id}` };
   }
   if (actor.kind === 'agent') return { byUser: actor.user_id ?? `agent:${actor.id}`, byActor: `agent:${actor.id}` };
-  throw forbidden('sign in first');
+  throw forbidden('primero iniciá sesión');
 }
 
 /**
@@ -112,14 +112,14 @@ export function cardContext(db: DB, owner: string, cardId: string): CardContext 
         WHERE c.id = ?`,
     )
     .get(cardId);
-  if (!row) throw notFound('no such card');
+  if (!row) throw notFound('no existe esa tarjeta');
   if (row.empty === 1 || (row.verse_id !== null && row.status !== 'live')) {
-    throw new HttpError(409, 'that card is not studied', 'not_studied');
+    throw new HttpError(409, 'esa tarjeta no se estudia', 'not_studied');
   }
   const member = db
     .query('SELECT 1 FROM scriptorium_deck_members WHERE deck_id = ? AND user_id = ?')
     .get(row.deck_id, owner);
-  if (!member) throw forbidden('she does not study that deck');
+  if (!member) throw forbidden('no estudia ese mazo');
   return { cardId: row.id, noteId: row.note_id, deckId: row.deck_id };
 }
 

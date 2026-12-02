@@ -18,5 +18,5 @@ export async function narrateTask(db: DB, id: string, user?: string) {
 }
 export function taskAudio(db: DB, id: string, user?: string): Response {
   taskNarration(db, id, user);
-  throw notFound('make this narration first');
+  throw notFound('primero hay que armar esta narración');
 }

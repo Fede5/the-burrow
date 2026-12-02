@@ -7,7 +7,7 @@ import { badRequest } from '../../lib/http.ts';
  * read their points through this one check.
  */
 export function inkPoints(raw: unknown): [number, number][] {
-  if (!Array.isArray(raw) || raw.length === 0) throw badRequest('the drawing is malformed');
+  if (!Array.isArray(raw) || raw.length === 0) throw badRequest('el dibujo no es válido');
   return raw.map((point) => {
     if (
       !Array.isArray(point) ||

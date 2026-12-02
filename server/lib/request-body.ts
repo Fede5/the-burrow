@@ -11,7 +11,7 @@ export type BoundedBinaryBodyOptions = { format: 'binary'; maxBytes: number };
  */
 async function* binaryChunks(req: Request, bytes: number, exact = true): AsyncGenerator<Uint8Array> {
   if (!req.body) {
-    if ((exact && bytes) || req.signal.aborted) throw badRequest('The chunk did not arrive whole. Try it again.');
+    if ((exact && bytes) || req.signal.aborted) throw badRequest('El pedazo no llegó completo. Probá de nuevo.');
     return;
   }
   const reader = req.body.getReader();
@@ -20,15 +20,15 @@ async function* binaryChunks(req: Request, bytes: number, exact = true): AsyncGe
   req.signal.addEventListener('abort', abort, { once: true });
   try {
     while (true) {
-      if (req.signal.aborted) throw badRequest('The chunk did not arrive whole. Try it again.');
+      if (req.signal.aborted) throw badRequest('El pedazo no llegó completo. Probá de nuevo.');
       const next = await reader.read();
-      if (req.signal.aborted) throw badRequest('The chunk did not arrive whole. Try it again.');
+      if (req.signal.aborted) throw badRequest('El pedazo no llegó completo. Probá de nuevo.');
       if (next.done) break;
-      if (next.value.byteLength > bytes - received) throw badRequest('The chunk was larger than promised. Try it again.');
+      if (next.value.byteLength > bytes - received) throw badRequest('El pedazo era más grande de lo prometido. Probá de nuevo.');
       received += next.value.byteLength;
       yield next.value;
     }
-    if (exact && received !== bytes) throw badRequest('The chunk did not arrive whole. Try it again.');
+    if (exact && received !== bytes) throw badRequest('El pedazo no llegó completo. Probá de nuevo.');
   } finally {
     req.signal.removeEventListener('abort', abort);
     // Cancellation is advisory; a broken sender must not hold the upload lock.
@@ -51,7 +51,7 @@ export async function readRequestBody(req: Request, options: JsonBodyOptions | B
     }
     let form: FormData;
     try { form = await req.formData(); }
-    catch { throw badRequest('expected a multipart upload'); }
+    catch { throw badRequest('se esperaba una subida de archivo'); }
     for (const [key, value] of form) {
       assertWellFormedJson([key, typeof value === 'string' ? value : value.name]);
     }
@@ -62,7 +62,7 @@ export async function readRequestBody(req: Request, options: JsonBodyOptions | B
     const raw = await req.text();
     parsed = options.optional && !raw.trim() ? {} : JSON.parse(raw);
   } catch {
-    throw badRequest(options.invalidMessage ?? 'expected a JSON body');
+    throw badRequest(options.invalidMessage ?? 'se esperaba un cuerpo JSON');
   }
   assertWellFormedJson(parsed);
   return parsed;

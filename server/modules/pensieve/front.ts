@@ -62,14 +62,14 @@ export type FrontView = {
 const QUARTER = /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/;
 
 export function restTime(value: unknown, what: string): string {
-  if (typeof value !== 'string' || !QUARTER.test(value)) throw badRequest(`${what} is a time on a quarter hour, written HH:MM`);
+  if (typeof value !== 'string' || !QUARTER.test(value)) throw badRequest(`${what} es una hora en punto o en cuarto de hora, escrita HH:MM`);
   return value;
 }
 
 /** The two times, checked as a write checks them: each on a quarter hour, never the same. */
 export function restHours(from: unknown, to: unknown): { from: string; to: string } {
-  const rest = { from: restTime(from, 'when the wall rests'), to: restTime(to, 'when it wakes') };
-  if (rest.from === rest.to) throw badRequest('the wall cannot rest and wake at the same time');
+  const rest = { from: restTime(from, 'cuándo descansa la pared'), to: restTime(to, 'cuándo despierta') };
+  if (rest.from === rest.to) throw badRequest('la pared no puede descansar y despertar a la misma hora');
   return rest;
 }
 
@@ -96,7 +96,7 @@ export function panelFront(ctx: ViewCtx): FrontView | undefined {
     return {
       rest: restOf(ctx.db),
       live: motion.motionLive(ctx.db),
-      weather: { temp: 72, summary: 'Clear skies', high: 75, low: 54 },
+      weather: { temp: 72, summary: 'Cielo despejado', high: 75, low: 54 },
     };
   }
   if (ctx.ip && inNets(ctx.ip, process.env.BURROW_WALL_NETS)) {

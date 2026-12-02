@@ -14,11 +14,11 @@ import { musicPanelApi } from './wall.ts';
 export function musicPerson(ctx: Ctx): string {
   const id = ctx.actor.kind === 'user' ? ctx.actor.user.id : agentPerson(ctx.db, ctx.actor, ctx.url.searchParams.get('user'));
   const person = getUser(ctx.db, id);
-  if (!person || person.disabled_at || person.role === 'guest') throw forbidden('Music is for the family.');
+  if (!person || person.disabled_at || person.role === 'guest') throw forbidden('La música es para la familia.');
   return id;
 }
 export const music: BurrowModule = {
-  id: 'music', title: 'Music', nav: { label: 'Music', glyph: '♫', href: '/music', order: 61 }, migrations,
+  id: 'music', title: 'Música', nav: { label: 'Música', glyph: '♫', href: '/music', order: 61 }, migrations,
   routes: [
     { method: 'GET', path: '/search', scope: 'music:read', handler: async ctx => {
       const { sections, message } = await searchCatalogue(musicPerson(ctx), ctx.url.searchParams.get('q') ?? '', ctx.req.signal); return { sections, message };
@@ -57,20 +57,20 @@ export const music: BurrowModule = {
     } },
     { method: 'POST', path: '/home-speaker', scope: 'music:write', admin: true, handler: async ctx => {
       keeperPerson(ctx.db, ctx.actor); const body = await ctx.body<{ user_id: string; room: unknown }>(); const room = roomId(body?.room);
-      const user = getUser(ctx.db, body.user_id); if (!user || user.disabled_at || user.role === 'guest') throw badRequest('Choose someone in the family.');
+      const user = getUser(ctx.db, body.user_id); if (!user || user.disabled_at || user.role === 'guest') throw badRequest('Elegí a alguien de la familia.');
       ctx.db.query('INSERT INTO music_home_speakers VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET room=excluded.room').run(user.id, room);
       audit(ctx.db, ctx.actor, 'music.home-speaker', user.id, { room }); return { ok: true };
     } },
     { method: 'POST', path: '/target', scope: 'music:write', handler: async ctx => {
       const user = musicPerson(ctx); const body = await ctx.body<{ room: unknown }>(); const room = roomId(body?.room);
-      const view = await roomView(ctx.db, user); if (!view.rooms.find(r => r.id === room)?.playable) throw badRequest("Can't reach that room. Check it's plugged in, or choose another room. Ask a parent if it still needs setting up.");
+      const view = await roomView(ctx.db, user); if (!view.rooms.find(r => r.id === room)?.playable) throw badRequest("No se llega a ese cuarto. Fijate que esté enchufado, o elegí otro. Si todavía falta configurarlo, pedile a un adulto.");
       ctx.db.query('INSERT INTO music_last_room VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET room=excluded.room').run(user, room);
       audit(ctx.db, ctx.actor, 'music.target', null, { room }); return { ok: true };
     } },
     { method: 'GET', path: '/favorites', scope: 'music:read', handler: ctx => ({ favorites: personalItems(ctx.db, 'music_hearts', musicPerson(ctx)) }) },
     { method: 'POST', path: '/favorites', scope: 'music:write', handler: async ctx => {
       const user = musicPerson(ctx); const body = await ctx.body<{ item: unknown; saved: unknown }>();
-      const item = musicItem(body?.item); if (typeof body.saved !== 'boolean') throw badRequest('Choose Save or Unsave for this favorite.');
+      const item = musicItem(body?.item); if (typeof body.saved !== 'boolean') throw badRequest('Elegí Guardar o Quitar para este favorito.');
       ctx.db.transaction(() => {
         if (body.saved) ctx.db.query('INSERT INTO music_hearts VALUES(?,?,?,?) ON CONFLICT(user_id,spotify_id) DO UPDATE SET item=excluded.item,at=excluded.at').run(user, item.id, JSON.stringify(item), new Date().toISOString());
         else ctx.db.query('DELETE FROM music_hearts WHERE user_id=? AND spotify_id=?').run(user, item.id);

@@ -84,12 +84,12 @@ export function firstName(name: string): string {
  * once; at most eight. Throws a 400 that says which rule a name broke.
  */
 export function cleanNames(raw: unknown): string[] {
-  if (!Array.isArray(raw)) throw badRequest('Send { names }: a list of the names this person goes by.');
+  if (!Array.isArray(raw)) throw badRequest('Mandá { names }: la lista de nombres con los que se conoce a esta persona.');
   const out: string[] = [];
   const seen = new Set<string>();
   for (const value of raw) {
-    if (typeof value !== 'string') throw badRequest('Each name must be words.');
-    if (hasLineBreak(value)) throw badRequest('Each name is one line.');
+    if (typeof value !== 'string') throw badRequest('Cada nombre tiene que ser texto.');
+    if (hasLineBreak(value)) throw badRequest('Cada nombre va en una sola línea.');
     const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
     if (!name) continue;
     if (name.length > MAX_NAME) throw badRequest(`"${name.slice(0, MAX_NAME)}..." is longer than ${MAX_NAME} letters.`);
@@ -99,7 +99,7 @@ export function cleanNames(raw: unknown): string[] {
     seen.add(fold(name));
     out.push(name);
   }
-  if (out.length > MAX_NAMES) throw badRequest(`One person can go by at most ${MAX_NAMES} names.`);
+  if (out.length > MAX_NAMES) throw badRequest(`Una persona puede tener como máximo ${MAX_NAMES} nombres.`);
   return out;
 }
 
@@ -199,7 +199,7 @@ export function facesPanelApi({ db, req, ip, method, subPath }: PanelApiCtx): Pa
   if (!inNets(ip, process.env.BURROW_WALL_NETS)) return null;
   const member = familyPerson(db, match[1]);
   const face = member ? knownFace(db, faceRows(db).get(member.id)?.personId ?? null) : null;
-  if (!face) throw notFound('no such face');
+  if (!face) throw notFound('no existe esa cara');
   return faceResponse(db, face, req.signal);
 }
 
@@ -248,7 +248,7 @@ function facesPage(db: DB, viewerId: string): FacesPage {
 
 function target(ctx: Ctx): { id: string; name: string } {
   const member = familyPerson(ctx.db, ctx.params.id);
-  if (!member) throw notFound('no such person in the family');
+  if (!member) throw notFound('no existe esa persona en la familia');
   return member;
 }
 
@@ -271,7 +271,7 @@ export const ROUTES: Route[] = [
     let personId: string | null = null;
     if (wanted !== null) {
       personId = uuid(wanted);
-      if (!personId || !knownPerson(ctx.db, personId, null)) throw badRequest('Choose a face the photo library knows.');
+      if (!personId || !knownPerson(ctx.db, personId, null)) throw badRequest('Elegí una cara que conozca la biblioteca de fotos.');
     }
     ctx.db.transaction(() => {
       write(ctx.db, member.id, personId, faceRows(ctx.db).get(member.id)?.names ?? []);
@@ -283,7 +283,7 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: '/faces/:id/names', scope: 'pensieve:write', admin: true, handler: async ctx => {
     const viewer = requireParent(ctx);
     const member = target(ctx);
-    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Send { names }: a list of the names this person goes by.'));
+    const names = cleanNames(bodyOf(await ctx.body<unknown>(), 'names', 'Mandá { names }: la lista de nombres con los que se conoce a esta persona.'));
     ctx.db.transaction(() => {
       const effective = namesOf({ ...member, username: null }, names);
       for (const name of effective) {

@@ -86,12 +86,12 @@ for (const advance of [false, true]) test(`an album-add confirmation survives th
 test('Music refusal wording gives a child a next step without registry or payload jargon', async () => {
   const f = houseFixture(); await f.client.start(); configureHomeAssistant(f.client); const { app, call } = musicApp();
   try {
-    expect((await call('/favorites', { item, saved: 'yes' }, 'nora', 400)).message).toBe('Choose Save or Unsave for this favorite.');
-    expect((await call('/group', { room: f.sonos[0], ungroup: 'yes' }, 'nora', 400)).message).toBe('Choose Group or Ungroup.');
+    expect((await call('/favorites', { item, saved: 'yes' }, 'nora', 400)).message).toBe('Elegí Guardar o Quitar para este favorito.');
+    expect((await call('/group', { room: f.sonos[0], ungroup: 'yes' }, 'nora', 400)).message).toBe('Elegí Agrupar o Desagrupar.');
     await f.client.musicPlayers(); f.refuseRegistries();
     for (let i = 0; i < 31; i++) f.tick();
     for (const [path, body] of [['/rooms', undefined], ['/play', { room: f.sonos[0], item }], ['/group', { room: f.sonos[0], rooms: [f.sonos[0], f.sonos[4]] }], ['/control', { room: f.sonos[0], action: 'pause' }]] as const) {
-      expect((await call(path, body, 'nora', 503)).message).toBe('The speakers could not be paired. Ask a parent to check the house connection.');
+      expect((await call(path, body, 'nora', 503)).message).toBe('No se pudieron emparejar los parlantes. Pedile a un adulto que revise la conexión de la casa.');
     }
     expect(f.calls).toHaveLength(0);
   } finally { app.db.close(); f.client.stop(); }
@@ -110,7 +110,7 @@ for (const enqueue of ['next', 'add'] as const) test(`${enqueue} asks for anothe
       const result = await call('/play', request, 'nora');
       if (type === 'track') expect(result.outcome).toBe('confirmed');
       else {
-        expect(result).toMatchObject({ outcome: 'takeover', question: { action: 'add', requested: 'Jesus Loves', rooms: ['Kitchen'], people: [{ name: 'Leo', title: 'Fixture song' }] } });
+        expect(result).toMatchObject({ outcome: 'takeover', question: { action: 'add', requested: 'Jesus Loves', rooms: ['Cocina'], people: [{ name: 'Leo', title: 'Fixture song' }] } });
         expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(count);
         expect((await call('/play', { ...request, confirmation: result.confirmation }, 'nora')).outcome).toBe('confirmed');
       }
@@ -133,8 +133,8 @@ for (const enqueue of ['next', 'add'] as const) test(`grouped ${enqueue} collect
     expect((await call('/play', { room: rooms[0], item }, 'leo')).outcome).toBe('confirmed'); f.tick();
     const request = { room: rooms[0], item: { ...item, type: 'album', id: 'spotify:album:1234567890123456789012', title: 'Jesus Loves' }, enqueue };
     const prompt = await call('/play', request, 'nora');
-    expect(prompt.question).toMatchObject({ action: 'add', rooms: ['Kitchen', 'Playroom'], people: [{ room: 'Kitchen', name: 'Leo' }, { room: 'Playroom', name: 'Leo' }] });
-    expect(prompt.question.grouped_message).toContain('added'); expect(prompt.question.grouped_message).not.toContain('switch');
+    expect(prompt.question).toMatchObject({ action: 'add', rooms: ['Cocina', 'Sala de juegos'], people: [{ room: 'Cocina', name: 'Leo' }, { room: 'Sala de juegos', name: 'Leo' }] });
+    expect(prompt.question.grouped_message).toContain('agrega'); expect(prompt.question.grouped_message).not.toContain('switch');
     expect((await call('/play', { ...request, confirmation: prompt.confirmation }, 'nora')).outcome).toBe('confirmed');
     expect((await call('/play', { room: rooms[0], item }, 'nora')).question.people.map((p: any) => p.name)).toEqual(['Leo', 'Leo']);
   } finally { app.db.close(); f.client.stop(); }
@@ -148,7 +148,7 @@ for (const enqueue of ['next', 'add'] as const) test(`Spotify-app ${enqueue} ask
   try {
     const request = { room, item: { ...item, type: 'playlist', id: 'library://playlist/16' }, enqueue };
     const prompt = await call('/play', request);
-    expect(prompt).toMatchObject({ outcome: 'takeover', question: { action: 'add', people: [{ name: 'someone', title: 'Outside Spotify song' }] } });
+    expect(prompt).toMatchObject({ outcome: 'takeover', question: { action: 'add', people: [{ name: 'alguien', title: 'Outside Spotify song' }] } });
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(0);
     expect((await call('/play', { ...request, confirmation: prompt.confirmation })).outcome).toBe('confirmed');
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(1);
@@ -194,7 +194,7 @@ for (const change of ['replace', 'regroup', 'outside', 'person', 'item', 'consum
     const count = f.calls.filter(c => c.path.endsWith('/play_media') || c.path.endsWith('/join')).length;
     const result = await call('/play', { ...body, item: change === 'item' ? { ...body.item, title: 'Changed request' } : body.item, confirmation: prompt.confirmation }, change === 'person' ? 'eli' : 'nora');
     expect(result.outcome).toBe('takeover');
-    if (change === 'outside') expect(result.question.people[0].name).toBe('someone');
+    if (change === 'outside') expect(result.question.people[0].name).toBe('alguien');
     expect(f.calls.filter(c => c.path.endsWith('/play_media') || c.path.endsWith('/join'))).toHaveLength(count);
   } finally { app.db.close(); f.client.stop(); }
 });

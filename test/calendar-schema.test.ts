@@ -116,9 +116,9 @@ describe('The Calendar registers, and unregisters, cleanly', () => {
 
     expect(MODULES.filter(({ id }) => id === 'calendar')).toEqual([calendar]);
     expect(calendar.id).toBe('calendar');
-    expect(calendar.title).toBe('The Calendar');
+    expect(calendar.title).toBe('Calendario');
     expect(calendar.nav).toEqual({
-      label: 'The Calendar',
+      label: 'Calendario',
       glyph: '🗓',
       href: '/calendar',
       order: 18,
@@ -304,7 +304,7 @@ describe('an unconfigured Calendar is honest, not broken', () => {
     expect(today.pill.kind).toBe('unknown');
     // No label set, so the pill falls back to the bound person's own NAME —
     // never to `alex`, which would put a login on a wall panel.
-    expect(today.pill.text).toBe('Not sure about Alex — not connected');
+    expect(today.pill.text).toBe('No se sabe de Alex — sin conectar');
     expect(today.pill.text).not.toContain('alex');
     expect(today.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -320,10 +320,10 @@ describe('an unconfigured Calendar is honest, not broken', () => {
       .fetch(new Request('http://burrow.local/api/m/calendar/today', { headers: { cookie } }))
       .then((res) => res.json());
     expect(today.pill.label).toBe('Dad');
-    expect(today.pill.text).toBe('Not sure about Dad — not connected');
+    expect(today.pill.text).toBe('No se sabe de Dad — sin conectar');
     expect(today.feeds.map((feed: { label: string }) => feed.label)).toEqual([
-      'Family',
-      'Dad · work',
+      'Familia',
+      'Dad · trabajo',
     ]);
 
     app.db.close();
@@ -594,7 +594,7 @@ describe('seeding a feed twice is harmless', () => {
     expect(rows.map(({ id }) => id)).toEqual(['family', 'work']);
     // Audit the audit: the race really happened — the competing writer's row is
     // the one that lives, and seeding's own UPDATE then brings it into line.
-    expect(rows.map(({ label }) => label)).toEqual(['Family', 'Alex · work']);
+    expect(rows.map(({ label }) => label)).toEqual(['Familia', 'Alex · trabajo']);
     db.close();
   });
 

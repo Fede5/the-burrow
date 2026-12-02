@@ -185,7 +185,7 @@ describe("every keeper scope is named on the Keeper's desk", () => {
     const keeperOptions = options.filter((option) => option.scope.endsWith(':keeper'));
     expect(keeperOptions.length).toBe(MODULES.length);
     expect(
-      keeperOptions.filter((option) => !option.label.includes('acts for a Keeper')),
+      keeperOptions.filter((option) => !option.label.includes('actúa por un Keeper')),
     ).toEqual([]);
     app.db.close();
   });

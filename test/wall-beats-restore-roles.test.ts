@@ -86,7 +86,7 @@ describe('a beats row whose person changed role since it was written restores as
 describe("a dinner line can never be read back as the export's own marker (#7)", () => {
   test('a dish holding "<!--" is refused when it is typed or said, in words', () => {
     for (const dish of ['<!-- grocery-dinner:abc -->', '<!--', 'Soup <!-- and bread']) {
-      expect(() => dishText(dish), dish).toThrow(/words only/);
+      expect(() => dishText(dish), dish).toThrow(/solo en palabras/);
     }
     expect(dishText('Soup < bread -- and !')).toBe('Soup < bread -- and !');
   });

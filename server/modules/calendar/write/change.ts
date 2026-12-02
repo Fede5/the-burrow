@@ -84,11 +84,11 @@ export async function openEdit(db: DB, payloadId: string, editor: Editor, op: 'c
   const id = rawWallId(payloadId);
   const row = wallRow(db, id);
   if (row?.state === 'removed') {
-    return op === 'remove' ? answerEdit(200, 'removed', id, 'Already removed.') : answerEdit(409, 'gone', id, 'This event was removed.');
+    return op === 'remove' ? answerEdit(200, 'removed', id, 'Ya estaba borrado.') : answerEdit(409, 'gone', id, 'Este evento se borró.');
   }
-  if (row?.state !== 'saved') throw forbidden('the wall changes only events it added and saved');
+  if (row?.state !== 'saved') throw forbidden('la pared solo cambia eventos que ella agregó y guardó');
   if (row.added_by !== editor.userId && !editor.parent) {
-    throw forbidden('only the person who added it, or a parent, can change or remove it');
+    throw forbidden('solo quien lo agregó, o un adulto, puede cambiarlo o borrarlo');
   }
   const why = whyNot(db, Date.now());
   if (why && why.outcome !== 'cap') {
@@ -100,8 +100,8 @@ export async function openEdit(db: DB, payloadId: string, editor: Editor, op: 'c
     if (!local) {
       markGone(db, id, editor, action);
       return op === 'remove'
-        ? answerEdit(200, 'removed', id, 'It was already gone from the calendar.')
-        : answerEdit(200, 'gone', id, 'It is already gone from the calendar.');
+        ? answerEdit(200, 'removed', id, 'Ya no estaba en el calendario.')
+        : answerEdit(200, 'gone', id, 'Ya no está en el calendario.');
     }
     return { id, token: 'standalone', etag: 'standalone' };
   }
@@ -112,29 +112,29 @@ export async function openEdit(db: DB, payloadId: string, editor: Editor, op: 'c
     reply = await getWallEvent(db, token, id);
   } catch (error) {
     if (!(error instanceof WallRefusal || error instanceof LostAnswer)) throw error;
-    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google did not answer, so nothing changed. Try again in a minute.');
+    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google no respondió, así que no cambió nada. Probá de nuevo en un minuto.');
   }
   const body = reply.body;
   if (reply.status === 404 || reply.status === 410 || (reply.status === 200 && body.status === 'cancelled')) {
     markGone(db, id, editor, action);
     return op === 'remove'
-      ? answerEdit(200, 'removed', id, 'It was already gone from the calendar.')
-      : answerEdit(200, 'gone', id, 'It is already gone from the calendar.');
+      ? answerEdit(200, 'removed', id, 'Ya no estaba en el calendario.')
+      : answerEdit(200, 'gone', id, 'Ya no está en el calendario.');
   }
   if (reply.status !== 200) {
-    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google did not answer, so nothing changed. Try again in a minute.');
+    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google no respondió, así que no cambió nada. Probá de nuevo en un minuto.');
   }
   if (!ownedByWall(body, id)) {
     db.transaction(() => refusedAudit(db, editor, action, id, 'not_ours')).immediate();
-    return answerEdit(403, op === 'change' ? 'not_changed' : 'not_removed', id, "That event does not carry the wall's mark, so the wall leaves it alone.");
+    return answerEdit(403, op === 'change' ? 'not_changed' : 'not_removed', id, "Ese evento no tiene la marca de la pared, así que la pared no lo toca.");
   }
   const attendees = body.attendees;
   if (body.recurrence !== undefined || body.recurringEventId !== undefined || (Array.isArray(attendees) && attendees.length > 0)) {
     db.transaction(() => refusedAudit(db, editor, action, id, 'repeating_or_guests')).immediate();
-    return answerEdit(409, op === 'change' ? 'not_changed' : 'not_removed', id, 'It became a repeating event or has guests. Change it on a phone.');
+    return answerEdit(409, op === 'change' ? 'not_changed' : 'not_removed', id, 'Pasó a ser un evento repetido o tiene invitados. Cambialo desde el celular.');
   }
   if (typeof body.etag !== 'string' || body.etag === '') {
-    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google did not say which version this is, so nothing changed.');
+    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google no dijo qué versión es, así que no cambió nada.');
   }
   return { id, token, etag: body.etag };
 }
@@ -144,7 +144,7 @@ export function editGate(db: DB): () => void {
   return () => {
     const why = whyNot(db, Date.now());
     if (why && why.outcome !== 'cap') throw new WallRefusal('refused', why.words, true);
-    if (writerStatus(db).state !== 'ready') throw new WallRefusal('refused', "the wall's account is not ready", true);
+    if (writerStatus(db).state !== 'ready') throw new WallRefusal('refused', "la cuenta de la pared no está lista", true);
   };
 }
 
@@ -152,7 +152,7 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
   const opened = await openEdit(db, payloadId, editor, 'change');
   if ('status' in opened) return opened;
   const { id, token, etag } = opened;
-  if (wallRow(db, id)?.state === 'removed') return answerEdit(409, 'gone', id, 'This event was removed.');
+  if (wallRow(db, id)?.state === 'removed') return answerEdit(409, 'gone', id, 'Este evento se borró.');
   const seq = startEdit(db, id, 'change');
   let closed = false;
   const finish = (outcome: 'done' | 'refused' | 'not_sure', auditOutcome: string, row?: EventRow): EditAnswer | null => db.transaction(() => {
@@ -165,13 +165,13 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
         finishEdit(db, seq, 'refused');
         closed = true;
         audit(db, editor.actor, 'calendar.wall.change', id, { via: 'wall', outcome: 'gone' });
-        return answerEdit(409, 'gone', id, 'This event was removed.');
+        return answerEdit(409, 'gone', id, 'Este evento se borró.');
       }
       if (newerDone?.op === 'change') {
         finishEdit(db, seq, 'refused');
         closed = true;
         audit(db, editor.actor, 'calendar.wall.change', id, { via: 'wall', outcome: 'superseded' });
-        return answerEdit(200, 'not_changed', id, 'It changed while saving. Look again.');
+        return answerEdit(200, 'not_changed', id, 'Cambió mientras se guardaba. Mirá de nuevo.');
       }
       writeMirrorRow(db, row);
     }
@@ -197,7 +197,7 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
       };
       const guard = finish('done', 'changed', localRow);
       if (guard) return guard;
-      return answerEdit(200, 'changed', id, 'Changed on the family calendar.', wallEventOf(db, localRow));
+      return answerEdit(200, 'changed', id, 'Cambiado en el calendario familiar.', wallEventOf(db, localRow));
     }
     let reply: Reply | null = null;
     try {
@@ -205,7 +205,7 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
     } catch (error) {
       if (error instanceof WallRefusal) {
         finish('refused', 'not_changed');
-        return answerEdit(200, 'not_changed', id, `Not changed. ${error.message}`);
+        return answerEdit(200, 'not_changed', id, `No se cambió. ${error.message}`);
       }
       if (!(error instanceof LostAnswer)) throw error;
     }
@@ -214,16 +214,16 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
       if (row) {
         const guard = finish('done', 'changed', row);
         if (guard) return guard;
-        return answerEdit(200, 'changed', id, 'Changed on the family calendar.', wallEventOf(db, row));
+        return answerEdit(200, 'changed', id, 'Cambiado en el calendario familiar.', wallEventOf(db, row));
       }
       if (reply.status === 412) {
         finish('refused', 'changed_on_phone');
-        return answerEdit(200, 'not_changed', id, 'It changed on a phone. Look again.');
+        return answerEdit(200, 'not_changed', id, 'Se cambió desde un celular. Mirá de nuevo.');
       }
       if (reply.status >= 400 && reply.status < 500) {
         if (reply.status === 401) dropToken();
         finish('refused', 'not_changed');
-        return answerEdit(200, 'not_changed', id, 'Not changed. Google said no.');
+        return answerEdit(200, 'not_changed', id, 'No se cambió. Google dijo que no.');
       }
     }
     // No answer, or one that proves nothing: one get, compared with what was asked (askedRow, add.ts).
@@ -232,13 +232,13 @@ export async function changeEvent(db: DB, payloadId: string, fields: EventFields
       if (row && sameAsAsked(row, askedRow(fields))) {
         const guard = finish('done', 'changed', row);
         if (guard) return guard;
-        return answerEdit(200, 'changed', id, 'Changed on the family calendar.', wallEventOf(db, row));
+        return answerEdit(200, 'changed', id, 'Cambiado en el calendario familiar.', wallEventOf(db, row));
       }
     } catch (error) {
       if (!(error instanceof LostAnswer || error instanceof WallRefusal)) throw error;
     }
     finish('not_sure', 'not_sure');
-    return answerEdit(202, 'not_sure', id, 'Not sure it changed. Look again in a minute.');
+    return answerEdit(202, 'not_sure', id, 'No se sabe si cambió. Mirá de nuevo en un minuto.');
   } finally {
     if (!closed) {
       try {

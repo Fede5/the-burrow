@@ -45,15 +45,15 @@ export function itemFields(b: Record<string, unknown>, partial: boolean): Partia
     throw badRequest(partial ? 'change the name, the picture or the price' : 'send a name, a picture and a price');
   const out: Partial<Omit<ShopItem, 'id'>> = {};
   if ('name' in b) {
-    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) throw badRequest('a name of up to 60 letters');
+    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) throw badRequest('un nombre de hasta 60 letras');
     out.name = b.name.trim();
   }
   if ('picture' in b) {
-    if (!isShopPicture(b.picture)) throw badRequest('choose a picture from the painted set');
+    if (!isShopPicture(b.picture)) throw badRequest('elegí un dibujo del juego pintado');
     out.picture = b.picture;
   }
   if ('price' in b) {
-    if (typeof b.price !== 'number' || !Number.isInteger(b.price) || b.price < 1 || b.price > SHOP_MOST_PRICE) throw badRequest(`a whole price from 1 to ${SHOP_MOST_PRICE}`);
+    if (typeof b.price !== 'number' || !Number.isInteger(b.price) || b.price < 1 || b.price > SHOP_MOST_PRICE) throw badRequest(`un precio entero de 1 a ${SHOP_MOST_PRICE}`);
     out.price = b.price;
   }
   return out;
@@ -67,7 +67,7 @@ export function addItem(db: DB, fields: Omit<ShopItem, 'id'>): ShopItem {
 
 export function changeItem(db: DB, id: string, fields: Partial<Omit<ShopItem, 'id'>>): ShopItem {
   const old = itemRow(db, id);
-  if (!old || old.archived_at) throw notFound('that is not in the shop');
+  if (!old || old.archived_at) throw notFound('eso no está en la tienda');
   const next = { ...old, ...fields };
   db.query('UPDATE tasks_koin_items SET name = ?, picture = ?, price = ?, updated_at = ? WHERE id = ?').run(next.name, next.picture, next.price, now(), id);
   return { id, name: next.name, picture: next.picture, price: next.price };
@@ -76,7 +76,7 @@ export function changeItem(db: DB, id: string, fields: Partial<Omit<ShopItem, 'i
 /** Out of the shop: kept, because a request names it; a request already waiting for it can still be answered. */
 export function takeOutItem(db: DB, id: string): void {
   const old = itemRow(db, id);
-  if (!old) throw notFound('that is not in the shop');
+  if (!old) throw notFound('eso no está en la tienda');
   if (!old.archived_at) db.query('UPDATE tasks_koin_items SET archived_at = ?, updated_at = ? WHERE id = ?').run(now(), now(), id);
 }
 
@@ -145,7 +145,7 @@ export type AskAnswer =
 export function askForItem(db: DB, r: { user: string; item_id: string; key: string; price: number; name?: string; actor: string }): AskAnswer {
   const earlier = db.query<{ seq: number; user_id: string; kind: string; item_id: string | null }, [string]>('SELECT seq, user_id, kind, item_id FROM tasks_koin WHERE request_key = ?').get(r.key);
   if (earlier) {
-    if (earlier.user_id !== r.user || earlier.kind !== 'hold' || earlier.item_id !== r.item_id) throw new HttpError(409, 'that request was already sent for something else', 'key_reused');
+    if (earlier.user_id !== r.user || earlier.kind !== 'hold' || earlier.item_id !== r.item_id) throw new HttpError(409, 'ese pedido ya se mandó para otra cosa', 'key_reused');
     return { state: 'already', seq: earlier.seq, balance: balanceOf(db, r.user) };
   }
   const item = itemRow(db, r.item_id), balance = balanceOf(db, r.user);
@@ -172,7 +172,7 @@ export type AnswerResult = { state: 'done'; outcome: Outcome; user_id: string } 
 /** A parent's yes or no to one request (see the file's head). `by` is that parent; the phone gate has already run. */
 export function answerRequest(db: DB, seq: number, yes: boolean, r: { by: string; actor: string }): AnswerResult {
   const hold = db.query<Hold, [number]>("SELECT seq, user_id, amount, item_id, item_name, at FROM tasks_koin WHERE seq = ? AND kind = 'hold'").get(seq);
-  if (!hold) throw notFound('no such request');
+  if (!hold) throw notFound('no existe ese pedido');
   const already = (): AnswerResult => {
     const answer = answerOf(db, seq)!;
     // guests: filtered by helper: the name of the parent who answered first goes through nameFor for the parent answering now

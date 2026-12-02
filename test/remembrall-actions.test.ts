@@ -147,16 +147,16 @@ describe('ISC-28 · the More menu offers Anki\'s four card actions under Anki\'s
     ]);
   });
 
-  test('an action on a card she does not study, or no card at all, is refused and writes nothing', () => {
+  test('an action on a card she no estudia, or no card at all, is refused and writes nothing', () => {
     const { db, deckId } = house();
     const noon = at('2026-04-06', '12:00:00');
     const other = makeDeck(db, { name: 'Not hers', members: [ALEX] });
     const [mine] = makeNote(db, { deckId, kind: 'basic', place: 0 }).cards;
     const [theirs] = makeNote(db, { deckId: other, kind: 'basic', place: 0 }).cards;
-    expect(() => act(db, theirs!, 'bury', noon)).toThrow('does not study');
-    expect(() => act(db, 'no-such-card', 'bury', noon)).toThrow('no such card');
+    expect(() => act(db, theirs!, 'bury', noon)).toThrow('no estudia');
+    expect(() => act(db, 'no-such-card', 'bury', noon)).toThrow('no existe esa tarjeta');
     expect(() => cardAction(db, { owner: MAYA, cardId: mine!, action: 'explode' as 'bury', presser: own(MAYA), clock: noon })).toThrow(
-      'no such card action',
+      'no existe esa tarjeta action',
     );
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_actions').get()!.n).toBe(0);
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_card_state').get()!.n).toBe(0);

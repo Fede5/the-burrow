@@ -6,7 +6,7 @@ import type {
   CalendarFeedState,
 } from '../server/modules/calendar/types.ts';
 
-const NOW = Date.parse('2026-08-29T19:00:00Z'); // 2:00 PM CDT
+const NOW = Date.parse('2026-08-29T19:00:00Z'); // 14:00 CDT
 
 function feed(overrides: Partial<CalendarFeed> = {}): CalendarFeed {
   return {
@@ -66,8 +66,8 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
       kind: 'busy',
       label: 'Dad',
       until: '2026-08-29T19:30:00.000Z',
-      until_label: '2:30 PM',
-      text: 'Dad is busy until 2:30 PM',
+      until_label: '14:30',
+      text: 'Dad está ocupado hasta las 14:30',
     });
   });
 
@@ -80,7 +80,7 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
     ]);
     expect(result.kind).toBe('busy');
     expect(result.until).toBe('2026-08-29T20:45:00.000Z');
-    expect(result.text).toBe('Dad is busy until 3:45 PM');
+    expect(result.text).toBe('Dad está ocupado hasta las 15:45');
   });
 
   test('nothing covering now is free, even with a full day around it', () => {
@@ -93,7 +93,7 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
       label: 'Dad',
       until: null,
       until_label: null,
-      text: 'Dad is free',
+      text: 'Dad está libre',
     });
   });
 
@@ -113,7 +113,7 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
       label: 'Dad',
       until: null,
       until_label: null,
-      text: 'Dad is free',
+      text: 'Dad está libre',
     });
     // With a real meeting alongside it, the meeting alone decides the end.
     const both = pill([
@@ -138,7 +138,7 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
       );
       expect({ state, kind: result.kind }).toEqual({ state, kind: 'unknown' });
       expect(result.until).toBeNull();
-      expect(result.text).toBe('Not sure about Dad — last checked 1:59 PM');
+      expect(result.text).toBe('No se sabe de Dad — última revisión 13:59');
     }
   });
 
@@ -149,15 +149,15 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
       label: 'Dad',
       until: null,
       until_label: null,
-      text: 'Not sure about Dad — not connected',
+      text: 'No se sabe de Dad — sin conectar',
     });
     // And so does a Burrow with no work feed row at all.
-    expect(pill([], null).text).toBe('Not sure about Dad — not connected');
+    expect(pill([], null).text).toBe('No se sabe de Dad — sin conectar');
   });
 
   test('a CONNECTED but stale feed is unknown, never a confident "free"', () => {
     // The failure this exists to prevent: a mirror that stopped at 9:40 and
-    // cheerfully reports 'Dad is free' at 3pm is worse than no pill at all.
+    // cheerfully reports 'Dad está libre' at 3pm is worse than no pill at all.
     const justInside = feed({
       last_synced_at: new Date(NOW - STALE_AFTER_MS + 1000).toISOString(),
     });
@@ -167,7 +167,7 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
     expect(STALE_AFTER_MS).toBe(2 * 60 * 60 * 1000);
     expect(pill([], justInside).kind).toBe('free');
     expect(pill([], justOutside).kind).toBe('unknown');
-    expect(pill([], justOutside).text).toBe('Not sure about Dad — last checked 11:59 AM');
+    expect(pill([], justOutside).text).toBe('No se sabe de Dad — última revisión 11:59');
   });
 
   test('a garbled instant is unknown-shaped rather than a crash', () => {
@@ -178,6 +178,6 @@ describe('the pill answers "is Dad busy?" — or says it does not know', () => {
     // view down. It now reads exactly like never having synced.
     const garbled = pill([], feed({ last_synced_at: 'not-a-date' }));
     expect(garbled.kind).toBe('unknown');
-    expect(garbled.text).toBe('Not sure about Dad — not connected');
+    expect(garbled.text).toBe('No se sabe de Dad — sin conectar');
   });
 });
