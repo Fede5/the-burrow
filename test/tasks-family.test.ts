@@ -156,16 +156,16 @@ test('family cards render names, labelled part states, streaks, open work and ho
   let html = render();
   expect(html.match(/class="card tasks-family-card"/g)).toHaveLength(4);
   for (const girl of family.lists) expect(html).toContain(girl.name);
-  expect(html).toContain('Hábitos'); expect(html).toContain('Zonas'); expect(html).toContain('Open');
-  expect(html).toContain('Morning'); expect(html).toContain('Evening');
-  expect(html).toContain('day streak'); expect(html).toContain('□'); expect(html).toContain('✓');
-  expect(html).toContain('✓ All done today'); expect(html).toContain('Nothing due today');
+  expect(html).toContain('Hábitos'); expect(html).toContain('Zonas'); expect(html).toContain('Abrir');
+  expect(html).toContain('Mañana'); expect(html).toContain('Noche');
+  expect(html).toContain('racha de'); expect(html).toContain('□'); expect(html).toContain('✓');
+  expect(html).toContain('✓ Todo listo por hoy'); expect(html).toContain('Hoy no hay nada para hacer');
   expect(html).toContain(`/tasks/keeper?user=${userId('Nora')}`);
-  expect(html).not.toMatch(/type="checkbox"|Send back|Pardon|Add a task/);
+  expect(html).not.toMatch(/type="checkbox"|Devolver|Perdonar|Agregar una tarea/);
   setSystemTime(new Date(instantOf('2026-10-24', '18:00:00')));
   await call('Sam', '/api/m/tasks/send-backs', 'POST', { task_id: 'task_seed_bed', user_id: userId('Maya'), part: 'morning' });
   Object.assign(family, await payload(call)); html = render();
-  expect(html).toContain('↩'); expect(html).toContain('sent back');
+  expect(html).toContain('↩'); expect(html).toContain('devuelta');
 });
 
 test('family lists include a parent when they have tasks due today, after the four kids, and TaskParent ticks today items', async () => {
@@ -191,6 +191,6 @@ test('family lists include a parent when they have tasks due today, after the fo
     onPick: () => {}, onDay: () => {}, onEdit: () => {}, onAdd: () => {}, onRecord: () => {}, onSendBack: () => {},
     onPin: async () => {}, onRead: () => {}, onMark: (item) => marked.push(item.id),
   }));
-  expect(parentHtml).toContain('aria-label="Tick Review house budget · En cualquier momento de hoy"');
+  expect(parentHtml).toContain('aria-label="Tildar Review house budget · En cualquier momento de hoy"');
   expect(marked).toEqual([]);
 });
