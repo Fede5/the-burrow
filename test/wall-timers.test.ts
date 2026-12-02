@@ -226,8 +226,8 @@ describe('ISC-112: the "Timer set" card', () => {
     ticking(r, 't1', 'pasta', 600);
     const html = layer(r.timers.state());
     expect(html).toContain('data-timers="pop"');
-    expect(html).toContain('Timer set');
-    expect(html).toContain('Pasta timer');
+    expect(html).toContain('Temporizador listo');
+    expect(html).toContain('Temporizador de pasta');
     expect(html).toContain('10:00');
     r.clock.advance(TIMER_TIMING.setCardMs - 1);
     expect(layer(r.timers.state())).toContain('data-timers="pop"');
@@ -271,7 +271,7 @@ describe('ISC-113 to ISC-115: the pills in the header', () => {
     expect(html).toMatch(/--p:23/);
     const now = new Date('2026-11-21T20:34:10Z');
     const header = renderToStaticMarkup(createElement(TimersShow, { state: st }, createElement(WallHeader, { now, lost: null })));
-    const word = header.indexOf('THE BURROW');
+    const word = header.indexOf('LA MADRIGUERA');
     const pill = header.indexOf('data-timers="pill"');
     const clock = header.indexOf('wall-clock');
     expect(word).toBeGreaterThanOrEqual(0);
@@ -354,13 +354,13 @@ describe('ISC-113 to ISC-115: the pills in the header', () => {
     const fit = (room: number, list = timers) => fitPills(list, (plan) => width(plan) <= room);
     const two = fit(900);
     expect(two.pills.map((t) => t.id)).toEqual(['d', 'b']);
-    expect(two.moreLabel).toBe('+2 more');
+    expect(two.moreLabel).toBe('+2 más');
     const one = fit(800);
     expect(one.pills.map((t) => t.id)).toEqual(['d']);
-    expect(one.moreLabel).toBe('+3 more');
+    expect(one.moreLabel).toBe('+3 más');
     const none = fit(400);
     expect(none.pills).toEqual([]);
-    expect(none.moreLabel).toBe('4 timers');
+    expect(none.moreLabel).toBe('4 temporizadores');
     expect(fit(100_000).pills.length).toBe(TIMER_PILLS_MAX);
     expect(TIMER_PILLS_MAX).toBe(2);
     const alone = fit(400, timers.slice(0, 1));
@@ -380,12 +380,12 @@ describe('ISC-113 to ISC-115: the pills in the header', () => {
     expect(rule('.wall-timer-pills')).toMatch(/min-width: 0;/);
     // The date shortens while timers show.
     const now = new Date('2026-11-21T20:34:10Z');
-    expect(houseShortDate(now)).toBe('Sat 21 Nov');
+    expect(houseShortDate(now)).toBe('sáb 21 nov');
     const header = renderToStaticMarkup(createElement(TimersShow, { state: r.timers.state() }, createElement(WallHeader, { now, lost: null })));
-    expect(header).toContain('Sat 21 Nov');
+    expect(header).toContain('sáb 21 nov');
     expect(header).not.toContain('Saturday 21 November');
     const quiet = renderToStaticMarkup(createElement(WallHeader, { now, lost: null }));
-    expect(quiet).toContain('Saturday 21 November');
+    expect(quiet).toContain('Sábado 21 de noviembre');
     expect(quiet).not.toContain('wall-timer-pills');
   });
 });
@@ -397,27 +397,27 @@ describe('ISC-116: a timer with no name', () => {
     const r = rig();
     ticking(r, 'u', '', 2700);
     const st = r.timers.state();
-    expect(timerLabel(st.timers[0]!)).toBe('45 minute timer');
-    expect(layer(st)).toContain('45 minute timer');
+    expect(timerLabel(st.timers[0]!)).toBe('Temporizador de 45 minutos');
+    expect(layer(st)).toContain('Temporizador de 45 minutos');
     expect(pills(st)).toContain('45 min');
     r.timers.openList();
-    expect(layer(r.timers.state())).toContain('45 minute timer');
+    expect(layer(r.timers.state())).toContain('Temporizador de 45 minutos');
     ringing(r, 'u', '', 2700);
-    expect(layer(r.timers.state())).toContain('45 minute timer');
+    expect(layer(r.timers.state())).toContain('Temporizador de 45 minutos');
     const t = (name: string, total: number) => ({ id: 'x', name, totalSeconds: total, endsAt: 0 });
-    expect(timerLabel(t('', 30))).toBe('30 second timer');
-    expect(timerLabel(t('', 90))).toBe('1 minute 30 second timer');
-    expect(timerLabel(t('', 3600))).toBe('1 hour timer');
-    expect(timerLabel(t('', 5400))).toBe('1 hour 30 minute timer');
-    expect(timerShortName(t('', 5400))).toBe('1 hr 30 min');
-    expect(timerShortName(t('', 30))).toBe('30 sec');
+    expect(timerLabel(t('', 30))).toBe('Temporizador de 30 segundos');
+    expect(timerLabel(t('', 90))).toBe('Temporizador de 1 minuto 30 segundos');
+    expect(timerLabel(t('', 3600))).toBe('Temporizador de 1 hora');
+    expect(timerLabel(t('', 5400))).toBe('Temporizador de 1 hora 30 minutos');
+    expect(timerShortName(t('', 5400))).toBe('1 h 30 min');
+    expect(timerShortName(t('', 30))).toBe('30 seg');
     // A name is the family's word, capitalised, and never "timer timer".
     // Names are cleaned as a frame is read.
     expect(cleanTimerName('pasta')).toBe('Pasta');
     expect(cleanTimerName('  pasta   timer ')).toBe('Pasta');
     expect(cleanTimerName('Timer')).toBe('');
     expect(cleanTimerName(42)).toBe('');
-    expect(timerLabel(t(cleanTimerName('  pasta   timer '), 600))).toBe('Pasta timer');
+    expect(timerLabel(t(cleanTimerName('  pasta   timer '), 600))).toBe('Temporizador de pasta');
     ticking(r, 'n', 'cookies timer', 720);
     expect(timerShortName(r.timers.state().timers.find((x) => x.id === 'n')!)).toBe('Cookies');
   });
@@ -443,11 +443,11 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html.match(/data-timers="row"/g)?.length).toBe(3);
-    for (const words of ['Pasta timer', '7:42', 'of 10:00', 'Cookies timer', '11:05', 'of 12:00', '45 minute timer', '44:10', 'of 45:00']) expect(html).toContain(words);
+    for (const words of ['Temporizador de pasta', '7:42', 'de 10:00', 'Temporizador de cookies', '11:05', 'de 12:00', 'Temporizador de 45 minutos', '44:10', 'de 45:00']) expect(html).toContain(words);
     // Each running timer row carries a touch Cancel button (>= 64 px) while Add remains absent.
-    expect(html).toContain('Say “Hey Pat, cancel the pasta timer” or “add five minutes to the pasta timer”');
+    expect(html).toContain('Decí “Hey Pat, cancelá el temporizador de pasta” o “sumale cinco minutos al temporizador de pasta”');
     expect(html.match(/data-timers="cancel"/g)?.length).toBe(3);
-    expect(html).toContain('>Cancel</button>');
+    expect(html).toContain('>Cancelar</button>');
     expect(html).not.toMatch(/>\s*Add\b/);
     expect(px(rule('.wall-timer-row-cancel'), 'height')).toBeGreaterThanOrEqual(64);
     // One tap on Close, or one on the dimmed board around it, closes it.
@@ -474,7 +474,7 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
     expect(cancelAskFor({ name: '', totalSeconds: 300 })).toEqual({ seconds: 300, name: null });
     // While in flight, the row button shows "Cancelling…" and disables itself.
     const inFlight = renderToStaticMarkup(layerTree(r.timers.state(), true, {}, 't1'));
-    expect(inFlight).toContain('Cancelling…');
+    expect(inFlight).toContain('Cancelando…');
     // Tapping Cancel invokes the handler with the row's timer and removes it from state; removing the last closes the list.
     const tapped: WallTimer[] = [];
     tap(layerTree(r.timers.state(), true, {
@@ -545,15 +545,15 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
     expect(TIMER_LIST_PAGE).toBe(6);
     const first = layer(r.timers.state());
     expect(first.match(/data-timers="row"/g)?.length).toBe(6);
-    expect(first).toContain('1 of 2');
+    expect(first).toContain('1 de 2');
     const tree = layerTree(r.timers.state(), true, { page: (delta) => r.timers.page(delta as 1 | -1) });
     tap(tree, 'next');
     const second = layer(r.timers.state());
     expect(second.match(/data-timers="row"/g)?.length).toBe(3);
-    expect(second).toContain('2 of 2');
-    expect(second).toContain('Batch 9 timer');
+    expect(second).toContain('2 de 2');
+    expect(second).toContain('Temporizador de batch 9');
     tap(layerTree(r.timers.state(), true, { page: (delta) => r.timers.page(delta as 1 | -1) }), 'back');
-    expect(layer(r.timers.state())).toContain('1 of 2');
+    expect(layer(r.timers.state())).toContain('1 de 2');
     // Six or fewer: no pager at all.
     const few = rig();
     for (let i = 1; i <= 6; i++) ticking(few, `t${i}`, `batch ${i}`, 600 * i);
@@ -627,9 +627,9 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     const html = layer(st);
     expect(html).toContain('data-timers="done"');
     expect(html).toContain('role="alertdialog"');
-    expect(html).toContain('Pasta timer');
-    expect(html).toContain('is done');
-    expect(html).toMatch(/<button type="button" class="wall-timer-stop" data-timers="stop"[^>]*>STOP<\/button>/);
+    expect(html).toContain('Temporizador de pasta');
+    expect(html).toContain('terminó');
+    expect(html).toMatch(/<button type="button" class="wall-timer-stop" data-timers="stop"[^>]*>PARAR<\/button>/);
     expect(px(rule('.wall-timer-stop'), 'height')).toBeGreaterThanOrEqual(160);
     // The whole screen: the layer covers the stage and takes every touch under it.
     expect(rule('.wall-timer-done')).toMatch(/inset: 0;/);
@@ -662,7 +662,7 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     const html = layer(r.timers.state());
     expect(html).toContain('data-timers="done"');
     expect(html).toContain('data-timers="stop-owed"');
-    expect(html).toContain('Stopping as soon as Pat’s speaker answers. You can also say “Stop”.');
+    expect(html).toContain('Se frena apenas responda el parlante de Pat. También podés decir “Stop”.');
     // The link comes back and the service's replayed state is still Pasta ringing: the stop goes out with the new
     // connection, once (ISC-207).
     r.clock.advance(PAT_RECONNECT_MS[0]);
@@ -803,8 +803,8 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     expect(st.ringing?.timers.map((t) => t.id)).toEqual(['a', 'b']);
     expect(st.timers).toEqual([]);
     const html = layer(st);
-    expect(html).toContain('Pasta and Tea');
-    expect(html).toContain('timers are done');
+    expect(html).toContain('Pasta y Tea');
+    expect(html).toContain('terminaron');
     // A live ringing for Tea after the feed rang Pasta proves Pasta's alarm went silent on the Pi (the service rings
     // only when nothing rings): Tea is a new alarm on its own card, Pasta goes to the quiet notice (ISC-206). One Stop
     // ends the one alarm that rings.
@@ -827,8 +827,8 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     let st = r.timers.state();
     expect(st.ringing?.timers.map((t) => t.id)).toEqual(['p', 'q']);
     expect(st.due).toEqual([]);
-    expect(layer(st)).toContain('Pasta and Rice');
-    expect(layer(st)).toContain('timers are done');
+    expect(layer(st)).toContain('Pasta y Rice');
+    expect(layer(st)).toContain('terminaron');
     // The page's own ring, too: Pasta's wait runs out at 602.5 s, and Rice, at zero since 601 s, is on that card at once.
     const s = rig();
     ticking(s, 'p', 'pasta', 600);
@@ -893,7 +893,7 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     expect(r.timers.state().ringing).toBeNull();
     r.clock.advance(1);
     expect(r.timers.state().ringing?.timers.map((t) => t.id)).toEqual(['a']);
-    expect(layer(r.timers.state())).toContain('Pasta timer');
+    expect(layer(r.timers.state())).toContain('Temporizador de pasta');
     expect(TIMER_TIMING.ringGraceMs).toBe(2_500);
   });
 
@@ -902,7 +902,7 @@ describe('ISC-120 to ISC-123, ISC-150: a timer is done', () => {
     ringing(r, 'never-seen', 'cookies', 720);
     const html = layer(r.timers.state());
     expect(html).toContain('data-timers="done"');
-    expect(html).toContain('Cookies timer');
+    expect(html).toContain('Temporizador de cookies');
   });
 
   test('replay: the frame the service replays right after its snapshot draws nothing, for timer_ticking and timer_ringing', () => {
@@ -1048,14 +1048,14 @@ describe('ISC-125, ISC-126: nothing covers the done card, and nothing is told by
   test('last minute: a pill in its last minute pulses and says "soon"; a ringing card swings its bell and says "is done"', () => {
     const r = rig();
     ticking(r, 'a', 'pasta', 600, 61);
-    expect(pills(r.timers.state())).not.toContain('soon');
+    expect(pills(r.timers.state())).not.toContain('ya casi');
     r.clock.advance(1_000);
     const html = pills(r.timers.state());
     expect(html).toContain('data-soon="true"');
-    expect(html).toMatch(/class="wall-timer-soon"[^>]*>soon</);
+    expect(html).toMatch(/class="wall-timer-soon"[^>]*>ya casi</);
     expect(CSS).toMatch(/\.wall-timer-pill\[data-soon="true"\] \{[^}]*animation: wall-timer-nudge /);
     ringing(r, 'a', 'pasta', 600);
-    expect(layer(r.timers.state())).toContain('is done');
+    expect(layer(r.timers.state())).toContain('terminó');
     expect(CSS).toMatch(/\.wall-timer-bell \{[^}]*animation: wall-timer-swing /);
     // Every colour a token, no colour transition, only transform and opacity animate.
     expect(CSS).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
@@ -1086,11 +1086,11 @@ describe('ISC-140, ISC-141: an alarm nobody stops', () => {
     expect(over).not.toContain('data-timers="missed"');
     const html = pills(st);
     expect(html).toContain('data-timers="missed"');
-    expect(html).toContain('Pasta timer finished');
-    expect(html).toMatch(/rang at \d{1,2}:\d{2} (AM|PM) · tap to put away/);
+    expect(html).toContain('Temporizador de pasta terminó');
+    expect(html).toMatch(/sonó a las \d{2}:\d{2}\. Tocá para sacarlo/);
     const now = new Date(st.now);
     const header = renderToStaticMarkup(createElement(TimersShow, { state: st }, createElement(WallHeader, { now, lost: null })));
-    const word = header.indexOf('THE BURROW');
+    const word = header.indexOf('LA MADRIGUERA');
     const notice = header.indexOf('data-timers="missed"');
     const clock = header.indexOf('wall-clock');
     expect(notice).toBeGreaterThan(word);
@@ -1137,7 +1137,7 @@ describe('ISC-140, ISC-141: an alarm nobody stops', () => {
     m.clock.advance(120_000);
     ringing(m, 'b', 'cookies', 720);
     m.clock.advance(120_000);
-    expect(pills(m.timers.state())).toContain('Tea and Cookies timers');
+    expect(pills(m.timers.state())).toContain('Temporizadores: Tea y Cookies');
     // The quiet notice is a real button at least 64 px each way, with no transform to move it under a press.
     expect(html).toMatch(/<button type="button" class="wall-timer-missed" data-timers="missed"/);
     expect(px(rule('.wall-timer-missed'), 'min-height')).toBeGreaterThanOrEqual(64);
@@ -1178,7 +1178,7 @@ describe('ISC-95 for timers: a timer\'s name is something a person said', () => 
       ringing(r, 'a', 'grandma birthday cake', 60);
       r.clock.advance(150_000);
       // Both names are on the quiet notice now, and only on the screen.
-      expect(pills(r.timers.state())).toContain('Grandma birthday cake and Secret surprise timers');
+      expect(pills(r.timers.state())).toContain('Temporizadores: Grandma birthday cake y Secret surprise');
       r.timers.dismiss();
       expect(touched).toEqual([]);
       for (const sent of r.sockets.flatMap((s) => s.sent)) {
@@ -1215,7 +1215,7 @@ describe('ISC-95 for timers: a timer\'s name is something a person said', () => 
     expect(timersHoldReload(quiet.state())).toBe(false);
     const now = new Date('2026-11-21T20:34:10Z');
     const html = renderToStaticMarkup(createElement(WallHeader, { now, lost: null }));
-    expect(html).toBe('<header class="wall-header" data-wall-card="header"><div class="wall-word">THE BURROW<small>FAMILY PORTAL</small></div><div class="wall-when"><div class="wall-date">Saturday 21 November</div><div class="wall-clock">2:34<span>PM</span></div></div></header>');
+    expect(html).toBe('<header class="wall-header" data-wall-card="header"><div class="wall-word">LA MADRIGUERA<small>PORTAL FAMILIAR</small></div><div class="wall-when"><div class="wall-date">Sábado 21 de noviembre</div><div class="wall-clock">14:34</div></div></header>');
     // A bridge with no feed behind it sends nothing and never throws.
     const bridge = createFeedBridge();
     expect(bridge.send('stop_timer_ringing')).toBe(false);
@@ -1252,7 +1252,7 @@ describe('ISC-184: a timer reaching zero as an unanswered alarm rings out', () =
     st = r.timers.state();
     expect(st.ringing).toBeNull();
     expect(ids(st.missed?.timers)).toEqual(['p']);
-    expect(pills(st)).toContain('Pasta timer finished');
+    expect(pills(st)).toContain('Temporizador de pasta terminó');
     expect(pills(st)).not.toContain('Tea');
   });
 
@@ -1268,8 +1268,8 @@ describe('ISC-184: a timer reaching zero as an unanswered alarm rings out', () =
     const st = r.timers.state();
     expect(ids(st.ringing?.timers)).toEqual(['t']);
     expect(ids(st.missed?.timers)).toEqual(['p']);
-    expect(layer(st)).toContain('Tea timer');
-    expect(layer(st)).toContain('is done');
+    expect(layer(st)).toContain('Temporizador de tea');
+    expect(layer(st)).toContain('terminó');
   });
 
   test('limit boundary: one that reached zero before the limit still belongs to the old alarm, even when one clock step covers both', () => {
@@ -1309,8 +1309,8 @@ describe('ISC-185: an owed STOP is for the timers on the card when it was tapped
     expect(st.ringing?.stopOwed).toBe(false);
     expect(st.ringing?.stopAsked).toBe(false);
     expect(layer(st)).not.toContain('data-timers="stop-owed"');
-    expect(layer(st)).toContain('or say “Stop”');
-    expect(layer(st)).toContain('Pasta and Tea');
+    expect(layer(st)).toContain('o decí “Stop”');
+    expect(layer(st)).toContain('Pasta y Tea');
     // The link comes back: nothing is sent for a stop nobody asked of Tea, and the card names both.
     linkBack(r);
     expect(r.sent()).toEqual([]);
@@ -1411,7 +1411,7 @@ describe('ISC-187: a timer the feed says is still running is on no done card', (
     updated(s, 't', 'tea', 360, 300);
     st = s.timers.state();
     expect(ids(st.ringing?.timers)).toEqual(['p']);
-    expect(layer(st)).toContain('Pasta timer');
+    expect(layer(st)).toContain('Temporizador de pasta');
     expect(ids(st.timers)).toEqual(['t']);
     // The same for a quiet tag the page's alarm rang out into.
     const m = rig();
@@ -1529,7 +1529,7 @@ describe('ISC-189: a cancel while another timer rings is not a stop', () => {
     const html = layer(st);
     expect(html).toContain('data-timers="done"');
     expect(html).toContain('data-timers="stop"');
-    expect(html).toContain('Pasta timer');
+    expect(html).toContain('Temporizador de pasta');
     // A stop's own idle later still ends it, and an alarm stopped is never missed.
     r.clock.advance(3_000);
     r.socket().event('idle');
@@ -1592,12 +1592,12 @@ describe('ISC-200: a cancelled timer is on no done card and in no quiet notice',
     s.socket().event('idle');
     let st = s.timers.state();
     expect(ids(st.ringing?.timers)).toEqual(['p']);
-    expect(layer(st)).toContain('Pasta timer');
-    expect(layer(st)).toContain('is done');
+    expect(layer(st)).toContain('Temporizador de pasta');
+    expect(layer(st)).toContain('terminó');
     expect(layer(st)).toContain('data-timers="stop"');
     s.clock.advance(TIMER_TIMING.ringLimitMs);
     expect(ids(s.timers.state().missed?.timers)).toEqual(['p']);
-    expect(pills(s.timers.state())).toContain('Pasta timer finished');
+    expect(pills(s.timers.state())).toContain('Temporizador de pasta terminó');
 
     // The quiet notice: the cancelled one leaves it, the other stays; the last one leaving takes the notice.
     const m = rig();
@@ -1609,7 +1609,7 @@ describe('ISC-200: a cancelled timer is on no done card and in no quiet notice',
     m.socket().event('idle');
     st = m.timers.state();
     expect(ids(st.missed?.timers)).toEqual(['p']);
-    expect(pills(st)).toContain('Pasta timer finished');
+    expect(pills(st)).toContain('Temporizador de pasta terminó');
     expect(pills(st)).not.toContain('Tea');
     updated(m, 'p', 'pasta', 60, 0);
     expect(m.timers.state().missed).toBeNull();
@@ -1657,31 +1657,31 @@ describe('ISC-201: each unanswered alarm keeps its own ring time on the quiet no
     const r = at(SIX_PM);
     expect(r.clock.t).toBe(SIX_PM);
     ringOut(r, 'p', 'pasta');
-    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Pasta timer', when: 'rang at 6:00 PM' });
+    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Temporizador de pasta', when: 'sonó a las 18:00' });
     toClock(r, SIX_PM + 15 * 60_000);
     ringOut(r, 't', 'tea');
     let st = r.timers.state();
-    expect(missedWords(st.missed!)).toEqual({ name: 'Pasta and Tea timers', when: 'rang at 6:00 and 6:15 PM' });
-    expect(pills(st)).toContain('rang at 6:00 and 6:15 PM · tap to put away');
+    expect(missedWords(st.missed!)).toEqual({ name: 'Temporizadores: Pasta y Tea', when: 'sonó a las 18:00 y a las 18:15' });
+    expect(pills(st)).toContain('sonó a las 18:00 y a las 18:15. Tocá para sacarlo');
     // It still ends an hour after the newest alarm rang out.
     expect(st.missed!.until).toBe(SIX_PM + 15 * 60_000 + TIMER_TIMING.ringLimitMs + TIMER_TIMING.missedMs);
     toClock(r, SIX_PM + 30 * 60_000);
     ringOut(r, 'c', 'cookies');
     st = r.timers.state();
-    expect(missedWords(st.missed!)).toEqual({ name: 'Pasta, Tea and Cookies timers', when: 'first rang at 6:00 PM' });
+    expect(missedWords(st.missed!)).toEqual({ name: 'Temporizadores: Pasta, Tea y Cookies', when: 'sonó por primera vez a las 18:00' });
     // A timer taken off the notice takes its alarm's time with it: Tea turns out to be running (ISC-187), Cookies is
     // cancelled (ISC-200).
     updated(r, 't', 'tea', 900, 300);
-    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Pasta and Cookies timers', when: 'rang at 6:00 and 6:30 PM' });
+    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Temporizadores: Pasta y Cookies', when: 'sonó a las 18:00 y a las 18:30' });
     updated(r, 'c', 'cookies', 720, 0);
-    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Pasta timer', when: 'rang at 6:00 PM' });
+    expect(missedWords(r.timers.state().missed!)).toEqual({ name: 'Temporizador de pasta', when: 'sonó a las 18:00' });
 
     // The halves differ: each time says its own.
     const n = at(TEN_TO_NOON);
     ringOut(n, 'p', 'pasta');
     toClock(n, TEN_TO_NOON + 15 * 60_000);
     ringOut(n, 't', 'tea');
-    expect(missedWords(n.timers.state().missed!).when).toBe('rang at 11:50 AM and 12:05 PM');
+    expect(missedWords(n.timers.state().missed!).when).toBe('sonó a las 11:50 y a las 12:05');
 
     // Two timers on one alarm are one time; taking one of them off keeps its alarm's time for the other.
     const two = at(SIX_PM);
@@ -1689,11 +1689,11 @@ describe('ISC-201: each unanswered alarm keeps its own ring time on the quiet no
     ticking(two, 'q', 'rice', 30);
     two.clock.advance(TIMER_TIMING.ringLimitMs);
     expect(ids(two.timers.state().missed?.timers)).toEqual(['p', 'q']);
-    expect(missedWords(two.timers.state().missed!)).toEqual({ name: 'Pasta and Rice timers', when: 'rang at 6:00 PM' });
+    expect(missedWords(two.timers.state().missed!)).toEqual({ name: 'Temporizadores: Pasta y Rice', when: 'sonó a las 18:00' });
     toClock(two, SIX_PM + 15 * 60_000);
     ringOut(two, 't', 'tea');
     updated(two, 'q', 'rice', 30, 0);
-    expect(missedWords(two.timers.state().missed!)).toEqual({ name: 'Pasta and Tea timers', when: 'rang at 6:00 and 6:15 PM' });
+    expect(missedWords(two.timers.state().missed!)).toEqual({ name: 'Temporizadores: Pasta y Tea', when: 'sonó a las 18:00 y a las 18:15' });
   });
 
   test('notice times: alarms whose printed times are equal count as one, and names keep the order the alarms rang', () => {
@@ -1703,8 +1703,8 @@ describe('ISC-201: each unanswered alarm keeps its own ring time on the quiet no
       const [oldest, ...later] = alarms.map(([id, startedAt]) => ({ timers: [timer(id, id)], startedAt }));
       return { timers: alarms.map(([id]) => timer(id, id)), alarms: [oldest!, ...later] as [TimerRing, ...TimerRing[]], until: SIX_PM + 2 * DAY };
     };
-    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + DAY]]))).toEqual({ name: 'Pasta and Tea timers', when: 'rang at 6:00 PM' });
-    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + 30_000], ['Rice', SIX_PM + 15 * 60_000]]))).toEqual({ name: 'Pasta, Tea and Rice timers', when: 'rang at 6:00 and 6:15 PM' });
+    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + DAY]]))).toEqual({ name: 'Temporizadores: Pasta y Tea', when: 'sonó a las 18:00' });
+    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + 30_000], ['Rice', SIX_PM + 15 * 60_000]]))).toEqual({ name: 'Temporizadores: Pasta, Tea y Rice', when: 'sonó a las 18:00 y a las 18:15' });
   });
 });
 
@@ -1745,7 +1745,7 @@ describe('ISC-202: nothing in the header strip is cut, at the narrowest room the
         // What is drawn fits whole, and the count pill that opens the list is in it.
         const shown = pillsShown(fit, key, most);
         expect(pillsFit(row, widths(shown)), `${face} second ${second}`).toBe(true);
-        expect(pillPlan(timers, shown).moreLabel, face).toBe('4 timers');
+        expect(pillPlan(timers, shown).moreLabel, face).toBe('4 temporizadores');
       }
       // Two pills, then one, then none: three measures the first time, one each second after, and no flip.
       expect(measures[0], face).toBeLessThanOrEqual(3);
@@ -1778,19 +1778,19 @@ describe('ISC-206: a live ringing for another timer is a new alarm', () => {
     let st = r.timers.state();
     expect(ids(st.ringing?.timers)).toEqual(['t']);
     expect(st.ringing?.startedAt).toBe(frameAt);
-    expect(layer(st)).toContain('Tea timer');
-    expect(layer(st)).toContain('is done');
+    expect(layer(st)).toContain('Temporizador de tea');
+    expect(layer(st)).toContain('terminó');
     expect(layer(st)).not.toContain('Pasta');
     // Pasta's alarm ended unheard: it is on the quiet notice with its own ring time, as one that rang out.
     expect(ids(st.missed?.timers)).toEqual(['p']);
-    expect(missedWords(st.missed!)).toEqual({ name: 'Pasta timer', when: 'rang at 6:00 PM' });
+    expect(missedWords(st.missed!)).toEqual({ name: 'Temporizador de pasta', when: 'sonó a las 18:00' });
     // Tea's own two minutes, counted from its frame; then it joins the notice with its own time (ISC-201).
     r.clock.advance(TIMER_TIMING.ringLimitMs - 1);
     expect(ids(r.timers.state().ringing?.timers)).toEqual(['t']);
     r.clock.advance(1);
     st = r.timers.state();
     expect(st.ringing).toBeNull();
-    expect(missedWords(st.missed!)).toEqual({ name: 'Pasta and Tea timers', when: 'rang at 6:00 and 6:01 PM' });
+    expect(missedWords(st.missed!)).toEqual({ name: 'Temporizadores: Pasta y Tea', when: 'sonó a las 18:00 y a las 18:01' });
 
     // The same when the frame comes just before the page's own count reaches zero.
     const e = rig(SIX_PM - PAT_TIMING.connectSettleMs);
@@ -1877,7 +1877,7 @@ describe('ISC-206: on a card the page raised, only a timer the page rang after i
     expect(layer(st)).not.toContain('Pasta');
     // Pasta's page-rung alarm leaves as one that rang out, with its own time: it began at Pasta's zero, 6:02.
     expect(ids(st.missed?.timers)).toEqual(['p']);
-    expect(missedWords(st.missed!)).toEqual({ name: 'Pasta timer', when: 'rang at 6:02 PM' });
+    expect(missedWords(st.missed!)).toEqual({ name: 'Temporizador de pasta', when: 'sonó a las 18:02' });
   });
 
   test('new alarm over old card: the feed late for a timer the page rang after its wait is the same alarm, from exactly the wait on', () => {
@@ -2116,7 +2116,7 @@ describe('ISC-210: a tap on STOP is judged at the moment of the tap', () => {
     expect(r.sent()).toEqual([]);
     let st = r.timers.state();
     expect(st.ringing).toBeNull();
-    expect(missedWords(st.missed!).name).toBe('Pasta timer');
+    expect(missedWords(st.missed!).name).toBe('Temporizador de pasta');
     // Tea's frame then comes: its own card, and nothing silenced it.
     ringing(r, 't', 'tea', 60);
     st = r.timers.state();
@@ -2151,7 +2151,7 @@ describe('ISC-211: however late a clock step runs, each alarm the page rings is 
     expect(ids(st.ringing?.timers)).toEqual(['B']);
     expect(st.ringing?.startedAt).toBe(t0 + 180_000);
     expect(alarms(st)).toEqual([[['A'], 60_000]]);
-    expect(layer(st)).toContain('B timer');
+    expect(layer(st)).toContain('Temporizador de b');
 
     // (b) Suspended across A's zero at 0:10 and B's at 2:30, resumed at 2:35: A in the notice with its time, B on its
     // own card counted from its zero.
@@ -2184,8 +2184,8 @@ describe('ISC-212: in the quiet notice only the name gives way', () => {
     const missed: TimerMissed = { timers: [t], alarms: [{ timers: [t], startedAt: SIX_PM }], until: SIX_PM + 3_600_000 };
     const html = renderToStaticMarkup(missedButton(missed, noop) as ReactElement);
     // The name is its own part, which gives way; "finished" is its own part beside it.
-    expect(html).toContain(`<span class="wall-timer-missed-who">${long} timer</span><span class="wall-timer-missed-done">finished</span>`);
-    expect(html).toContain(`aria-label="${long} timer finished, rang at 6:00 PM. Tap to put this away."`);
+    expect(html).toContain(`<span class="wall-timer-missed-who">Temporizador de ${long[0]!.toLowerCase()}${long.slice(1)}</span><span class="wall-timer-missed-done">terminó</span>`);
+    expect(html).toContain(`aria-label="Temporizador de ${long[0]!.toLowerCase()}${long.slice(1)} terminó, sonó a las 18:00. Tocá para sacarlo."`);
     const row = rule('.wall-timer-missed-name');
     const who = rule('.wall-timer-missed-who');
     const done = rule('.wall-timer-missed-done');

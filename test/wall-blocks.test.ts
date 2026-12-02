@@ -90,9 +90,9 @@ describe('ISC-164 the Music card shows a playing speaker with no title', () => {
       const map = speaker('playing', extra);
       expect(musicCard(map).kind).toBe('player');
       const html = renderToStaticMarkup(createElement(MusicCard, { map, busy: false, problem: '', onMedia: () => {} }));
-      expect(html).toContain('aria-label="Pause"');
-      expect(html).not.toContain('Nothing playing');
-      expect(html).toContain('Playing');
+      expect(html).toContain('aria-label="Pausar"');
+      expect(html).not.toContain('No suena nada');
+      expect(html).toContain('Sonando');
     }
   });
 
@@ -101,12 +101,12 @@ describe('ISC-164 the Music card shows a playing speaker with no title', () => {
     // title; after Pause the house reports it paused, still with no title.
     for (const extra of [{ speaker: true }, { speaker: true, title: '   ' }]) {
       const map = speaker('paused', extra);
-      expect(musicCard(map)).toMatchObject({ kind: 'player', entityId: 'media_player.starter_kitchen', state: 'paused', title: 'Kitchen', by: 'Paused' });
+      expect(musicCard(map)).toMatchObject({ kind: 'player', entityId: 'media_player.starter_kitchen', state: 'paused', title: 'Kitchen', by: 'En pausa' });
       const html = renderToStaticMarkup(createElement(MusicCard, { map, busy: false, problem: '', onMedia: () => {} }));
-      expect(html).toContain('aria-label="Play"');
-      expect(html).not.toContain('Nothing playing');
-      expect(html).not.toContain('<span>Playing</span>');
-      expect(html).toContain('Kitchen · Paused');
+      expect(html).toContain('aria-label="Reproducir"');
+      expect(html).not.toContain('No suena nada');
+      expect(html).not.toContain('<span>Sonando</span>');
+      expect(html).toContain('Kitchen · En pausa');
     }
     // A speaker that is idle or off has nothing paused on it: the card says nothing is playing.
     for (const state of ['idle', 'off', 'standby']) expect(musicCard(speaker(state, { speaker: true })).kind).toBe('idle');
@@ -141,9 +141,9 @@ describe('the Music card says "Nothing playing" only when a read says so', () =>
     for (const map of [undefined, null]) {
       expect(musicCard(map).kind).toBe('unknown');
       const html = render(map);
-      expect(html).not.toContain('Nothing playing');
-      expect(html).toContain('Not sure what is playing');
-      expect(html).toContain('The speakers are not on the wall yet');
+      expect(html).not.toContain('No suena nada');
+      expect(html).toContain('No sé qué suena');
+      expect(html).toContain('Los parlantes todavía no están en la pared');
       expect(html).toContain('data-playing="false"');
       expect(html).not.toContain('<button');
     }
@@ -152,7 +152,7 @@ describe('the Music card says "Nothing playing" only when a read says so', () =>
   test('a read of the house with no speaker playing is the one that says "Nothing playing"', () => {
     for (const map of [{ devices: [] } as unknown as MapPanelBlock, speaker('idle', { speaker: true })]) {
       expect(musicCard(map).kind).toBe('idle');
-      expect(render(map)).toContain('Nothing playing');
+      expect(render(map)).toContain('No suena nada');
     }
   });
 });

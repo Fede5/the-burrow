@@ -257,13 +257,13 @@ describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', ()
     expect(html).toContain('<div class="pv-t">Nora and Eli</div>');
     expect(html).toContain('<div class="pv-s">Pine Ridge</div>');
     expect(html).toContain('<li class="on" aria-current="true">2019</li>');
-    expect(html).toContain('turns every 30 s');
-    expect(html).toContain('The Pensieve · on this day');
+    expect(html).toContain('cambia cada 30 s');
+    expect(html).toContain('El Pensadero · un día como hoy');
   });
 
   test('the next turn shows the next memory, and the turn wraps around', () => {
     expect(wall(1)).toContain('<div class="pv-yr">2025</div>');
-    expect(wall(1)).toContain('<div class="pv-t">The Family</div>');
+    expect(wall(1)).toContain('<div class="pv-t">La Familia</div>');
     expect(wall(4)).toContain('<div class="pv-yr">2025</div>');
     expect(wall(2)).toContain('<li class="on" aria-current="true">2012</li>');
   });

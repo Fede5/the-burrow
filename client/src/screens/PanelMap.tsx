@@ -37,7 +37,7 @@ import {
  */
 export async function houseTook(command: () => Promise<unknown>): Promise<void> {
   const answer = await command() as { ok?: boolean; message?: string } | undefined;
-  if (answer?.ok === false) throw new Error(answer.message || 'The house would not take that.');
+  if (answer?.ok === false) throw new Error(answer.message || 'La casa no lo aceptó.');
 }
 
 export function PanelMapSpellsCaster({
@@ -57,7 +57,7 @@ export function PanelMapSpellsCaster({
       await houseTook(() => api.panelCastMapSpell(spell.entity_id, verb));
     } catch (error) {
       setProblem(
-        error instanceof Error ? error.message : 'That spell would not answer.',
+        error instanceof Error ? error.message : 'Ese hechizo no respondió.',
       );
     } finally {
       setBusySpell(null);
@@ -144,7 +144,7 @@ export async function runPanelMapToggle({
       ));
     }
     setProblem(
-      error instanceof Error ? error.message : 'That candle would not answer.',
+      error instanceof Error ? error.message : 'Esa vela no respondió.',
     );
     return false;
   } finally {
@@ -271,7 +271,7 @@ function MiniFloor({
   assetSources?: Partial<Record<1 | 2, string>>;
   onExpand: (opener: HTMLButtonElement) => void;
 }) {
-  const floorName = floor.floor === 1 ? 'First floor' : 'Second floor';
+  const floorName = floor.floor === 1 ? 'Planta baja' : 'Planta alta';
   const visibleDevices = devices.filter((device) => (
     isMapTopDevice(device) && device.x !== null && device.y !== null
   ));
@@ -280,7 +280,7 @@ function MiniFloor({
     <button
       type="button"
       className="map-panel-open"
-      aria-label={`Open the full Marauder's Map: ${floorName}, ${activeCount} active ${activeCount === 1 ? 'mark' : 'marks'}`}
+      aria-label={`Abrir el Mapa del Merodeador completo: ${floorName}, ${activeCount} ${activeCount === 1 ? 'marca activa' : 'marcas activas'}`}
       onClick={(event) => onExpand(event.currentTarget)}
     >
       <span className="map-panel-mini-title">{floorName}</span>
@@ -419,10 +419,10 @@ export function PanelMapView({
 }): ReactElement {
   if (!expanded) {
     return (
-      <section className="map-panel-compact" aria-label="The Marauder's Map">
+      <section className="map-panel-compact" aria-label="El Mapa del Merodeador">
         <div className="map-panel-heading">
-          <p className="label">The Marauder's Map</p>
-          <p>The house is awake.</p>
+          <p className="label">El Mapa del Merodeador</p>
+          <p>La casa está despierta.</p>
         </div>
         <div className="map-panel-mini-grid">
           {state.floors.map((floor) => (
@@ -459,13 +459,13 @@ export function PanelMapView({
       onKeyDown={(event) => panelMapDialogKey(event, onCollapse)}
     >
       <button type="button" className="map-panel-close" onClick={onCollapse}>
-        Back to wall
+        Volver a la pared
       </button>
       <MapPresentation
         state={state}
         problem={problem}
         titleId="map-panel-title"
-        title="The Marauder's Map"
+        title="El Mapa del Merodeador"
         renderLabelsAsHtml
         assetSources={assetSources}
         busyDevices={busyDevices}

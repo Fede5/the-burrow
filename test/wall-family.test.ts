@@ -52,8 +52,8 @@ describe('zone', () => {
       expect(html).toMatch(/^<div class="zw-track"[^>]*><div class="zw-rail">.*?<\/div><\/div>(<div class="zw-flag[^"]*"[^>]*><i><\/i><span>[^<]*<\/span><\/div>)+<span class="zw-starts">/);
       return [...html.matchAll(/<div class="zw-flag[^"]*"[^>]*><i><\/i><span>([^<]*)<\/span><\/div>/g)].map(m => m[1]);
     };
-    expect(flags(30)).toEqual(['15 left · halftime', '5', '1 · last call']);
-    expect(flags(120)).toEqual(['60 left · halftime', '15 left', '5', '1 · last call']);
+    expect(flags(30)).toEqual(['faltan 15 · mitad del tiempo', '5', '1 · última llamada']);
+    expect(flags(120)).toEqual(['faltan 60 · mitad del tiempo', 'faltan 15', '5', '1 · última llamada']);
   });
 });
 
@@ -114,16 +114,16 @@ describe('zone without tasks', () => {
 
   test('zone without tasks: a running session the wall\'s reader holds shows its countdown and scoreboard with no tasks block', () => {
     const html = familyWith(RUNNING);
-    expect(html).toContain('aria-label="Zone mode"');
-    expect(html).not.toContain('No task lists are on the wall today.');
+    expect(html).toContain('aria-label="Modo zonas"');
+    expect(html).not.toContain('Hoy no hay listas de tareas en la pared.');
     // A parent's PIN opens on a girl's list, which needs the board: the foot says it is waiting.
-    expect(html).toContain('Parent PINs open once the Tasks board answers.');
+    expect(html).toContain('Los PIN de los adultos se habilitan cuando responda el tablero de tareas.');
   });
 
   test('zone without tasks: with no session, FAMILY still says no task lists are on the wall', () => {
     const html = familyWith(IDLE);
-    expect(html).toContain('No task lists are on the wall today.');
-    expect(html).not.toContain('aria-label="Zone mode"');
+    expect(html).toContain('Hoy no hay listas de tareas en la pared.');
+    expect(html).not.toContain('aria-label="Modo zonas"');
   });
 });
 
@@ -189,8 +189,8 @@ describe('ISC-4 behind FAMILY: every control in the hosted Tasks board is a fing
       session: { token: 'wall-1', parent: true, user: 'u-sam' }, person: { id: 'u-alma', name: 'Alma', glyph: '🦊' },
       request: (async () => ({})) as never, left: 60, onClose: () => {}, onEdit: () => {}, onZoneStart: () => {}, paged: true,
     }));
-    expect(html).toContain('>Change family lists</button>');
-    expect(html).toContain('>Start zone mode</button>');
+    expect(html).toContain('>Cambiar las listas de la familia</button>');
+    expect(html).toContain('>Empezar modo zonas</button>');
   });
 
   test('controls: her two weeks, a finger\'s width a day, widen the editor\'s column so no day is drawn off its card', () => {

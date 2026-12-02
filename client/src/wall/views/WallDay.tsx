@@ -32,13 +32,13 @@ import { WallFit } from './WallFit.tsx';
 export function WallGroceries({ state, needs, problem }: { state: GroceryPanelState | null; needs: number | null; problem: string }) {
   const count = state?.needs ?? needs;
   return (
-    <section className="panel-groceries wall-groceries" aria-label="Groceries">
-      <p className="label">{count === null ? 'Groceries' : `Groceries · ${count} needed`}</p>
+    <section className="panel-groceries wall-groceries" aria-label="Compras">
+      <p className="label">{count === null ? 'Compras' : `Compras · faltan ${count}`}</p>
       <div className="stack">
         {state === null && !problem ? (
-          <p className="meta">Looking at the grocery list…</p>
+          <p className="meta">Mirando la lista de compras…</p>
         ) : state === null ? null : state.items.length === 0 ? (
-          <p className="meta">Nothing is needed right now.</p>
+          <p className="meta">No falta nada por ahora.</p>
         ) : state.items.map((item) => (
           <div className="row" key={item.id}>
             <span className="grow name">{item.name}</span>
@@ -55,14 +55,14 @@ export function WallGroceries({ state, needs, problem }: { state: GroceryPanelSt
 export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }) {
   if (!post || (post.flights.length === 0 && post.broadcasts.length === 0)) return null;
   return (
-    <section className="ow-panel-post" aria-label="The post">
-      <p className="label">The post</p>
+    <section className="ow-panel-post" aria-label="El correo">
+      <p className="label">El correo</p>
       {post.flights.length > 0 ? (
         <div className="ow-panel-flights">
           {post.flights.map((flight, index) => (
             <div className="ow-panel-flight" key={`${flight.to}-${index}`}>
               <FlyingOwl />
-              <span>An owl is winging its way to {flight.to}…</span>
+              <span>Una lechuza va volando hacia {flight.to}…</span>
             </div>
           ))}
         </div>
@@ -71,18 +71,18 @@ export function WallPost({ post }: { post: OwleryPanelBlock | null | undefined }
         <div className="ow-panel-broadcasts">
           {post.broadcasts.map((broadcast, index) => (
             <article className="card ow-bcast ow-panel-broadcast" data-wall-whole="" key={`${broadcast.sender}-${broadcast.day}-${index}`}>
-              <div className="ow-bcast-seal">❧ To everyone · from {broadcast.sender} ❧</div>
+              <div className="ow-bcast-seal">❧ Para todos · de {broadcast.sender} ❧</div>
               {/* The panel's payload carries no voice and the wall plays none (ISC-164, ISC-174), so `voice: null`
                   is what the wall truly holds. A letter must have words, a drawing or a voice (owlery_letters'
                   CHECK), so one with neither words nor a drawing is a voice letter, and the wall says so. */}
               <LayeredLetter letter={{ ...broadcast, voice: null }} from={broadcast.sender} className="ow-bcast-letter" />
-              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">A voice letter: listen to it in the Owlery.</p> : null}
-              <div className="ow-postmark">By {broadcast.carried_by} · {postDay(broadcast.day)}</div>
+              {broadcast.body_text === null && broadcast.ink === null ? <p className="ow-panel-voice">Una carta de voz: escuchala en la Lechucería.</p> : null}
+              <div className="ow-postmark">Lo llevó {broadcast.carried_by} · {postDay(broadcast.day)}</div>
             </article>
           ))}
         </div>
       ) : null}
-      <p className="ow-panel-quiet">Sealed letters stay sealed. The wall only ever knows that an owl flew.</p>
+      <p className="ow-panel-quiet">Las cartas selladas siguen selladas. La pared solo sabe que salió una lechuza.</p>
     </section>
   );
 }
@@ -126,7 +126,7 @@ export function createWallGroceryList(deps: WallGroceryListDeps) {
       try {
         showRead(asked, await deps.read());
       } catch {
-        if (order.show(asked)) deps.problem((current) => current || 'The grocery list lost the house.');
+        if (order.show(asked)) deps.problem((current) => current || 'La lista de compras perdió la conexión con la casa.');
       }
     },
     async add(name: string): Promise<void> {
@@ -184,7 +184,7 @@ function useWallGroceries() {
     try {
       await list.add(name);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : 'The grocery list would not answer.');
+      setProblem(error instanceof Error ? error.message : 'La lista de compras no respondió.');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -200,8 +200,8 @@ function useWallGroceries() {
  */
 function UnsureCalendar({ card }: { card: TodayView }) {
   return (
-    <section className="cal-panel" aria-label="The Calendar">
-      <p className="label">Today</p>
+    <section className="cal-panel" aria-label="La agenda">
+      <p className="label">Hoy</p>
       <span className="cal-empty cal-empty-ground">{card.empty}</span>
       {card.notices.map((line) => <span key={line} className="cal-sync cal-sync-ground" role="status">{line}</span>)}
     </section>
@@ -257,24 +257,24 @@ export function WallDay({ panel, onMemories }: { panel: WallPanel; onMemories?: 
   const unsure = todays && blocks.calendar!.events.length === 0 && todays.notices.length > 0 ? todays : null;
   return (
     <div className="wall-day">
-      <WallFit className="wall-day-calendar" label="Today's calendar">
+      <WallFit className="wall-day-calendar" label="La agenda de hoy">
         {unsure ? <UnsureCalendar card={unsure} />
           : blocks.calendar ? <CalendarPanelSection block={blocks.calendar} now={now} />
-          : <p className="wall-pane-empty">The calendar is not on the wall today.</p>}
+          : <p className="wall-pane-empty">La agenda no está en la pared hoy.</p>}
       </WallFit>
       <div className="wall-day-middle">
-        <WallFit className="wall-day-photos" label="The Pensieve">
+        <WallFit className="wall-day-photos" label="El Pensadero">
           {blocks.pensieve ? <PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />
             // A block for today with no photos says so in its own words; a block the wall does not hold (withheld, not read yet) is not that.
-            : <p className="wall-pane-empty">The Pensieve is not on the wall today.</p>}
+            : <p className="wall-pane-empty">El Pensadero no está en la pared hoy.</p>}
         </WallFit>
-        <WallFit className="wall-day-bread" label="Today's Bread">
+        <WallFit className="wall-day-bread" label="La lectura de hoy">
           {blocks.devotions ? <BreadPanelSection bread={blocks.devotions} />
             // The house sends null when no plan is on the table; a block the wall does not hold at all (withheld, not read yet) is not that.
-            : <p className="wall-pane-empty">{blocks.devotions === null ? 'No reading plan is on the table today.' : "Today's Bread is not on the wall."}</p>}
+            : <p className="wall-pane-empty">{blocks.devotions === null ? 'Hoy no hay lectura en la mesa.' : 'La lectura de hoy no está en la pared.'}</p>}
         </WallFit>
       </div>
-      <WallFit className="wall-day-list" label="The house list">
+      <WallFit className="wall-day-list" label="La lista de la casa">
         {houseListBlocks({ panel, groceries, kiosk })}
       </WallFit>
     </div>

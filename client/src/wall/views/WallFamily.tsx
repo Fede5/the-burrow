@@ -20,8 +20,8 @@ import { WallViewBar, type WallPage } from './WallViewBar.tsx';
 import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'more', label: 'Verses · typing · TV' },
+  { id: 'tasks', label: 'Tareas' },
+  { id: 'more', label: 'Tipeo · TV' },
 ];
 
 /**
@@ -42,24 +42,24 @@ function useWallZone() {
 
 function due(p: PanelProgress) {
   if ('mode' in p) {
-    return <div className="meta">{p.due === null ? ('state' in p.status && p.status.state === 'switching' ? 'moving to Anki' : 'Anki not connected') : `${p.due} due in Anki`}</div>;
+    return <div className="meta">{p.due === null ? ('state' in p.status && p.status.state === 'switching' ? 'pasando a Anki' : 'Anki no está conectado') : `${p.due} pendientes en Anki`}</div>;
   }
-  return p.due === 0 ? <div className="pill done">✓ done</div> : <div className="num">{p.due} <small>due</small></div>;
+  return p.due === 0 ? <div className="pill done">✓ listo</div> : <div className="num">{p.due} <small>pendientes</small></div>;
 }
 
 /** The Remembrall counts the old wall carried: due now, studied today, known by heart, one row per person. */
 export function WallRemembrall({ people }: { people: readonly PanelProgress[] }) {
-  if (people.length === 0) return <p className="wall-pane-empty">Nobody has verses on the wall yet.</p>;
+  if (people.length === 0) return <p className="wall-pane-empty">Todavía no hay nadie estudiando en la pared.</p>;
   return (
-    <section className="wall-remembrall" aria-label="The Remembrall">
-      <p className="label">The Remembrall</p>
-      <div className="wall-remembrall-head" aria-hidden="true"><span /><span>due</span><span>studied today</span><span>by heart</span></div>
+    <section className="wall-remembrall" aria-label="La Recordadora">
+      <p className="label">La Recordadora</p>
+      <div className="wall-remembrall-head" aria-hidden="true"><span /><span>pendientes</span><span>estudiadas hoy</span><span>de memoria</span></div>
       {people.map((p) => (
         <div className="wall-remembrall-row" key={p.id}>
           <div className="wall-remembrall-who"><PersonMark shape="avatar" id={p.id} glyph={p.glyph} /><span className="name">{p.name}</span></div>
           {due(p)}
-          <div className="meta">{'mode' in p ? 'See Anki' : formatStudiedToday(p.studied_today)}</div>
-          <div className="meta">{'mode' in p ? 'See Anki' : p.mastered}</div>
+          <div className="meta">{'mode' in p ? 'Ver Anki' : formatStudiedToday(p.studied_today)}</div>
+          <div className="meta">{'mode' in p ? 'Ver Anki' : p.mastered}</div>
         </div>
       ))}
     </section>
@@ -109,18 +109,18 @@ export function WallFamily({
             onTicked={() => { void reload(); }}
             onZoneScreen={setZone}
           />
-        ) : <p className="wall-pane-empty">No task lists are on the wall today.</p>}
+        ) : <p className="wall-pane-empty">Hoy no hay listas de tareas en la pared.</p>}
       </div>
       <div className="wall-view-body wall-family-more" hidden={shown !== 'more'}>
-        <WallFit className="wall-family-verses" label="The Remembrall">
+        <WallFit className="wall-family-verses" label="La Recordadora">
           <WallRemembrall people={blocks.scriptorium?.people ?? []} />
         </WallFit>
         <div className="wall-family-side">
-          <WallFit className="wall-family-typing" label="Typing">
-            <p className="wall-pane-empty">No typing runs this week.</p>
+          <WallFit className="wall-family-typing" label="Tipeo">
+            <p className="wall-pane-empty">Esta semana no hay corridas de tipeo.</p>
           </WallFit>
-          <WallFit className="wall-family-telly" label="The Telly">
-            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">The Telly is not on the wall.</p>}
+          <WallFit className="wall-family-telly" label="La Tele">
+            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">La Tele no está en la pared.</p>}
           </WallFit>
         </div>
       </div>

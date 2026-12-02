@@ -8,8 +8,8 @@
 
 // ---------------------------------------------------------------- days
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 /** The column heads, Sunday first, as the wall's month does. */
 export const WEEK_HEADS = WEEKDAYS.map((name) => name.slice(0, 3).toUpperCase());
@@ -37,16 +37,16 @@ export const weekStart = (day: string): string => dayAfter(day, -noon(day).getUT
 /** "Saturday 28 November": a day in words, as the event card writes it. */
 export function dayWords(day: string): string {
   const at = noon(day);
-  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} de ${MONTHS[at.getUTCMonth()]}`;
 }
 
-const shortWords = (day: string): string => `${noon(day).getUTCDate()} ${MONTHS[noon(day).getUTCMonth()]}`;
+const shortWords = (day: string): string => `${noon(day).getUTCDate()} de ${MONTHS[noon(day).getUTCMonth()]}`;
 
 /** Whole days from one day to another. */
 export const daysBetween = (from: string, to: string): number => Math.round((noon(to).getTime() - noon(from).getTime()) / 86_400_000);
 
 /** Why a tile cannot be picked, in the word it shows: a day gone by, or past the last day the screen allows. */
-export type DayShut = 'past' | 'too far' | null;
+export type DayShut = 'ya pasó' | 'muy lejos' | null;
 
 export type DayTile = {
   day: string;
@@ -85,11 +85,11 @@ export function dayPage(today: string, page: number, last?: string): DayPage {
     const day = dayAfter(from, index);
     const date = noon(day).getUTCDate();
     const ahead = daysBetween(today, day);
-    const top = ahead === 0 ? 'TODAY' : ahead === 1 ? 'TOMORROW' : date === 1 || index === 0 ? MONTHS[noon(day).getUTCMonth()]!.slice(0, 3).toUpperCase() : '';
-    const shut: DayShut = ahead < 0 ? 'past' : last && day > last ? 'too far' : null;
-    return { day, date, top, shut, words: `${ahead === 0 ? 'Today, ' : ahead === 1 ? 'Tomorrow, ' : ''}${dayWords(day)}` };
+    const top = ahead === 0 ? 'HOY' : ahead === 1 ? 'MAÑANA' : date === 1 || index === 0 ? MONTHS[noon(day).getUTCMonth()]!.slice(0, 3).toUpperCase() : '';
+    const shut: DayShut = ahead < 0 ? 'ya pasó' : last && day > last ? 'muy lejos' : null;
+    return { day, date, top, shut, words: `${ahead === 0 ? 'Hoy, ' : ahead === 1 ? 'Mañana, ' : ''}${dayWords(day)}` };
   });
-  return { page: at, tiles, range: `${shortWords(from)} to ${shortWords(dayAfter(from, DAY_PAGE_DAYS - 1))}`, earlier: at > 0, later: at < final };
+  return { page: at, tiles, range: `${shortWords(from)} al ${shortWords(dayAfter(from, DAY_PAGE_DAYS - 1))}`, earlier: at > 0, later: at < final };
 }
 
 // ---------------------------------------------------------------- times
@@ -138,10 +138,10 @@ export function withHalf(time: WallTime, half: DayHalf): WallTime {
   return { ...time, start: startOf(hour, minute, half) };
 }
 
-/** "6:30 PM". */
+/** "18:30", in 24-hour time. */
 export function clockWords(minutes: number): string {
-  const { hour, minute, half } = timeParts(minutes);
-  return `${hour}:${String(minute).padStart(2, '0')} ${half}`;
+  const at = wrap(minutes);
+  return `${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`;
 }
 
 /** "30 min", "1 hour", "1½ hours", "2 hours", "2 hours 15 min". */
@@ -149,8 +149,8 @@ export function lengthWords(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) return `${rest} min`;
-  if (rest === 30) return `${hours}½ hours`;
-  const whole = `${hours} hour${hours === 1 ? '' : 's'}`;
+  if (rest === 30) return `${hours}½ horas`;
+  const whole = `${hours} hora${hours === 1 ? '' : 's'}`;
   return rest ? `${whole} ${rest} min` : whole;
 }
 
@@ -160,12 +160,9 @@ export function lengthWords(minutes: number): string {
  * next day" when it ends after midnight, and "all day".
  */
 export function timeWords(time: WallTime): string {
-  if (time.allDay) return 'all day';
-  const start = timeParts(time.start);
+  if (time.allDay) return 'todo el día';
   const endAt = time.start + time.length;
-  const end = timeParts(endAt);
-  const first = clockWords(time.start).replace(start.half === end.half && endAt < DAY_MINUTES ? ` ${start.half}` : '', '');
-  return `${first} – ${clockWords(endAt)}${endAt >= DAY_MINUTES ? ' the next day' : ''}`;
+  return `${clockWords(time.start)} – ${clockWords(endAt)}${endAt >= DAY_MINUTES ? ' del día siguiente' : ''}`;
 }
 
 /** The two hands' angles in degrees from twelve, for the dial. */

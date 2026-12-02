@@ -63,7 +63,7 @@ export type NumberPadViewProps = Pick<NumberPadProps, 'heading' | 'unit' | 'note
 export function NumberPadView({ value, rule, refused, heading, unit, note, disabled = false, onPress }: NumberPadViewProps) {
   const said = padRefusalWords(refused, rule);
   return (
-    <div className="wall-kit-pad" role="group" aria-label={typeof heading === 'string' ? heading : 'Number pad'} data-kind={rule.kind}>
+    <div className="wall-kit-pad" role="group" aria-label={typeof heading === 'string' ? heading : 'Teclado numérico'} data-kind={rule.kind}>
       <h2 className="wall-kit-pad-head">{heading}</h2>
       {rule.kind === 'pin' ? (
         <div className="wall-kit-dots" role="img" aria-label={pinWords(value, rule.length)}>
@@ -80,10 +80,10 @@ export function NumberPadView({ value, rule, refused, heading, unit, note, disab
           key.kind === 'digit' ? (
             <button key={key.digit} type="button" className="wall-kit-pad-key" data-key={key.digit} disabled={disabled} onClick={() => onPress(key)}>{key.digit}</button>
           ) : key.kind === 'clear' ? (
-            <button key="clear" type="button" className="wall-kit-pad-key is-word" data-key="clear" aria-label="Clear every digit" disabled={disabled} onClick={() => onPress(key)}>Clear</button>
+            <button key="clear" type="button" className="wall-kit-pad-key is-word" data-key="clear" aria-label="Borrar todos los dígitos" disabled={disabled} onClick={() => onPress(key)}>Borrar</button>
           ) : (
-            <button key="back" type="button" className="wall-kit-pad-key is-word" data-key="back" aria-label="Back one digit" disabled={disabled} onClick={() => onPress(key)}>
-              <KitIcon name="delete" />Back
+            <button key="back" type="button" className="wall-kit-pad-key is-word" data-key="back" aria-label="Borrar un dígito" disabled={disabled} onClick={() => onPress(key)}>
+              <KitIcon name="delete" />Atrás
             </button>
           )
         ))}

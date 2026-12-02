@@ -32,7 +32,7 @@ import { TaskPersonMark, TaskPictureMark } from './TaskMarks.tsx';
  */
 
 /** The parents' doors: the ids are what the PIN and the house see; the names are only drawn and read aloud (2026-11-23: "Mommy and Daddy"). */
-const PARENTS: TaskPerson[] = [{ id: 'mum', name: 'Mommy', glyph: 'M' }, { id: 'dad', name: 'Daddy', glyph: 'D' }];
+const PARENTS: TaskPerson[] = [{ id: 'mum', name: 'Mamá', glyph: 'M' }, { id: 'dad', name: 'Papá', glyph: 'P' }];
 
 /** A house part's state as a drawn mark (the words beside it carry it too): a tick, a cross, "…" or "–". */
 function HouseMark({ state, symbol }: { state: string; symbol: string }) {
@@ -119,17 +119,17 @@ export function ZoneScoreboard({ session, serverNow, onFace, done = null }: { se
   const rows = Math.max(1, Math.ceil(session.girls.length / 3));
   return (
     <>
-      <section className="zw-hero" aria-label="Zone mode">
-        <h1 className="zw-title"><Icon name="broom" />Zone mode<Icon name="broom" className="i flip" /></h1>
+      <section className="zw-hero" aria-label="Modo zonas">
+        <h1 className="zw-title"><Icon name="broom" />Modo zonas<Icon name="broom" className="i flip" /></h1>
         <p className="zw-sub">{zonePartWords(session.part)} · {zoneStartedLine(session)}</p>
-        <p className="zw-clock" role="timer" aria-label={`${Math.floor(left / 60)} minutes ${left % 60} seconds left`}>{zoneClockText(left)}</p>
-        <p className="zw-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>
+        <p className="zw-clock" role="timer" aria-label={`faltan ${Math.floor(left / 60)} minutos ${left % 60} segundos`}>{zoneClockText(left)}</p>
+        <p className="zw-clock-l"><b>{moment.lastCall ? 'Última llamada' : 'minutos restantes'}</b> · termina <b>{zoneTime(session.ends_at, false)}</b></p>
         <div className="zw-ribbon-slot">
           {moment.banner ? <div className="zw-ribbon" role="status"><Star />{zoneCallBanner(moment.banner)}<Star /></div>
-            : moment.next ? <p className="zw-next">Next call: <b>{zoneCallNext(moment.next)}</b></p> : null}
+            : moment.next ? <p className="zw-next">Próxima llamada: <b>{zoneCallNext(moment.next)}</b></p> : null}
         </div>
         <ZoneTrack session={session} serverNow={serverNow} variant="zw" wide />
-        <ul className="zw-house" aria-label="The house">
+        <ul className="zw-house" aria-label="La casa">
           {zoneHouseParts(session.house).map(part => (
             <li key={part.key} className={part.state}><HouseMark state={part.state} symbol={part.symbol} /> <b>{part.word}</b> {part.rest}</li>
           ))}
@@ -148,34 +148,34 @@ export function ZoneScoreboard({ session, serverNow, onFace, done = null }: { se
           const person = { id: g.user_id, name: g.name, glyph: g.glyph };
           const leftCount = g.total - g.done_count;
           const who = (
-            <button className="zw-who" type="button" aria-label={`Open ${g.name}’s list with a PIN`} onClick={() => onFace(person)}>
+            <button className="zw-who" type="button" aria-label={`Abrir la lista de ${g.name} con su PIN`} onClick={() => onFace(person)}>
               <span className="zw-glyph" aria-hidden="true"><TaskPersonMark id={g.user_id} name={g.name} size={56} /></span>
               <span className="zw-name">{g.name}</span>
-              {g.finished_at ? null : <span className="zw-left"><b>{leftCount} left</b>of {g.total}</span>}
+              {g.finished_at ? null : <span className="zw-left"><b>faltan {leftCount}</b>de {g.total}</span>}
             </button>
           );
           if (g.finished_at) return (
-            <article key={g.user_id} className={`zw-card is-done${fresh(g.user_id) ? ' just-done' : ''}`} aria-label={`${g.name}, all zones done`}>
+            <article key={g.user_id} className={`zw-card is-done${fresh(g.user_id) ? ' just-done' : ''}`} aria-label={`${g.name}, todas las zonas listas`}>
               {who}
-              <div className="zw-done"><Seal /><p className="k">All zones done</p><p className="t">finished {zoneTime(g.finished_at, false)}</p></div>
+              <div className="zw-done"><Seal /><p className="k">Todas las zonas listas</p><p className="t">terminó a las {zoneTime(g.finished_at, false)}</p></div>
             </article>
           );
           return (
-            <article key={g.user_id} className="zw-card" aria-label={`${g.name}, ${leftCount} zone${leftCount === 1 ? '' : 's'} left`}>
+            <article key={g.user_id} className="zw-card" aria-label={`${g.name}, ${leftCount === 1 ? 'falta' : 'faltan'} ${leftCount} zona${leftCount === 1 ? '' : 's'}`}>
               {who}
               <div className="zw-boxes" aria-hidden="true">{Array.from({ length: g.total }, (_, i) => <i key={i} className={i < g.done_count ? 'done' : ''}>{i < g.done_count ? <Icon name="check" /> : null}</i>)}</div>
               <ul className="zw-zones">
                 {g.open.slice(0, g.open.length > 4 ? 3 : 4).map(z => (
                   <li key={z.task_id} style={{ maxHeight: '76px', overflow: 'hidden' }}><span className="bx" aria-hidden="true" /><span className="pic" aria-hidden="true"><TaskPictureMark picture="" name={z.name} size={36}/></span><span className="nm">{zoneRoom(z.name)}</span></li>
                 ))}
-                {g.open.length > 4 ? <li key="more" className="zw-more"><span className="nm">+{g.open.length - 3} more</span></li> : null}
+                {g.open.length > 4 ? <li key="more" className="zw-more"><span className="nm">+{g.open.length - 3} más</span></li> : null}
               </ul>
               {done?.ids.includes(g.user_id) ? (
                 <div className="zw-card-end">
-                  <p className="zw-card-foot">{g.done_count} of {g.total} done</p>
+                  <p className="zw-card-foot">{g.done_count} de {g.total} listas</p>
                   <ZoneDoneButton name={g.name} busy={done.busy} onDone={() => done.onDone(g.user_id)} wall />
                 </div>
-              ) : <p className="zw-card-foot">{g.done_count} of {g.total} done</p>}
+              ) : <p className="zw-card-foot">{g.done_count} de {g.total} listas</p>}
             </article>
           );
         })}
@@ -198,17 +198,17 @@ export function ZoneWallLocked({ lock, onFace, done = null }: { lock: ZoneLock; 
   const girls = lock.open;
   return (
     <section className="zw-end zw-locked" aria-live="polite" aria-label={ZONE_LOCK_LINE}>
-      <h1><Icon name="lock" className="i zw-lock-i" />TV and computers locked</h1>
-      <p className="s1">until zones are done</p>
-      <p className="s2">{girls.length ? 'Tap your face, then your PIN, to tick what is left.' : 'Waiting for the last tick.'}</p>
+      <h1><Icon name="lock" className="i zw-lock-i" />Tele y computadoras bloqueadas</h1>
+      <p className="s1">hasta terminar las zonas</p>
+      <p className="s2">{girls.length ? 'Tocá tu cara y después tu PIN para tildar lo que falta.' : 'Esperando la última tilde.'}</p>
       {girls.length ? (
         <ul className={`zw-roll zw-roll-${Math.min(3, Math.max(1, girls.length))}`}>
           {girls.map(g => (
             <li key={g.user_id} className="not">
-              <button className="zw-locked-who" type="button" aria-label={`Open ${g.name}’s list with a PIN`} onClick={() => onFace({ id: g.user_id, name: g.name, glyph: g.glyph })}>
+              <button className="zw-locked-who" type="button" aria-label={`Abrir la lista de ${g.name} con su PIN`} onClick={() => onFace({ id: g.user_id, name: g.name, glyph: g.glyph })}>
                 <span className="g" aria-hidden="true"><TaskPersonMark id={g.user_id} name={g.name} size={96} /></span>
                 <span className="n">{g.name}</span>
-                <span className="st"><span className="ring" aria-hidden="true" />still has {zoneLockZones(g.zones)}</span>
+                <span className="st"><span className="ring" aria-hidden="true" />todavía tiene {zoneLockZones(g.zones)}</span>
               </button>
               {done?.ids.includes(g.user_id) ? <ZoneDoneButton name={g.name} busy={done.busy} onDone={() => done.onDone(g.user_id)} wall /> : null}
             </li>
@@ -228,7 +228,7 @@ export function ZoneWallEnd({ last, until, lock = null, done = null }: { last: Z
     return target && done ? <ZoneDoneButton name={name} busy={done.busy} onDone={() => done.onDone(target.user_id)} wall /> : null;
   };
   return (
-    <section className="zw-end" aria-live="polite" aria-label="Zone mode is over">
+    <section className="zw-end" aria-live="polite" aria-label="Terminó el modo zonas">
       <h1 className={swept ? '' : 'big'}>{ending.title}</h1>
       <div className="sealwrap">
         {swept ? <><Seal />{WALL_SPARKS.map((s, i) => <span key={i} className="spark" style={{ left: `${s.left}px`, top: `${s.top}px`, animationDelay: `${s.delay}s` }} />)}</>
@@ -242,16 +242,16 @@ export function ZoneWallEnd({ last, until, lock = null, done = null }: { last: Z
             <span className="g" aria-hidden="true"><TaskPersonMark id={lock?.open.find(o => o.name === g.name)?.user_id ?? ''} name={g.name} size={96} /></span>
             <span className="n">{g.name}</span>
             {g.finished_at
-              ? <span className="st"><Seal />done {zoneTime(g.finished_at, false)}</span>
-              : <span className="st"><span className="ring" aria-hidden="true" />not finished</span>}
-            {!g.finished_at && g.open.length ? <p className="open">still open: {g.open.map(z => zoneRoom(z.name)).join(', ')}</p> : null}
+              ? <span className="st"><Seal />listo a las {zoneTime(g.finished_at, false)}</span>
+              : <span className="st"><span className="ring" aria-hidden="true" />sin terminar</span>}
+            {!g.finished_at && g.open.length ? <p className="open">todavía abiertas: {g.open.map(z => zoneRoom(z.name)).join(', ')}</p> : null}
             {doneButton(g.name)}
           </li>
         ))}
       </ul>
       {lock
         ? <p className="zw-back zw-lockline"><Icon name="lock" className="i zw-lock-i" /><b>{ZONE_LOCK_LINE}.</b></p>
-        : <p className="zw-back">The wall goes back to normal at {zoneTime(until, false)}.</p>}
+        : <p className="zw-back">La pared vuelve a la normalidad a las {zoneTime(until, false)}.</p>}
     </section>
   );
 }
@@ -266,37 +266,37 @@ function ZoneFoot({ foot, kind }: { foot: ZoneWallFoot; kind: ZoneWallScreen['ki
     <footer className="zw-foot">
       <div className="zw-foot-l">
         {foot.parent
-          ? <p><b>{foot.parent.name}</b> is in · <span className="zw-lock">locks in {foot.parent.left} s</span></p>
-          : <p>{kind === 'running' || kind === 'locked' ? 'Tap your face, then your PIN, to tick a zone.' : 'Well done, kids.'}</p>}
+          ? <p><b>{foot.parent.name}</b> está adentro · <span className="zw-lock">se bloquea en {foot.parent.left} s</span></p>
+          : <p>{kind === 'running' || kind === 'locked' ? 'Tocá tu cara y después tu PIN para tildar una zona.' : 'Bien hecho, peques.'}</p>}
         {foot.problem ? <p className="zw-problem" role="alert">{foot.problem}</p> : null}
       </div>
       <div className="zw-parents">
         {!foot.parent ? (
           <>
-            <span className="lab">Parent</span>
-            {PARENTS.map(p => <button key={p.id} className="zw-face" type="button" aria-label={`Open with ${p.name}’s PIN`} onClick={() => foot.onParent(p)}><TaskPersonMark id={p.id} name={p.name} size={56} /><span className="zw-face-name">{p.name}</span></button>)}
+            <span className="lab">Adulto</span>
+            {PARENTS.map(p => <button key={p.id} className="zw-face" type="button" aria-label={`Abrir con el PIN de ${p.name}`} onClick={() => foot.onParent(p)}><TaskPersonMark id={p.id} name={p.name} size={56} /><span className="zw-face-name">{p.name}</span></button>)}
           </>
         ) : unlocking ? (
           <div className="zw-confirm" role="group" aria-label={unlockConfirm.question}>
             <p>{unlockConfirm.question}</p>
             <button className="zbtn danger" type="button" disabled={foot.busy} onClick={() => { setAsk(null); foot.onUnlock?.(); }}>{unlockConfirm.yes}</button>
-            <button className="zbtn ground" type="button" onClick={() => setAsk(null)}>Keep it locked</button>
+            <button className="zbtn ground" type="button" onClick={() => setAsk(null)}>Dejarlo bloqueado</button>
           </div>
         ) : confirm ? (
           <div className="zw-confirm" role="group" aria-label={confirm.question}>
-            <p>{ask === 'restart' ? 'Restart the clock from now?' : confirm.question}</p>
+            <p>{ask === 'restart' ? '¿Reiniciar el reloj desde ahora?' : confirm.question}</p>
             <button className="zbtn danger" type="button" disabled={foot.busy} onClick={() => { const a = ask as 'stop' | 'restart'; setAsk(null); foot.onAct(a); }}>{confirm.yes}</button>
-            <button className="zbtn ground" type="button" onClick={() => setAsk(null)}>Keep going</button>
+            <button className="zbtn ground" type="button" onClick={() => setAsk(null)}>Seguir</button>
           </div>
         ) : (
-          [...(foot.canUnlock ? [<button key="unlock" className="zbtn ground" type="button" disabled={foot.busy} onClick={() => setAsk('unlock')}><OpenLock />Unlock</button>] : []),
+          [...(foot.canUnlock ? [<button key="unlock" className="zbtn ground" type="button" disabled={foot.busy} onClick={() => setAsk('unlock')}><OpenLock />Desbloquear</button>] : []),
           ...foot.controls.map(action => action === 'start'
-            ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('start')}><Icon name="play" />{kind === 'running' ? 'Start zone mode' : 'Start zone mode again'}</button>
+            ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('start')}><Icon name="play" />{kind === 'running' ? 'Empezar modo zonas' : 'Empezar modo zonas de nuevo'}</button>
             : action === 'extend'
-              ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('extend')}><b>+5</b>&nbsp;minutes</button>
+              ? <button key={action} className="zbtn" type="button" disabled={foot.busy} onClick={() => press('extend')}><b>+5</b>&nbsp;minutos</button>
               : action === 'restart'
-                ? <button key={action} className="zbtn ground" type="button" disabled={foot.busy} onClick={() => press('restart')}><ZoneGlyph name="restart" />Restart</button>
-                : <button key={action} className="zbtn danger" type="button" disabled={foot.busy} onClick={() => press('stop')}><ZoneGlyph name="stop" />Stop</button>)]
+                ? <button key={action} className="zbtn ground" type="button" disabled={foot.busy} onClick={() => press('restart')}><ZoneGlyph name="restart" />Reiniciar</button>
+                : <button key={action} className="zbtn danger" type="button" disabled={foot.busy} onClick={() => press('stop')}><ZoneGlyph name="stop" />Frenar</button>)]
         )}
       </div>
     </footer>

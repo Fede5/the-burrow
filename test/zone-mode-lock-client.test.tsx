@@ -60,7 +60,7 @@ describe('C45 which screens say the house is locked', () => {
     expect(zoneHouseLocked(buzzer(undefined))).toBeNull();
     expect(zoneHouseLocked({ active: true, lock: LOCK })).toBeNull();
     expect(zoneHouseLocked(null)).toBeNull();
-    expect(zoneLockZones(['Living Room', 'Backyard', 'Study'])).toBe('Living Room, Backyard and Study');
+    expect(zoneLockZones(['Living Room', 'Backyard', 'Study'])).toBe('Living Room, Backyard y Study');
     expect(zoneLockZones(['Stairs zone'])).toBe('Stairs');
   });
 
@@ -86,21 +86,21 @@ describe('C45 the parents’ home card', () => {
     const html = renderToStaticMarkup(createElement(ZoneHomeCard, { me: SAM, view: buzzer(LOCK), skew: 0, onView: NOOP }));
     expect(html).toContain(ZONE_LOCK_LINE);
     expect(html).toContain('data-zone="locked"');
-    expect(html).toContain('<b>Maya</b> still has Living Room and Backyard');
+    expect(html).toContain('<b>Maya</b> still has Living Room y Backyard');
     expect(html).toContain('<b>Nora</b> still has Study');
     expect(html).not.toContain('<b>Leo</b> still has');
     expect(html).toContain('Unlock</button>');
     expect(html).toContain('Start zone mode');
     expect(buttons(html)).toBe(4); // Unlock, Start, + a parent's Done beside Maya and Nora (C47)
-    expect(html.match(/aria-label="Mark all of [^"]+"/g)).toEqual(['aria-label="Mark all of Maya’s zones done"', 'aria-label="Mark all of Nora’s zones done"']);
+    expect(html.match(/aria-label="Marcar todas las zonas de [^"]+"/g)).toEqual(['aria-label="Marcar todas las zonas de Maya como hechas"', 'aria-label="Marcar todas las zonas de Nora como hechas"']);
     // Words AND a lock symbol, never colour alone.
-    expect(html).toContain('<span aria-hidden="true">🔒 </span>TV and computers locked until zones are done');
+    expect(html).toContain('<span aria-hidden="true">🔒 </span>Tele y computadoras bloqueadas hasta terminar las zonas');
   });
 
   test('Unlock asks once before it acts', () => {
     const asking = renderToStaticMarkup(createElement(ZoneLockBlock, { lock: LOCK, canUnlock: true, asking: true }));
-    expect(asking).toContain('Unlock the TV and computers now?');
-    expect(asking).toContain('Yes, unlock');
+    expect(asking).toContain('¿Desbloquear la tele y las computadoras ahora?');
+    expect(asking).toContain('Sí, desbloquear');
     expect(asking).toContain('Keep it locked');
     expect(asking).not.toContain('zm-unlock');
     expect(buttons(asking)).toBe(2);
@@ -136,29 +136,29 @@ describe('C45 the kitchen wall', () => {
   test('the locked screen: the sentence, each girl still open by name and room, her card the door to her PIN', () => {
     const html = wall(buzzer(LOCK), END + ZONE_HOLD_MS + 1);
     expect(html).toContain('data-zone="locked"');
-    expect(html).toContain('TV and computers locked');
-    expect(html).toContain('until zones are done');
+    expect(html).toContain('Tele y computadoras bloqueadas');
+    expect(html).toContain('hasta terminar las zonas');
     expect(html).toContain(`aria-label="${ZONE_LOCK_LINE}"`);
-    expect(html).toContain('aria-label="Open Maya’s list with a PIN"');
-    expect(html).toContain('still has Living Room and Backyard');
-    expect(html).toContain('still has Study');
+    expect(html).toContain('aria-label="Abrir la lista de Maya con su PIN"');
+    expect(html).toContain('todavía tiene Living Room y Backyard');
+    expect(html).toContain('todavía tiene Study');
     expect(html).not.toContain('Leo');
-    expect(html).toContain('Tap your face, then your PIN, to tick a zone.');
-    expect(html).not.toContain('Unlock</button>');
+    expect(html).toContain('Tocá tu cara y después tu PIN para tildar una zona.');
+    expect(html).not.toContain('Desbloquear</button>');
   });
 
   test('a parent wall session gets Unlock, and it asks once', () => {
     const foot: ZoneWallFoot = { ...LOCKED_FOOT, parent: { name: 'Mommy', left: 50 }, controls: ['start'], canUnlock: true, onUnlock: NOOP };
     const html = wall(buzzer(LOCK), END + ZONE_HOLD_MS + 1, foot);
-    expect(html).toContain('<b>Mommy</b> is in');
-    expect(html).toContain('Unlock</button>');
-    expect(html).toContain('Start zone mode again');
+    expect(html).toContain('<b>Mommy</b> está adentro');
+    expect(html).toContain('Desbloquear</button>');
+    expect(html).toContain('Empezar modo zonas de nuevo');
   });
 
   test('the buzzer screen says the house is locked instead of when the wall goes back', () => {
     const html = wall(buzzer(LOCK), END + 30_000);
     expect(html).toContain(`${ZONE_LOCK_LINE}.`);
     expect(html).not.toContain('The wall goes back to normal');
-    expect(wall(buzzer(undefined), END + 30_000)).toContain('The wall goes back to normal at 7:42.');
+    expect(wall(buzzer(undefined), END + 30_000)).toContain('La pared vuelve a la normalidad a las 07:42.');
   });
 });

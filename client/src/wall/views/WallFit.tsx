@@ -74,7 +74,7 @@ export function fitPage(box: PaneBox, inner: PaneInner, floor = WALL_PANE_MIN_ZO
 
 /** The words on the paging button. */
 export function panePageWords(page: number, pages: number): string {
-  return page < pages - 1 ? `More · page ${page + 1} of ${pages}` : `Back to the start · page ${pages} of ${pages}`;
+  return page < pages - 1 ? `Más · página ${page + 1} de ${pages}` : `Volver al principio · página ${pages} de ${pages}`;
 }
 
 /**

@@ -57,8 +57,8 @@ export function tapPoint(event: { readonly clientX: number; readonly clientY: nu
   return { x: event.clientX, y: event.clientY };
 }
 
-export const TICK_FAILED = 'That tick did not save. Try again.';
-export const TICK_TIMED_OUT = 'Not saved yet. Still trying. Check the connection.';
+export const TICK_FAILED = 'No se guardó esa tilde. Probá de nuevo.';
+export const TICK_TIMED_OUT = 'Todavía no se guardó. Sigo intentando. Fijate la conexión.';
 const SERVER_FALLBACK = 'something went wrong';        // api.ts's words when an error answer carries no message
 
 /** The words a failed tick shows. The server's own message when it refused the tick in words (a 4xx with a message);

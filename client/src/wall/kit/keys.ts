@@ -29,9 +29,9 @@ export const KEY_EXTRAS = [',', "'", '.'] as const;
 
 /** What a key is called aloud, for a key that is a mark rather than a letter. */
 export const KEY_NAMES: Readonly<Record<string, string>> = {
-  ',': 'comma', "'": 'apostrophe', '.': 'dot', '-': 'dash', '/': 'slash', ':': 'colon', '(': 'open bracket', ')': 'close bracket',
-  '&': 'and sign', '@': 'at sign', '"': 'quote', '#': 'number sign', '?': 'question mark', '!': 'exclamation mark', ';': 'semicolon',
-  '+': 'plus', '=': 'equals', '%': 'percent', '*': 'star',
+  ',': 'coma', "'": 'apóstrofo', '.': 'punto', '-': 'guion', '/': 'barra', ':': 'dos puntos', '(': 'abre paréntesis', ')': 'cierra paréntesis',
+  '&': 'ye comercial', '@': 'arroba', '"': 'comillas', '#': 'numeral', '?': 'signo de pregunta', '!': 'signo de exclamación', ';': 'punto y coma',
+  '+': 'más', '=': 'igual', '%': 'porcentaje', '*': 'estrella',
 };
 
 /** The most an event's title may hold, in letters: the mockup's limit. */
@@ -130,10 +130,10 @@ export const padComplete = (value: string, rule: PadRule): boolean => rule.kind 
 
 /** The refusal said in words, so a tap that did nothing never looks like a broken key. */
 export function padRefusalWords(refused: PadRefusal, rule: PadRule): string | null {
-  if (refused === 'over') return `The most is ${rule.max}.`;
-  if (refused === 'full') return rule.kind === 'pin' ? `A PIN is ${rule.length} digits.` : `${rule.length} digits is the most.`;
+  if (refused === 'over') return `El máximo es ${rule.max}.`;
+  if (refused === 'full') return rule.kind === 'pin' ? `Un PIN tiene ${rule.length} dígitos.` : `${rule.length} dígitos es el máximo.`;
   return null;
 }
 
 /** "2 of 4 digits": what the PIN's dots say in words. */
-export const pinWords = (value: string, length: number): string => `${value.length} of ${length} digits`;
+export const pinWords = (value: string, length: number): string => `${value.length} de ${length} dígitos`;

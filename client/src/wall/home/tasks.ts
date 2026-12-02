@@ -34,7 +34,7 @@ export function taskRings(board: TasksBoard): TaskRing[] {
       total,
       pct: total === 0 ? 0 : Math.round((done / total) * 100),
       finished,
-      words: total === 0 ? 'Nothing today' : finished ? 'All done!' : `${done} of ${total}`,
+      words: total === 0 ? 'Nada hoy' : finished ? '¡Todo listo!' : `${done} de ${total}`,
     };
   });
 }
@@ -42,5 +42,5 @@ export function taskRings(board: TasksBoard): TaskRing[] {
 /** The card's small label: the count covers the whole day; the part of the day that is now, when the board has one. */
 export function tasksPartLine(board: TasksBoard): string {
   if (board.current_part === 'anytime') return 'today';
-  return `today · ${TASK_PART_LABEL[board.current_part].toLowerCase()} now`;
+  return `hoy · ahora ${TASK_PART_LABEL[board.current_part].toLowerCase()}`;
 }

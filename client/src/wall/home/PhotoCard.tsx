@@ -40,7 +40,7 @@ export function PhotoCard({ block, index, onOpen }: {
     setFailures((current) => withFailure(current, src, at));
   };
   return (
-    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="A family photo">
+    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="Una foto de la familia">
       {showing ? (
         // One photo per address: a new address is a new image, which has not loaded yet.
         <Photo key={view.src} view={view} onOpen={onOpen} onError={() => failed(view.src)} />
@@ -48,9 +48,9 @@ export function PhotoCard({ block, index, onOpen }: {
         <>
           <div className="wall-pic wall-pic-none" data-photo-fallback="">
             <span className="wall-pic-seal" aria-hidden="true" />
-            <p>{view.kind === 'empty' ? view.line : 'That photo would not open.'}</p>
+            <p>{view.kind === 'empty' ? view.line : 'Esa foto no se pudo abrir.'}</p>
           </div>
-          <div className="wall-cap"><b>The Burrow</b><span>on this day</span></div>
+          <div className="wall-cap"><b>La Madriguera</b><span>un día como hoy</span></div>
         </>
       )}
     </section>
@@ -76,12 +76,12 @@ function Photo({ view, onOpen, onError }: {
       </span>
       <span className="wall-cap"><b>{view.caption}</b><span>{view.ago}</span></span>
       {/* The same word THE DAY's photo carries: this card opens. Only on the card that is a control. */}
-      {onOpen ? <span className="wall-photo-word">Open</span> : null}
+      {onOpen ? <span className="wall-photo-word">Abrir</span> : null}
     </>
   );
   if (!onOpen) return photo;
   return (
-    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={`${view.caption}, ${view.ago}. Open the photos from this day.`} disabled={!loaded} onClick={() => onOpen(view.src)}>
+    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={`${view.caption}, ${view.ago}. Abrí las fotos de este día.`} disabled={!loaded} onClick={() => onOpen(view.src)}>
       {photo}
     </button>
   );

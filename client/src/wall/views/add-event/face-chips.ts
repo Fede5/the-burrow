@@ -56,7 +56,7 @@ export function withPerson(title: string, person: ChipPerson, people: readonly C
     return word !== '' && before.toLocaleLowerCase('en-US').endsWith(word.toLocaleLowerCase('en-US'))
       && !/[\p{L}\p{M}\p{N}]/u.test(before.slice(before.length - word.length - 1, before.length - word.length));
   }));
-  if (endsInName) next += 'and ';
+  if (endsInName) next += 'y ';
   next += `${name} `;
   return Array.from(next.trim()).length > max ? title : next;
 }

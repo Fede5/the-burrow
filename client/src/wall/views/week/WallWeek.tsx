@@ -92,22 +92,22 @@ export function WallWeekNav() {
   return (
     <div className="wall-week-bar" data-week-bar="">
       <PeopleRow people={people} chosen={state.person} onChoose={(person) => weekStore.set({ person })} />
-      <nav className="wall-week-nav" aria-label="Weeks">
-        <button type="button" className="wall-week-step" data-week-move="-1" aria-label={`The week before: ${model.prev}`} onClick={() => weekStore.set({ offset: state.offset - 1 })}>
+      <nav className="wall-week-nav" aria-label="Semanas">
+        <button type="button" className="wall-week-step" data-week-move="-1" aria-label={`La semana anterior: ${model.prev}`} onClick={() => weekStore.set({ offset: state.offset - 1 })}>
           <Arrow way="left" /><span>{model.prev}</span>
         </button>
         <button
           type="button"
           className={`wall-week-title${paged ? ' is-paged' : ''}${/[A-Z].* [A-Z]/.test(model.title) ? ' is-across' : ''}`}
           data-week-title=""
-          aria-label={paged ? `${model.title}, ${model.whose}: back to this week` : `${model.title}, this week, ${model.whose}`}
+          aria-label={paged ? `${model.title}, ${model.whose}: volver a esta semana` : `${model.title}, esta semana, ${model.whose}`}
           onClick={() => weekStore.set({ offset: 0 })}
         >
           <b>{model.title}</b>
           <small data-week-whose="">{model.whose}</small>
-          {paged ? <small className="wall-week-back">tap for this week</small> : null}
+          {paged ? <small className="wall-week-back">tocá para esta semana</small> : null}
         </button>
-        <button type="button" className="wall-week-step" data-week-move="1" aria-label={`The week after: ${model.next}`} onClick={() => weekStore.set({ offset: state.offset + 1 })}>
+        <button type="button" className="wall-week-step" data-week-move="1" aria-label={`La semana siguiente: ${model.next}`} onClick={() => weekStore.set({ offset: state.offset + 1 })}>
           <Arrow way="right" /><span>{model.next}</span>
         </button>
       </nav>
@@ -196,7 +196,7 @@ function MoreWords({ start, count, faces }: { start: number; count: number; face
   return (
     <>
       <span className="wall-week-bh"><time>{shortClock(start)}</time></span>
-      <b className="wall-week-bt">+{count} more</b>
+      <b className="wall-week-bt">+{count} más</b>
       <span className="wall-week-mf"><EventRings faces={faces} size="tiny" /></span>
     </>
   );
@@ -212,7 +212,7 @@ function Bar({ bar, geo, onOpen }: { bar: WeekBar; geo: WeekGeometry; onOpen: (i
       className={cls}
       data-week-bar-event={bar.id}
       style={{ left, top: geo.bandTop + bar.lane * LANE_H, width: right - left }}
-      aria-label={`${bar.title}${bar.range ? `, ${bar.range}` : ', all day'}`}
+      aria-label={`${bar.title}${bar.range ? `, ${bar.range}` : ', todo el día'}`}
       onClick={() => onOpen(bar.id, bar.from)}
     >
       {bar.startsHere ? null : <Arrow way="left" />}
@@ -339,9 +339,9 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
           index === 0 ? <b key={line}>{model.corner.warn ? <Warn /> : <Check />}{line}</b> : <span key={line}>{line}</span>
         ))}
       </div>
-      {model.lanes && !covered ? <div className="wall-week-glabel" style={{ top: geo.bandTop + 8 }}>all day,<br />or more</div> : null}
-      {model.earlier.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.earlierTop + 4 }}>earlier</div> : null}
-      {model.later.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.laterTop + 6 }}>later</div> : null}
+      {model.lanes && !covered ? <div className="wall-week-glabel" style={{ top: geo.bandTop + 8 }}>todo el día,<br />o más</div> : null}
+      {model.earlier.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.earlierTop + 4 }}>antes</div> : null}
+      {model.later.some(Boolean) && !covered ? <div className="wall-week-glabel" style={{ top: geo.laterTop + 6 }}>después</div> : null}
       {hours.map((h) => (nowY !== null && geo.y(h) > nowY - 30 && geo.y(h) < nowY + 62 ? null : (
         <div key={h} className="wall-week-hour" data-week-hour={h} style={{ top: geo.y(h) - 13 }}>{clockWords(h)}</div>
       )))}
@@ -352,18 +352,18 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
         return (
           <div key={head.day} className="wall-week-day" data-week-day={head.day}>
             <div className={`wall-week-paper ${cls}${head.kept !== 'kept' ? ' is-unkept' : ''}`.trim()} style={{ left: x, top: geo.bandTop, width: geo.colW, height: geo.bottom - geo.bandTop }} />
-            {head.today ? <div className="wall-week-ttab" aria-hidden="true" style={{ left: x + geo.colW / 2, top: HEAD_T - 29 }}>TODAY</div> : null}
+            {head.today ? <div className="wall-week-ttab" aria-hidden="true" style={{ left: x + geo.colW / 2, top: HEAD_T - 29 }}>HOY</div> : null}
             <button
               type="button"
               className={`wall-week-head${head.today ? ' is-today' : head.past ? ' is-past' : ''}`}
               data-week-head={head.day}
               style={{ left: x, top: HEAD_T, width: geo.colW, height: HEAD_H }}
-              aria-label={`${head.name} ${head.date}${head.today ? ', today' : ''}: ${head.kept !== 'kept' ? 'not kept on the wall' : covered ? 'not sure what is on' : `${head.count} ${head.count === 1 ? 'thing' : 'things'}`}`}
+              aria-label={`${head.name} ${head.date}${head.today ? ', hoy' : ''}: ${head.kept !== 'kept' ? 'la pared no lo guarda' : covered ? 'no sé qué hay' : `${head.count} ${head.count === 1 ? 'cosa' : 'cosas'}`}`}
               onClick={() => setOpen({ kind: 'day', day: head.day })}
             >
               <span className="wall-week-dn"><i>{head.name}</i><b>{head.date}</b></span>
               <span className="wall-week-dwx">
-                {head.past ? <em>gone by</em> : <DayForecast weather={weather} day={head.day} now={nowDate} on="card" size="week" />}
+                {head.past ? <em>ya pasó</em> : <DayForecast weather={weather} day={head.day} now={nowDate} on="card" size="week" />}
               </span>
               <span className="wall-week-ddin"><DayDinner dinner={dinner} day={head.day} on="card" /></span>
             </button>
@@ -372,11 +372,11 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
               .map((m) => <div key={m} className={`wall-week-hline${m % 60 ? ' is-half' : ''}`} style={{ left: x + 4, width: geo.colW - 8, top: geo.y(m) }} />)}
             {covered ? (
               <>
-                <div className="wall-week-colword" style={{ left: x, width: geo.colW, top: geo.gridTop - 14 }}>not read</div>
-                <div className="wall-week-colword" style={{ left: x, width: geo.colW, top: geo.bottom - 46 }}>not read</div>
+                <div className="wall-week-colword" style={{ left: x, width: geo.colW, top: geo.gridTop - 14 }}>sin leer</div>
+                <div className="wall-week-colword" style={{ left: x, width: geo.colW, top: geo.bottom - 46 }}>sin leer</div>
               </>
             ) : head.kept !== 'kept' ? (
-              <div className="wall-week-colword is-ground" style={{ left: x, width: geo.colW, top: geo.gridTop - 14 }}>{head.kept === 'before' ? 'not kept' : 'not yet'}</div>
+              <div className="wall-week-colword is-ground" style={{ left: x, width: geo.colW, top: geo.gridTop - 14 }}>{head.kept === 'before' ? 'no guardado' : 'todavía no'}</div>
             ) : null}
           </div>
         );
@@ -391,10 +391,10 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
           className="wall-week-strip wall-week-bandmore"
           data-week-band-more={model.days[column]!.day}
           style={{ left: geo.colX(column) + 6, top: geo.bandMoreTop, width: geo.colW - 12, height: LINE_H }}
-          aria-label={`${more.count} more all-day ${more.count === 1 ? 'event' : 'events'}: open the day`}
+          aria-label={`${more.count} ${more.count === 1 ? 'evento' : 'eventos'} más de todo el día: abrir el día`}
           onClick={() => setOpen({ kind: 'day', day: model.days[column]!.day })}
         >
-          <b>+{more.count} more</b>
+          <b>+{more.count} más</b>
         </button>
       ) : null))}
 
@@ -420,7 +420,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
               className="wall-week-blk is-more is-half"
               data-week-more={model.days[column]!.day}
               style={{ left, top: block.top, width, height: block.height }}
-              aria-label={`${block.ids.length} more from ${clockWords(block.start)}: open the day`}
+              aria-label={`${block.ids.length} más desde las ${clockWords(block.start)}: abrir el día`}
               onClick={() => setOpen({ kind: 'day', day: model.days[column]!.day })}
             >
               <MoreWords start={block.start} count={block.ids.length} faces={moreFaces(members)} />
@@ -451,7 +451,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
         <>
           <div className="wall-week-nowfaint" style={{ left: geo.colX(0), width: geo.colX(6) + geo.colW - geo.colX(0), top: nowY - 1 }} />
           <div className="wall-week-nowline" data-week-now={model.now.minutes} style={{ left: geo.colX(model.now.column), width: geo.colW, top: nowY - 2 }} />
-          <div className="wall-week-nowtag" style={{ top: nowY - 14 }}><span>NOW</span><b>{clockWords(Math.floor(model.now.minutes))}</b></div>
+          <div className="wall-week-nowtag" style={{ top: nowY - 14 }}><span>AHORA</span><b>{clockWords(Math.floor(model.now.minutes))}</b></div>
         </>
       ) : null}
 
@@ -460,8 +460,8 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
           <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="8" y="12" width="48" height="44" rx="5" /><path d="M8 24h48M20 6v10M44 6v10" /><path d="M25 33l14 14M39 33L25 47" /></svg>
           <div>
             <h2>{model.cover.title}</h2>
-            <p>{model.cover.since ? <>The wall last read it at <b>{model.cover.since}</b> and keeps trying. </> : null}<b>{model.cover.body.split('. ')[0]}.</b>{model.cover.body.includes('. ') ? ` ${model.cover.body.split('. ').slice(1).join('. ')}` : ''}</p>
-            {(weather?.forecast?.length || dinner?.length) ? <div className="wall-week-still">Dinner and the weather are the Burrow&rsquo;s own, so they still show above.</div> : null}
+            <p>{model.cover.since ? <>La pared lo leyó por última vez a las <b>{model.cover.since}</b> y sigue intentando. </> : null}<b>{model.cover.body.split('. ')[0]}.</b>{model.cover.body.includes('. ') ? ` ${model.cover.body.split('. ').slice(1).join('. ')}` : ''}</p>
+            {(weather?.forecast?.length || dinner?.length) ? <div className="wall-week-still">La cena y el clima son de la Madriguera, así que se siguen viendo arriba.</div> : null}
           </div>
         </div>
       ) : null}
@@ -501,7 +501,7 @@ export function WallWeek({ panel, now, visible }: WallWeekProps) {
 function WhoList({ faces, people }: { faces: EventFaces; people: readonly WallPerson[] }) {
   const named = faces.kind === 'people' ? faces.ids.map((id) => people.find((person) => person.id === id)).filter((person): person is WallPerson => !!person) : [];
   if (named.length === 0) {
-    return <div className="wall-week-who"><span className="wall-week-whoone"><FamilyRing size="event" /><span>The whole family</span></span></div>;
+    return <div className="wall-week-who"><span className="wall-week-whoone"><FamilyRing size="event" /><span>Toda la familia</span></span></div>;
   }
   return (
     <div className="wall-week-who">
@@ -541,27 +541,27 @@ export function WeekEventSheet({ model, data, id, day, now, people, weather, din
   const supper = <DayDinner dinner={dinner} day={activeDay} on="card" />;
   return (
     <>
-      <button type="button" className="wall-month-scrim" data-week-scrim="" data-no-press="" aria-label="Close this event" tabIndex={-1} onClick={onClose} />
+      <button type="button" className="wall-month-scrim" data-week-scrim="" data-no-press="" aria-label="Cerrar este evento" tabIndex={-1} onClick={onClose} />
       <section className="wall-week-sheet" role="dialog" aria-modal="true" aria-label={facts.title} data-week-sheet={id}>
         <div className="wall-week-shead">
           <div>
             <div className="wall-week-over">{facts.day}<span className={`wall-week-tag${event.feed === 'work' ? ' is-work' : ''}`}>{facts.calendar}</span></div>
             <h2 className={facts.title.length > 80 ? 'is-longer' : facts.title.length > 40 ? 'is-long' : undefined}>{facts.title}</h2>
           </div>
-          <button type="button" className="wall-month-close" data-week-close="" aria-label="Close this event" autoFocus onClick={onClose}>
+          <button type="button" className="wall-month-close" data-week-close="" aria-label="Cerrar este evento" autoFocus onClick={onClose}>
             <svg className="wall-month-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 12l24 24M36 12L12 36" /></svg>
-            CLOSE
+            CERRAR
           </button>
         </div>
         <div className="wall-week-facts">
-          <Fact icon={<><circle cx="24" cy="24" r="18" /><path d="M24 13v11l7 5" /></>} label="When">
+          <Fact icon={<><circle cx="24" cy="24" r="18" /><path d="M24 13v11l7 5" /></>} label="Cuándo">
             {facts.when}{facts.length ? <em> · {facts.length}</em> : null}
           </Fact>
           {facts.where ? (
-            <Fact icon={<><path d="M24 43s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z" /><circle cx="24" cy="19" r="5" /></>} label="Where"><span className="wall-week-where">{facts.where}</span></Fact>
+            <Fact icon={<><path d="M24 43s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z" /><circle cx="24" cy="19" r="5" /></>} label="Dónde"><span className="wall-week-where">{facts.where}</span></Fact>
           ) : null}
           {people.length ? (
-            <Fact icon={<><circle cx="17" cy="17" r="7" /><circle cx="33" cy="19" r="6" /><path d="M5 40c0-8 6-13 12-13s12 5 12 13M27 40c0-6 3-10 7-10s9 4 9 10" /></>} label="Who">
+            <Fact icon={<><circle cx="17" cy="17" r="7" /><circle cx="33" cy="19" r="6" /><path d="M5 40c0-8 6-13 12-13s12 5 12 13M27 40c0-6 3-10 7-10s9 4 9 10" /></>} label="Quiénes">
               <WhoList faces={faces} people={people} />
             </Fact>
           ) : null}

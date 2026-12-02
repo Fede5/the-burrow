@@ -137,29 +137,29 @@ type Vars = CSSProperties & Record<`--${string}`, string | number>;
 // ------------------------------------------------------------------ words
 
 function lampWord(state: string): string {
-  if (state === 'on') return 'lit';
-  if (state === 'off') return 'asleep';
-  if (state === 'unavailable') return 'out of reach';
+  if (state === 'on') return 'encendida';
+  if (state === 'off') return 'apagada';
+  if (state === 'unavailable') return 'sin respuesta';
   return state;
 }
 function switchWord(state: string): string {
-  return state === 'unavailable' ? 'out of reach' : state;
+  return state === 'unavailable' ? 'sin respuesta' : state === 'on' ? 'prendido' : state === 'off' ? 'apagado' : state;
 }
 /** The house's own word for a speaker; only standby and off read as off (review, 2026-11-23: idle is a powered speaker). */
 function mediaWord(state: string): string | null {
   if (state === 'playing') return null;
-  if (state === 'standby' || state === 'off') return 'off';
-  if (state === 'unavailable') return 'out of reach';
-  return state;
+  if (state === 'standby' || state === 'off') return 'apagado';
+  if (state === 'unavailable') return 'sin respuesta';
+  return state === 'paused' ? 'en pausa' : state === 'idle' ? 'inactivo' : state;
 }
 
 function markLabel(mark: FloorMark): string {
   const [device] = mark.devices as [MapDevice];
   switch (mark.kind) {
-    case 'lamp': return `${device.display_name}: ${lampWord(device.state)}. Press to turn it ${device.state === 'on' ? 'off' : 'on'}`;
-    case 'switch': return `${device.display_name}: ${switchWord(device.state)}. Press to turn it ${device.state === 'on' ? 'off' : 'on'}`;
-    case 'camera': return `${device.display_name}${device.state === 'unavailable' ? ': out of reach' : ''}. Press to look through it`;
-    case 'media': return `${device.display_name}: ${mediaWord(device.state) ?? 'playing'}. Press to open what is playing`;
+    case 'lamp': return `${device.display_name}: ${lampWord(device.state)}. Tocá para ${device.state === 'on' ? 'apagarla' : 'encenderla'}`;
+    case 'switch': return `${device.display_name}: ${switchWord(device.state)}. Tocá para ${device.state === 'on' ? 'apagarlo' : 'encenderlo'}`;
+    case 'camera': return `${device.display_name}${device.state === 'unavailable' ? ': sin respuesta' : ''}. Tocá para mirar por ahí`;
+    case 'media': return `${device.display_name}: ${mediaWord(device.state) ?? 'sonando'}. Tocá para abrir lo que suena`;
   }
 }
 

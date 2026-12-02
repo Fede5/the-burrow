@@ -217,7 +217,7 @@ export function LeadPhoto({
       data-front-lead=""
       data-photo-open=""
       data-turning={coming ? 'true' : undefined}
-      aria-label={`${said}. Open this photograph in the photo viewer`}
+      aria-label={`${said}. Abrir esta foto en el visor de fotos`}
       onClick={() => onOpen(meant.slide.src)}
     >
       {coming ? (

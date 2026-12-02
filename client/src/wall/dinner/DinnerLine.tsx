@@ -59,7 +59,7 @@ export function DinnerLine({ dinner, day, kit }: DinnerLineProps) {
   return (
     <p className="wall-dinner" data-dinner={day}>
       <span className="wall-dinner-mark" aria-hidden="true"><KitPicture place="mark" name="dinner" on="card" size={50} kit={kit} /></span>
-      <span className="wall-dinner-word">Dinner</span>
+      <span className="wall-dinner-word">Cena</span>
       <b ref={ref} className="wall-dinner-dish">{dish}</b>
     </p>
   );

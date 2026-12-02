@@ -68,19 +68,19 @@ describe('the sky in a word', () => {
   test('degrees are whole, with the sign; the age is in words', () => {
     expect([degrees(61.4), degrees(61.5), degrees(-0.2), degrees(104), degrees(null)]).toEqual(['61°', '62°', '0°', '104°', null]);
     expect([ageWords(30_000), ageWords(MIN), ageWords(40 * MIN), ageWords(HOUR), ageWords(3 * HOUR + 59 * MIN)])
-      .toEqual(['1 minute old', '1 minute old', '40 minutes old', '1 hour old', '3 hours old']);
+      .toEqual(['hace 1 minuto', 'hace 1 minuto', 'hace 40 minutos', 'hace 1 hora', 'hace 3 horas']);
   });
 });
 
 describe('the reading now, on the wall\'s own clock (ISC-30, ISC-32)', () => {
   test('a fresh reading is current: the temperature and the sky', () => {
-    expect(currentWeather(wx(), NOW)).toEqual({ kind: 'current', temperature: '61°', word: 'Partly cloudy', mark: 'partly-cloudy' });
+    expect(currentWeather(wx(), NOW)).toEqual({ kind: 'current', temperature: '61°', word: 'Algo nublado', mark: 'partly-cloudy' });
   });
 
   test('the server\'s stale mark, or over two hours on the wall\'s clock, is old and says how old', () => {
-    expect(currentWeather(wx({ stale: true }), NOW)).toMatchObject({ kind: 'old', age: '20 minutes old' });
+    expect(currentWeather(wx({ stale: true }), NOW)).toMatchObject({ kind: 'old', age: 'hace 20 minutos' });
     // A panel held while the house was out of reach: the server called it fresh, the wall's clock says not.
-    expect(currentWeather(wx({ observed_at: ago(2 * HOUR + MIN) }), NOW)).toMatchObject({ kind: 'old', age: '2 hours old' });
+    expect(currentWeather(wx({ observed_at: ago(2 * HOUR + MIN) }), NOW)).toMatchObject({ kind: 'old', age: 'hace 2 horas' });
     expect(currentWeather(wx({ observed_at: ago(2 * HOUR - MIN) }), NOW)).toMatchObject({ kind: 'current' });
   });
 
@@ -98,18 +98,18 @@ describe('the header\'s weather (ISC-30, ISC-32)', () => {
   test('current: the kit\'s mark for the ground in its 64 px box, the temperature and the word, and no age', () => {
     const out = html(createElement(HeaderWeather, { weather: wx(), now: NOW }));
     expect(out).toContain('data-wx="current"');
-    expect(out).toContain('<span class="wall-wx-mark" data-mark="partly-cloudy" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/wx/partly-cloudy.ground.svg" alt="Partly cloudy: a sun behind a cloud" width="64" height="64" draggable="false"/></span>');
+    expect(out).toContain('<span class="wall-wx-mark" data-mark="partly-cloudy" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/wx/partly-cloudy.ground.svg" alt="Parcialmente nublado: un sol detrás de una nube" width="64" height="64" draggable="false"/></span>');
     expect(out).toContain('<b class="wall-wx-temp" aria-hidden="true">61°</b>');
-    expect(out).toContain('<span>Partly cloudy</span>');
-    expect(out).toContain('aria-label="Partly cloudy, 61 degrees"');
+    expect(out).toContain('<span>Algo nublado</span>');
+    expect(out).toContain('aria-label="Algo nublado, 61 grados"');
     expect(out).not.toContain('old');
   });
 
   test('old: how old it is, in words, beside the reading; never shown as now', () => {
     const out = html(createElement(HeaderWeather, { weather: wx({ observed_at: ago(3 * HOUR + 5 * MIN) }), now: NOW }));
     expect(out).toContain('data-wx="old"');
-    expect(out).toContain('<span class="wall-wx-age">3 hours old</span>');
-    expect(out).toContain('aria-label="Weather 3 hours old: Partly cloudy, 61 degrees"');
+    expect(out).toContain('<span class="wall-wx-age">hace 3 horas</span>');
+    expect(out).toContain('aria-label="Clima hace 3 horas: Algo nublado, 61 grados"');
   });
 
   test('dormant, unavailable or gone: nothing at all', () => {
@@ -128,13 +128,13 @@ describe('the header\'s weather (ISC-30, ISC-32)', () => {
   test('a temperature the house did not send leaves the word alone', () => {
     const out = html(createElement(HeaderWeather, { weather: wx({ temperature: null }), now: NOW }));
     expect(out).not.toContain('wall-wx-temp');
-    expect(out).toContain('aria-label="Partly cloudy"');
+    expect(out).toContain('aria-label="Algo nublado"');
   });
 
   test('a kit without the sky\'s mark leaves its box empty, never a glyph, and the word still names the sky', () => {
     const out = html(createElement(HeaderWeather, { weather: wx(), now: NOW, kit: NO_WX }));
     expect(out).toContain('<span class="wall-wx-mark" data-mark="partly-cloudy" aria-hidden="true"></span>');
-    expect(out).toContain('<span>Partly cloudy</span>');
+    expect(out).toContain('<span>Algo nublado</span>');
     expect(out).not.toContain('<img');
   });
 });
@@ -142,8 +142,8 @@ describe('the header\'s weather (ISC-30, ISC-32)', () => {
 describe('a day\'s forecast (ISC-31)', () => {
   test('the Week page: the kit\'s mark for a card in its 44 px box, the high over the low', () => {
     const out = unhoisted(html(createElement(DayForecast, { weather: wx({}, WEEK), day: '2026-11-23', now: NOW, on: 'card' })));
-    expect(out).toBe('<span class="wall-dwx" data-size="week" data-on="card" role="img" aria-label="Rain, high 54 degrees, low 47 degrees">'
-      + '<span class="wall-dwx-mark" data-mark="rain" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/wx/rain.svg" alt="Rain: a cloud with raindrops" width="44" height="44" draggable="false"/></span>'
+    expect(out).toBe('<span class="wall-dwx" data-size="week" data-on="card" role="img" aria-label="Lluvia, máxima 54 grados, mínima 47 grados">'
+      + '<span class="wall-dwx-mark" data-mark="rain" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/wx/rain.svg" alt="Lluvia: una nube con gotas" width="44" height="44" draggable="false"/></span>'
       + '<span class="wall-dwx-nums" aria-hidden="true"><b>54°</b><small>47°</small></span></span>');
   });
 
@@ -157,18 +157,18 @@ describe('a day\'s forecast (ISC-31)', () => {
     expect(line).toContain('data-on="ground"');
     expect(line).toContain('src="/wall/kit/wx/rain.ground.svg"');
     expect(line).toContain('width="48" height="48"');
-    expect(line).toContain('<span class="wall-dwx-line" aria-hidden="true"><b>Rain</b>, high 54°, low 47°</span>');
+    expect(line).toContain('<span class="wall-dwx-line" aria-hidden="true"><b>Lluvia</b>, máx 54°, mín 47°</span>');
   });
 
   test('what the house did not send is left out; a day it holds nothing for draws nothing', () => {
     const noLow = html(createElement(DayForecast, { weather: wx({}, WEEK), day: '2026-11-24', now: NOW, on: 'card', size: 'line' }));
-    expect(noLow).toContain('<b>Storms</b>, high 58°</span>');
+    expect(noLow).toContain('<b>Tormentas</b>, máx 58°</span>');
     const noSky = forecastFor(wx({}, WEEK), '2026-11-25', NOW)!;
-    expect(noSky).toMatchObject({ word: null, mark: null, high: '52°', low: '36°', label: 'high 52 degrees, low 36 degrees' });
+    expect(noSky).toMatchObject({ word: null, mark: null, high: '52°', low: '36°', label: 'máxima 52 grados, mínima 36 grados' });
     // A day with no sky has no mark: its box is empty.
     const noSkyLine = html(createElement(DayForecast, { weather: wx({}, WEEK), day: '2026-11-25', now: NOW, on: 'card', size: 'line' }));
     expect(noSkyLine).toContain('<span class="wall-dwx-mark" aria-hidden="true"></span>');
-    expect(noSkyLine).toContain('<span class="wall-dwx-line" aria-hidden="true">high 52°, low 36°</span>');
+    expect(noSkyLine).toContain('<span class="wall-dwx-line" aria-hidden="true">máx 52°, mín 36°</span>');
     for (const [weather, day] of [[wx({}, WEEK), '2026-11-30'], [wx({}, WEEK), '2026-11-21'], [undefined, '2026-11-22'], [wx({}, []), '2026-11-22']] as const) {
       expect(html(createElement(DayForecast, { weather, day, now: NOW, on: 'card' }))).toBe('');
     }
@@ -176,14 +176,14 @@ describe('a day\'s forecast (ISC-31)', () => {
     const pastMidnight = new Date('2026-11-23T06:15:00Z'); // 12:15 AM CST on 2026-11-23
     const fetchedLate = new Date('2026-11-23T05:30:00Z').toISOString(); // 11:30 PM CST on 2026-11-22
     expect(forecastFor(wx({}, WEEK, fetchedLate), '2026-11-22', pastMidnight)).toBeNull();
-    expect(forecastFor(wx({}, WEEK, fetchedLate), '2026-11-23', pastMidnight)?.word).toBe('Rain');
+    expect(forecastFor(wx({}, WEEK, fetchedLate), '2026-11-23', pastMidnight)?.word).toBe('Lluvia');
     // When high is null and only low is present, label the lone low clearly instead of drawing it unmarked.
     const lowOnlyWx = wx({}, [{ day: '2026-11-22', condition: 'cloudy', high: null, low: 42 }]);
     const lowWeek = html(createElement(DayForecast, { weather: lowOnlyWx, day: '2026-11-22', now: NOW, on: 'card', size: 'week' }));
     const lowMonth = html(createElement(DayForecast, { weather: lowOnlyWx, day: '2026-11-22', now: NOW, on: 'card', size: 'month' }));
-    expect(lowWeek).toContain('<small>Low 42°</small>');
+    expect(lowWeek).toContain('<small>Mín 42°</small>');
     expect(lowWeek).not.toContain('<b>');
-    expect(lowMonth).toContain('<small>Low 42°</small>');
+    expect(lowMonth).toContain('<small>Mín 42°</small>');
     expect(lowMonth).not.toContain('<b>');
   });
 
@@ -210,7 +210,7 @@ describe('a day\'s forecast (ISC-31)', () => {
       expect(forecastFor(wx({}, WEEK, at), '2026-11-23', NOW), String(at)).toBeNull();
     }
     // The same panel, read by a wall whose clock is ten minutes after the house gave it, shows it.
-    expect(forecastFor(wx({}, WEEK, ago(10 * MIN)), '2026-11-23', NOW)).toMatchObject({ word: 'Rain' });
+    expect(forecastFor(wx({}, WEEK, ago(10 * MIN)), '2026-11-23', NOW)).toMatchObject({ word: 'Lluvia' });
   });
 });
 
@@ -339,8 +339,8 @@ describe('the weather steps out of the header for the timers (the rule agreed wi
   test('none running: the weather in its place and the whole date beside the clock, as today', () => {
     const quiet = header(timers(0), ['weather']);
     expect(parts(quiet)).toEqual(['div.wall-word', 'div.wall-place[weather]', 'div.wall-when']);
-    expect(quiet).toContain('<small>FAMILY PORTAL</small>');
-    expect(quiet).toContain('<div class="wall-date">Sunday 22 November</div>');
+    expect(quiet).toContain('<small>PORTAL FAMILIAR</small>');
+    expect(quiet).toContain('<div class="wall-date">Domingo 22 de noviembre</div>');
     expect(quiet).toContain('class="wall-wx"');
   });
 
@@ -348,7 +348,7 @@ describe('the weather steps out of the header for the timers (the rule agreed wi
     const one = header(timers(1), ['weather']);
     expect(parts(one)).toEqual(['div.wall-word', 'div.wall-timer-pills', 'div.wall-place[weather]', 'div.wall-when']);
     expect(one.match(/data-timers="pill"/g)).toHaveLength(1);
-    expect(one).toContain('<small>Sunday 22 November</small>');
+    expect(one).toContain('<small>Domingo 22 de noviembre</small>');
     expect(one).not.toContain('class="wall-date"');
   });
 
@@ -359,7 +359,7 @@ describe('the weather steps out of the header for the timers (the rule agreed wi
       expect(parts(busy), String(running)).toEqual(['div.wall-word', 'div.wall-timer-pills', 'div.wall-when']);
       expect(busy, String(running)).not.toMatch(/data-place=|wall-wx/);
       // The date is back beside the clock, short, as the timers draw it; the family's name under THE BURROW.
-      expect(busy, String(running)).toContain('<small>FAMILY PORTAL</small>');
+      expect(busy, String(running)).toContain('<small>PORTAL FAMILIAR</small>');
       expect(busy, String(running)).toContain('class="wall-date"');
       expect(busy, String(running)).toBe(header(state, []));
       expect(busy.match(/data-timers="pill"/g)!.length + (busy.includes('data-timers="more"') ? 1 : 0), String(running)).toBeGreaterThanOrEqual(2);

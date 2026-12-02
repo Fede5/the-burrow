@@ -59,8 +59,8 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
   const stale = staleLine(block.status, block.asOf, now);
   if (line) {
     return (
-      <section className="pv-panel" aria-label="The Pensieve">
-        <p className="pv-eyebrow">The Pensieve · on this day</p>
+      <section className="pv-panel" aria-label="El Pensadero">
+        <p className="pv-eyebrow">El Pensadero · un día como hoy</p>
         <p className="pv-wall-line" data-pensieve-status={block.status}>{line}</p>
       </section>
     );
@@ -81,7 +81,7 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
     />
   ));
   return (
-    <section className="pv-panel" aria-label="The Pensieve">
+    <section className="pv-panel" aria-label="El Pensadero">
       <div className="pv-one-row">
         {onOpen ? (
           <button
@@ -89,29 +89,29 @@ export function PensieveWallPane({ block, index, now = new Date(), onOpen, loade
             className="pv-one pv-open"
             data-pensieve-open=""
             disabled={!ready}
-            aria-label={`On this day, ${current.year}, ${current.ago}. Open the day's photos.`}
+            aria-label={`Un día como hoy, ${current.year}, ${current.ago}. Abrí las fotos del día.`}
             onClick={() => onOpen(current.src)}
           >
             {photos}
-            {ready ? <span className="pv-open-word">Open</span> : null}
+            {ready ? <span className="pv-open-word">Abrir</span> : null}
           </button>
         ) : <div className="pv-one">{photos}</div>}
         <div className="pv-capside" aria-live="off">
-          <p className="pv-eyebrow">The Pensieve · on this day</p>
+          <p className="pv-eyebrow">El Pensadero · un día como hoy</p>
           <div className="pv-yr">{current.year}</div>
           <div className="pv-k">{current.ago}</div>
-          <div className="pv-t">{who || 'The Family'}</div>
+          <div className="pv-t">{who || 'La Familia'}</div>
           {current.place ? <div className="pv-s">{current.place}</div> : null}
           {stale ? <div className="pv-wall-asof">{stale}</div> : null}
         </div>
       </div>
-      <ul className="pv-yearrow" aria-label="Years with photos from this day">
+      <ul className="pv-yearrow" aria-label="Años con fotos de este día">
         {wallYears(slides).map((year) => (
           <li key={year} className={year === current.year ? 'on' : undefined} aria-current={year === current.year ? 'true' : undefined}>
             {year}
           </li>
         ))}
-        <li className="pv-turns">turns every 30 s</li>
+        <li className="pv-turns">cambia cada 30 s</li>
       </ul>
     </section>
   );

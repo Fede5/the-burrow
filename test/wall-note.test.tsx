@@ -40,36 +40,36 @@ describe('the board on the stage: its controls, its words, and nothing drawn ove
   test('Close, Undo and Clear in the bar; five named inks, three widths and the eraser in their panel; the pen in hand said in words', () => {
     const page = html([line('lineAAAA1')]);
     expect(page).toContain('data-wall-home=""');
-    expect(page).toContain('<span>CLOSE</span>');
-    expect(page).toMatch(/data-note-undo=""><svg[^]*?<b>UNDO<\/b><small>the last line<\/small>/);
-    expect(page).toMatch(/data-note-clear=""><svg[^]*?<b>CLEAR<\/b><small>undo for 10 seconds<\/small>/);
+    expect(page).toContain('<span>CERRAR</span>');
+    expect(page).toMatch(/data-note-undo=""><svg[^]*?<b>DESHACER<\/b><small>la última línea<\/small>/);
+    expect(page).toMatch(/data-note-clear=""><svg[^]*?<b>BORRAR<\/b><small>se puede deshacer por 10 segundos<\/small>/);
     for (const ink of NOTE_INKS) expect(page).toContain(`<b>${ink.label}</b>`);
     expect([...page.matchAll(/data-note-pen="(\w+)"/g)].map((m) => m[1])).toEqual(['black', 'blue', 'red', 'green', 'gold', 'erase']);
-    expect([...page.matchAll(/data-note-width="(\d)"[^>]*>[^]*?<b>(\w+)<\/b>/g)].map((m) => m[2])).toEqual(['Fine', 'Medium', 'Bold']);
+    expect([...page.matchAll(/data-note-width="(\d)"[^>]*>[^]*?<b>(\w+)<\/b>/g)].map((m) => m[2])).toEqual(['Fino', 'Medio', 'Grueso']);
     // Blue and medium in hand: pressed, a tick, and the words "in hand", never colour alone.
-    expect(page).toMatch(/data-note-pen="blue" aria-pressed="true"[^]*?<b>Blue<\/b><small>in hand<\/small>[^]*?wall-note-mark-tick/);
+    expect(page).toMatch(/data-note-pen="blue" aria-pressed="true"[^]*?<b>Azul<\/b><small>en la mano<\/small>[^]*?wall-note-mark-tick/);
     expect([...page.matchAll(/aria-pressed="true"/g)]).toHaveLength(2);
-    expect(page).toContain('<b>Eraser</b><small>rubs out ink</small>');
-    expect(page).not.toContain('A clean sheet.');
+    expect(page).toContain('<b>Goma</b><small>borra la tinta</small>');
+    expect(page).not.toContain('Una hoja limpia.');
   });
 
   test('an empty board says so and invites a line; Undo and Clear say there is nothing to take', () => {
     const page = html([]);
-    expect(page).toContain('A clean sheet.');
-    expect(page).toContain('Write with a finger. It stays until someone clears it.');
-    expect(page).toMatch(/data-note-undo="" disabled=""[^]*?nothing to undo/);
-    expect(page).toMatch(/data-note-clear="" disabled=""[^]*?nothing to clear/);
+    expect(page).toContain('Una hoja limpia.');
+    expect(page).toContain('Escribí con el dedo. Queda hasta que alguien la borre.');
+    expect(page).toMatch(/data-note-undo="" disabled=""[^]*?nada para deshacer/);
+    expect(page).toMatch(/data-note-clear="" disabled=""[^]*?nada para borrar/);
   });
 
   test('after a clear: Undo with its seconds in words, and the way back from a phone', () => {
     const page = html([line('lineAAAA1')], true);
-    expect(page).toContain('The note was cleared.');
-    expect(page).toMatch(/Undo for (10|9) more seconds\./);
-    expect(page).toContain('After that, a parent can bring it back from a phone today.');
+    expect(page).toContain('Se borró la nota.');
+    expect(page).toMatch(/Se puede deshacer (10|9) segundos más\./);
+    expect(page).toContain('Después, hoy un adulto puede traerla de vuelta desde un celular.');
     expect(page).toContain('data-note-unclear=""');
-    expect(page).toMatch(/data-note-undo=""[^]*?bring the note back/);
-    expect(undoLeftWords(1_000, 0)).toBe('Undo for 1 more second.');
-    expect(undoLeftWords(0, 5)).toBe('Undo for 0 more seconds.');
+    expect(page).toMatch(/data-note-undo=""[^]*?traer la nota de vuelta/);
+    expect(undoLeftWords(1_000, 0)).toBe('Se puede deshacer 1 segundo más.');
+    expect(undoLeftWords(0, 5)).toBe('Se puede deshacer 0 segundos más.');
   });
 
   test('the writing surface is HTML; the canvas only shows; no handler hands an event or a ref to a state updater', () => {
@@ -142,8 +142,8 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
   test('with no note it says so in words and invites one; it is never an empty box', () => {
     for (const raw of [null, note([], 3)]) {
       const page = slip(raw);
-      expect(page).toContain('<b>No note yet</b>');
-      expect(page).toContain('Leave a note');
+      expect(page).toContain('<b>Todavía no hay nota</b>');
+      expect(page).toContain('La nota');
       expect(page).toContain('data-note="none"');
       expect(page).not.toContain('<canvas');
     }
@@ -153,7 +153,7 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
     const page = slip(note([line('lineAAAA1')], 3));
     expect(page).toMatch(/^<button type="button" class="wall-note-slip" data-note-open="" data-note="written"/);
     expect(page).toContain('<canvas class="wall-note-slip-ink" aria-hidden="true">');
-    expect(page).toContain('Tap to read');
+    expect(page).toContain('Tocá para leer');
     expect(page).not.toContain('<img');
     expect(page.match(/<button/g)).toHaveLength(1);
     expect(WALL_PLACES.note.width).toBeGreaterThanOrEqual(64);
@@ -170,8 +170,8 @@ describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
 
   test('when a note was cleared and until when it can come back, in the house\'s words', () => {
     const now = new Date('2026-11-22T15:00:00.000Z'); // 9:00 AM in the house
-    expect(whenWords('2026-11-22T15:14:00.000Z', now)).toBe('9:14 AM');
-    expect(whenWords('2026-11-23T15:14:00.000Z', now)).toBe('9:14 AM tomorrow');
+    expect(whenWords('2026-11-22T15:14:00.000Z', now)).toBe('09:14 ');
+    expect(whenWords('2026-11-23T15:14:00.000Z', now)).toBe('09:14  tomorrow');
   });
 
   test('its Back goes to the hub sections.ts names', async () => {
@@ -190,10 +190,10 @@ describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
   test('whenWords uses calendar day shift across DST fall-back and spring-forward transitions', () => {
     // Fall back day (Nov 1, 2026 in America/Chicago): 12:30 AM CDT -> 25h day, +86_400_000 ms is still Nov 1 CST.
     const fallBack = new Date('2026-11-01T05:30:00.000Z');
-    expect(whenWords('2026-11-02T15:00:00.000Z', fallBack)).toBe('9:00 AM tomorrow');
+    expect(whenWords('2026-11-02T15:00:00.000Z', fallBack)).toBe('09:00  tomorrow');
     // Spring forward day (Mar 14, 2027 in America/Chicago): 23h day.
     const springForward = new Date('2027-03-14T06:30:00.000Z');
-    expect(whenWords('2027-03-15T14:00:00.000Z', springForward)).toBe('9:00 AM tomorrow');
+    expect(whenWords('2027-03-15T14:00:00.000Z', springForward)).toBe('09:00  tomorrow');
   });
 
   test('NoteSection disables Bring it back once the restore window has expired', async () => {

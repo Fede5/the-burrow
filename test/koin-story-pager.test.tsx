@@ -32,7 +32,7 @@ async function mount() {
   const answer = async (path: string, story: KoinStory) => { waiting.get(path)!.resolve(story); await flush(); };
   const fail = async (path: string, error: Error) => { waiting.get(path)!.reject(error); await flush(); };
   const press = async (word: 'Newer' | 'Older') => {
-    const button = dom.container.querySelector('nav.koin-pages')!.querySelectorAll('button').find((b) => b.textContent === word)!;
+    const button = dom.container.querySelector('nav.koin-pages')!.querySelectorAll('button').find((b) => b.textContent === (word === 'Older' ? 'Más viejo' : 'Más nuevo'))!;
     const props = Object.entries(button).find(([key]) => key.startsWith('__reactProps$'))![1] as { onClick: () => void };
     await act(async () => { props.onClick(); });
   };
@@ -48,12 +48,12 @@ describe('My Koin\'s pager: one page per Older, and only the page she is on is d
     const page = await mount();
     try {
       await page.answer('/koin?user=u-cora', PAGE([50, 49], true));
-      expect(page.label()).toBe('Page 1 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 1 · nada se borra nunca');
       await page.press('Older');
       await page.press('Older');
       expect(page.asked).toEqual(['/koin?user=u-cora', '/koin?user=u-cora&before=49']);
       await page.answer('/koin?user=u-cora&before=49', PAGE([48, 47], true));
-      expect(page.label()).toBe('Page 2 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 2 · nada se borra nunca');
       expect(page.rows()).toEqual(['Made-up job 48', 'Made-up job 47']);
       await page.press('Older');
       expect(page.asked.at(-1)).toBe('/koin?user=u-cora&before=47');
@@ -72,7 +72,7 @@ describe('My Koin\'s pager: one page per Older, and only the page she is on is d
       await page.answer('/koin?user=u-cora&before=47', PAGE([46, 45], false));
       expect(page.rows()).toEqual(['Made-up job 48', 'Made-up job 47']);
       await page.answer('/koin?user=u-cora&before=49', PAGE([48, 47], true));
-      expect(page.label()).toBe('Page 2 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 2 · nada se borra nunca');
       expect(page.rows()).toEqual(['Made-up job 48', 'Made-up job 47']);
     } finally { await page.done(); }
   });
@@ -83,17 +83,17 @@ describe('My Koin\'s pager: one page per Older, and only the page she is on is d
       await page.answer('/koin?user=u-cora', PAGE([50, 49], true));
       await page.press('Older');
       // Still Page 1 while in flight.
-      expect(page.label()).toBe('Page 1 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 1 · nada se borra nunca');
       await page.fail('/koin?user=u-cora&before=49', new Error('Lost the Burrow'));
       expect(page.problem()).toBe('Lost the Burrow');
-      expect(page.label()).toBe('Page 1 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 1 · nada se borra nunca');
       expect(page.rows()).toEqual(['Made-up job 50', 'Made-up job 49']);
       // Tapping Older again retries the failed fetch cleanly.
       await page.press('Older');
       expect(page.asked).toEqual(['/koin?user=u-cora', '/koin?user=u-cora&before=49', '/koin?user=u-cora&before=49']);
       await page.answer('/koin?user=u-cora&before=49', PAGE([48, 47], false));
       expect(page.problem()).toBeNull();
-      expect(page.label()).toBe('Page 2 · nothing is ever rubbed out');
+      expect(page.label()).toBe('Página 2 · nada se borra nunca');
       expect(page.rows()).toEqual(['Made-up job 48', 'Made-up job 47']);
     } finally { await page.done(); }
   });

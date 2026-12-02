@@ -50,7 +50,7 @@ export function eventRings(title: string, past: boolean, people: readonly WallPe
 
 function inWords(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
 export function EventPeople({ title, past, work = null }: EventPeopleProps) {

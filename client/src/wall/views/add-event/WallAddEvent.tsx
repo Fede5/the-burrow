@@ -84,7 +84,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
 
   useEffect(() => {
     let live = true;
-    wallCalls.people().then((answer) => { if (live) setPeople(answer.people); }, () => { if (live) setNote('The wall could not read the family. Try again in a minute.'); });
+    wallCalls.people().then((answer) => { if (live) setPeople(answer.people); }, () => { if (live) setNote('La pared no pudo leer a la familia. Probá de nuevo en un minuto.'); });
     return () => { live = false; };
   }, []);
   // The PIN's session goes with the page. Closing it is a courtesy: it ends by itself a minute after its last use.
@@ -119,14 +119,14 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
     const requestedFor = person.id;
     const seq = ++pinSeq.current;
     const stale = () => seq !== pinSeq.current || personIdRef.current !== requestedFor;
-    setPinWords('Checking…');
+    setPinWords('Revisando…');
     try {
       const answer = await wallCalls.openPin(requestedFor, value);
       if (stale()) return;
       setPin('');
       if (answer.state !== 'open') {
         setWaitUntil(Date.now() + answer.wait_seconds * 1000);
-        setPinWords(answer.state === 'wait' ? `Take a breath. Try again in ${answer.wait_seconds} seconds.` : 'That PIN did not match. Try again.');
+        setPinWords(answer.state === 'wait' ? `Respirá hondo. Probá de nuevo en ${answer.wait_seconds} segundos.` : 'Ese PIN no coincide. Probá de nuevo.');
         return;
       }
       touched.current = Date.now();
@@ -144,14 +144,14 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
     } catch {
       if (stale()) return;
       setPin('');
-      setPinWords('The wall could not reach the Burrow. Try again.');
+      setPinWords('La pared no pudo comunicarse con la Madriguera. Probá de nuevo.');
     }
   };
 
   const send = async (did: Did, id = target?.id, sessionOverride?: Session) => {
     const s = sessionOverride ?? open.current;
     if (!s) return;
-    setPhase({ kind: 'busy', words: did === 'remove' ? 'Removing…' : 'Saving…' });
+    setPhase({ kind: 'busy', words: did === 'remove' ? 'Sacando…' : 'Guardando…' });
     try {
       const answer = did === 'add' ? await wallCalls.add(s.token, { key, ...eventBody(draft) })
         : did === 'change' ? await wallCalls.change(s.token, id!, eventBody(draft))
@@ -186,7 +186,7 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
     pendingRetry.current = null;
     setPhase({ kind: 'list' });
     setAdded(null);
-    wallCalls.added().then((answer) => setAdded(answer.events), () => setNote('The wall could not read its events. Try again in a minute.'));
+    wallCalls.added().then((answer) => setAdded(answer.events), () => setNote('La pared no pudo leer sus eventos. Probá de nuevo en un minuto.'));
   };
   const pick = (event: WallEvent) => {
     pinSeq.current += 1;
@@ -214,30 +214,30 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
 
   const adder = person?.name ?? null;
   return (
-    <section className="wall-add" aria-label={target ? 'Change or remove an event' : 'Add an event'}>
+    <section className="wall-add" aria-label={target ? 'Cambiar o sacar un evento' : 'Agregar un evento'}>
       <header className="wall-add-card">
         {/* Whose event it is, read from the title as the whole wall reads it: the faces it names, or the family's mark. */}
         <span className="wall-add-ring" data-faces=""><EventPeople title={draft.title} past={false} /></span>
         <div className="wall-add-what">
-          <small>{target ? 'Changing an event' : 'The new event'}{step ? ` · step ${STEPS.indexOf(step) + 1} of 4, ${STEP_NAMES[step]}` : ''}</small>
-          <strong className={draft.title ? '' : 'is-empty'}>{draft.title || 'What is it? · not yet'}</strong>
-          <span>{phase.kind === 'list' ? 'Pick one the wall added' : whenWords(draft, step ?? 'time')}</span>
+          <small>{target ? 'Cambiando un evento' : 'El evento nuevo'}{step ? ` · paso ${STEPS.indexOf(step) + 1} de 4, ${STEP_NAMES[step]}` : ''}</small>
+          <strong className={draft.title ? '' : 'is-empty'}>{draft.title || '¿Qué es? · todavía no'}</strong>
+          <span>{phase.kind === 'list' ? 'Elegí uno que agregó la pared' : whenWords(draft, step ?? 'time')}</span>
         </div>
         <div className="wall-add-by">
-          <small>Added by</small>
-          <span>{target?.added_by?.name ?? adder ?? 'PIN first'}</span>
+          <small>Agregado por</small>
+          <span>{target?.added_by?.name ?? adder ?? 'Primero el PIN'}</span>
         </div>
         <div className="wall-add-actions">
-          {step && step !== 'who' ? <button type="button" className="wall-add-btn" onClick={back}>Back</button> : null}
-          <button type="button" className="wall-add-btn" onClick={onDone}>Cancel</button>
+          {step && step !== 'who' ? <button type="button" className="wall-add-btn" onClick={back}>Atrás</button> : null}
+          <button type="button" className="wall-add-btn" onClick={onDone}>Cancelar</button>
           {step && step !== 'who' ? (
-            <button type="button" className="wall-add-btn is-go" disabled={!!stop} onClick={next}>{step === 'time' ? 'Save' : 'Next'}</button>
+            <button type="button" className="wall-add-btn is-go" disabled={!!stop} onClick={next}>{step === 'time' ? 'Guardar' : 'Siguiente'}</button>
           ) : null}
         </div>
       </header>
       {step ? (
-        <ol className="wall-add-steps" aria-label="Steps">
-          {STEPS.map((each) => <li key={each} data-state={stepState(each, step)}><b>{STEP_NAMES[each]}</b> {stepState(each, step)}</li>)}
+        <ol className="wall-add-steps" aria-label="Pasos">
+          {STEPS.map((each) => <li key={each} data-state={stepState(each, step)}><b>{STEP_NAMES[each]}</b> {{ done: 'listo', now: 'ahora', next: 'sigue' }[stepState(each, step)]}</li>)}
           {stop ? <li className="wall-add-stop" role="status">{stop}</li> : null}
         </ol>
       ) : null}
@@ -247,8 +247,8 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
             : phase.kind === 'confirm' ? <Confirm title={target?.title ?? ''} onRemove={() => void send('remove')} onKeep={() => setPhase({ kind: 'choose' })} />
               : step === 'who' ? (
                 <div className="wall-add-who">
-                  <div className="wall-add-people" role="group" aria-label="Who is adding it?">
-                    <span className="wall-kit-ask">{target ? 'Who added it, or a parent?' : 'Who is adding it?'}</span>
+                  <div className="wall-add-people" role="group" aria-label="¿Quién lo agrega?">
+                    <span className="wall-kit-ask">{target ? '¿Quién lo agregó, o un adulto?' : '¿Quién lo agrega?'}</span>
                     <div className="wall-add-faces">
                       {(people ?? []).map((one) => (
                         <button type="button" key={one.id} className={`wall-add-face${person?.id === one.id ? ' is-on' : ''}`} aria-pressed={person?.id === one.id}
@@ -258,21 +258,21 @@ export function WallAddEvent({ onDone }: WallAddEventProps) {
                         </button>
                       ))}
                     </div>
-                    {people === null ? <p className="wall-add-note">{note || 'Reading the family…'}</p> : null}
-                    {!target ? <button type="button" className="wall-add-btn is-wide" onClick={showList}>Change or remove one added here</button> : null}
-                    <p className="wall-add-note">Your PIN puts your name on the event, so everyone knows who added it.</p>
+                    {people === null ? <p className="wall-add-note">{note || 'Leyendo a la familia…'}</p> : null}
+                    {!target ? <button type="button" className="wall-add-btn is-wide" onClick={showList}>Cambiar o sacar uno agregado acá</button> : null}
+                    <p className="wall-add-note">Tu PIN pone tu nombre en el evento, así todos saben quién lo agregó.</p>
                   </div>
                   {person ? (
                     <NumberPad value={pin} onChange={(value) => { setPin(value); setPinWords(''); }} onComplete={(value) => void pinOf(value)}
-                      heading={`${person.name}, your PIN`} disabled={clock < waitUntil}
-                      note={pinWords || 'After 3 wrong PINs the pad rests for 10 seconds.'} />
-                  ) : <p className="wall-add-pick">Tap your name for your PIN.</p>}
+                      heading={`${person.name}, tu PIN`} disabled={clock < waitUntil}
+                      note={pinWords || 'Después de 3 PIN incorrectos el teclado descansa 10 segundos.'} />
+                  ) : <p className="wall-add-pick">Tocá tu nombre para poner tu PIN.</p>}
                 </div>
               )
                 : step === 'what' ? (
                   <div className="wall-add-type">
                     <FaceChips title={draft.title} family={people ?? []} max={TITLE_MAX} onChange={(title) => edit({ ...draft, title })} />
-                    <Keyboard value={draft.title} onChange={(title) => edit({ ...draft, title })} max={TITLE_MAX} label="Keyboard for the event's title" />
+                    <Keyboard value={draft.title} onChange={(title) => edit({ ...draft, title })} max={TITLE_MAX} label="Teclado para el título del evento" />
                   </div>
                 )
                   : step === 'day' ? <DayPicker today={today} value={draft.day} last={dayAfter(today, DAYS_AHEAD)} onChange={(day) => edit({ ...draft, day })} />
@@ -290,19 +290,19 @@ function AddedList({ events, note, onPick, onBack }: { events: WallEvent[] | nul
   const all = events ?? [];
   const shown = all.slice(from, from + LIST_PAGE);
   return (
-    <div className="wall-add-list" role="group" aria-label="Events added at the wall">
-      <span className="wall-kit-ask">Added here, from today on</span>
-      {events === null ? <p className="wall-add-note">{note || 'Reading…'}</p> : events.length === 0 ? <p className="wall-add-note">Nothing added at the wall is coming up.</p> : null}
+    <div className="wall-add-list" role="group" aria-label="Eventos agregados en la pared">
+      <span className="wall-kit-ask">Agregados acá, de hoy en adelante</span>
+      {events === null ? <p className="wall-add-note">{note || 'Leyendo…'}</p> : events.length === 0 ? <p className="wall-add-note">No hay nada agregado en la pared para los próximos días.</p> : null}
       {shown.map((event) => (
         <button type="button" key={event.id} className="wall-add-row" onClick={() => onPick(event)}>
-          <strong>{event.title}</strong><span>{eventWhen(event)}{event.added_by ? ` · added by ${event.added_by.name}` : ''}</span>
+          <strong>{event.title}</strong><span>{eventWhen(event)}{event.added_by ? ` · agregado por ${event.added_by.name}` : ''}</span>
         </button>
       ))}
       <div className="wall-add-list-foot">
-        <button type="button" className="wall-add-btn" onClick={onBack}>Back to adding</button>
-        {all.length > LIST_PAGE ? <p className="wall-add-note">{from + 1} to {from + shown.length} of {all.length}</p> : null}
-        {from > 0 ? <button type="button" className="wall-add-btn" onClick={() => setFrom(from - LIST_PAGE)}>Earlier ones</button> : null}
-        {from + LIST_PAGE < all.length ? <button type="button" className="wall-add-btn" onClick={() => setFrom(from + LIST_PAGE)}>Later ones</button> : null}
+        <button type="button" className="wall-add-btn" onClick={onBack}>Volver a agregar</button>
+        {all.length > LIST_PAGE ? <p className="wall-add-note">{from + 1} a {from + shown.length} de {all.length}</p> : null}
+        {from > 0 ? <button type="button" className="wall-add-btn" onClick={() => setFrom(from - LIST_PAGE)}>Anteriores</button> : null}
+        {from + LIST_PAGE < all.length ? <button type="button" className="wall-add-btn" onClick={() => setFrom(from + LIST_PAGE)}>Siguientes</button> : null}
       </div>
     </div>
   );
@@ -310,19 +310,19 @@ function AddedList({ events, note, onPick, onBack }: { events: WallEvent[] | nul
 
 function Choose({ title, onChange, onRemove }: { title: string; onChange: () => void; onRemove: () => void }) {
   return (
-    <div className="wall-add-choose" role="group" aria-label={`Change or remove ${title}`}>
-      <button type="button" className="wall-add-btn is-big" onClick={onChange}>Change it</button>
-      <button type="button" className="wall-add-btn is-big" onClick={onRemove}>Remove it</button>
+    <div className="wall-add-choose" role="group" aria-label={`Cambiar o sacar ${title}`}>
+      <button type="button" className="wall-add-btn is-big" onClick={onChange}>Cambiarlo</button>
+      <button type="button" className="wall-add-btn is-big" onClick={onRemove}>Sacarlo</button>
     </div>
   );
 }
 
 function Confirm({ title, onRemove, onKeep }: { title: string; onRemove: () => void; onKeep: () => void }) {
   return (
-    <div className="wall-add-choose" role="group" aria-label="Remove it?">
+    <div className="wall-add-choose" role="group" aria-label="¿Sacarlo?">
       <p className="wall-add-ask">Remove “{title}” from the family calendar?</p>
-      <button type="button" className="wall-add-btn is-big" onClick={onKeep}>Keep it</button>
-      <button type="button" className="wall-add-btn is-big is-go" onClick={onRemove}>Remove it</button>
+      <button type="button" className="wall-add-btn is-big" onClick={onKeep}>Dejarlo</button>
+      <button type="button" className="wall-add-btn is-big is-go" onClick={onRemove}>Sacarlo</button>
     </div>
   );
 }
@@ -340,23 +340,23 @@ export function WallAddResult({ phase, draft, undoLeft, onDone, onAgain, onUndo,
   return (
     <section className="wall-add wall-add-result" data-outcome={kind} aria-live="polite">
       <div className="wall-add-sheet">
-        <small>{kind === 'good' ? 'On the family calendar' : kind === 'unsure' ? 'Checking with Google' : 'Nothing changed on the calendar'}</small>
+        <small>{kind === 'good' ? 'En la agenda de la familia' : kind === 'unsure' ? 'Consultando con Google' : 'No cambió nada en la agenda'}</small>
         <h2>{HEADLINES[answer.state]}</h2>
         <p className="wall-add-words">{answer.words}</p>
         {answer.state !== 'removed' && answer.state !== 'gone' ? (
           <div className="wall-add-kept">
-            <small>{kind === 'good' ? 'The event' : 'What you wrote · kept here'}</small>
+            <small>{kind === 'good' ? 'El evento' : 'Lo que escribiste · queda acá'}</small>
             <strong>{title}</strong>
             <span>{when}</span>
-            {event?.added_by ? <span>Added by {event.added_by.name}</span> : null}
+            {event?.added_by ? <span>Agregado por {event.added_by.name}</span> : null}
           </div>
         ) : null}
         <div className="wall-add-actions">
-          <button type="button" className="wall-add-btn" onClick={onDone}>{kind === 'refused' ? 'Cancel' : 'Home'}</button>
-          {kind === 'refused' || kind === 'unsure' ? <button type="button" className="wall-add-btn is-go" onClick={onAgain}>{kind === 'unsure' ? 'Check again' : 'Try again'}</button> : null}
-          {answer.state === 'saved' && did === 'add' && undoLeft > 0 ? <button type="button" className="wall-add-btn" onClick={onUndo}>Undo · {undoLeft} more seconds</button> : null}
-          {kind === 'good' && did === 'add' ? <button type="button" className="wall-add-btn" onClick={onAnother}>Add another</button> : null}
-          {kind === 'good' && did !== 'add' ? <button type="button" className="wall-add-btn" onClick={onList}>Change another</button> : null}
+          <button type="button" className="wall-add-btn" onClick={onDone}>{kind === 'refused' ? 'Cancelar' : 'Inicio'}</button>
+          {kind === 'refused' || kind === 'unsure' ? <button type="button" className="wall-add-btn is-go" onClick={onAgain}>{kind === 'unsure' ? 'Revisar de nuevo' : 'Probar de nuevo'}</button> : null}
+          {answer.state === 'saved' && did === 'add' && undoLeft > 0 ? <button type="button" className="wall-add-btn" onClick={onUndo}>Deshacer · {undoLeft} segundos más</button> : null}
+          {kind === 'good' && did === 'add' ? <button type="button" className="wall-add-btn" onClick={onAnother}>Agregar otro</button> : null}
+          {kind === 'good' && did !== 'add' ? <button type="button" className="wall-add-btn" onClick={onList}>Cambiar otro</button> : null}
         </div>
       </div>
     </section>
@@ -375,7 +375,7 @@ export function AddEventButton({ onOpen }: { onOpen: () => void }) {
       <svg className="wall-add-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <rect x="7" y="10" width="34" height="31" rx="4" /><path d="M7 19h34M16 6v8M32 6v8M24 24v12M18 30h12" />
       </svg>
-      <span>Add event</span>
+      <span>Agregar evento</span>
     </button>
   );
 }

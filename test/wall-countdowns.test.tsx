@@ -46,14 +46,14 @@ describe('the words (ISC-37)', () => {
   test('the nearest countdown: its mark, its name, and the time left in words', () => {
     const html = line(LIST);
     // The mark is the kit's painted mark/countdown for the cream card, at its box's 46 px (joined to the kit).
-    expect(html).toContain('<span class="wall-countdown-mark" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/mark/countdown.svg" alt="Countdown: a calendar page with a star" width="46" height="46" draggable="false"/></span>');
+    expect(html).toContain('<span class="wall-countdown-mark" aria-hidden="true"><img class="wall-kit-picture" src="/wall/kit/mark/countdown.svg" alt="Cuenta regresiva: una hoja de calendario con una estrella" width="46" height="46" draggable="false"/></span>');
     expect(html.match(/<img\b/g)).toHaveLength(1);
     // A kit without the countdown mark leaves its box empty: never a glyph.
     const bare = { ...KIT, mark: KIT.mark.filter(({ key }) => key !== 'countdown') };
     expect(renderToStaticMarkup(createElement(CountdownLine, { countdowns: LIST, now: AT, kit: bare }))).toContain('<span class="wall-countdown-mark" aria-hidden="true"></span>');
     expect(html).toContain('<b class="wall-countdown-name" aria-hidden="true">Lake trip ·</b>');
     expect(html).toContain('<strong class="wall-countdown-left" aria-hidden="true">Today!</strong>');
-    expect(html).toContain('aria-label="Lake trip: Today!, 1 of 3"');
+    expect(html).toContain('aria-label="Lake trip: Today!, 1 de 3"');
     expect(line([LIST[1]!])).toContain('aria-label="Dell&#x27;s birthday: Tomorrow"');
     expect(line([LIST[2]!])).toContain('>33 days</strong>');
   });
@@ -62,12 +62,12 @@ describe('the words (ISC-37)', () => {
     expect(line([LIST[2]!])).not.toContain('wall-countdown-dots');
     const three = renderToStaticMarkup(createElement(CountdownView, { countdown: LIST[1]!, index: 1, count: 3 }));
     expect(three).toContain('<span class="wall-countdown-dots" aria-hidden="true"><i></i><i data-shown="true"></i><i></i></span>');
-    expect(three).toContain('aria-label="Dell&#x27;s birthday: Tomorrow, 2 of 3"');
+    expect(three).toContain('aria-label="Dell&#x27;s birthday: Tomorrow, 2 de 3"');
     const nine = renderToStaticMarkup(createElement(CountdownView, { countdown: LIST[2]!, index: 1, count: 9 }));
     expect(nine).not.toContain('wall-countdown-dots');
-    expect(nine).toContain('<span class="wall-countdown-of" aria-hidden="true">2 of 9</span>');
+    expect(nine).toContain('<span class="wall-countdown-of" aria-hidden="true">2 de 9</span>');
     expect(MAX_DOTS).toBe(5);
-    expect(ofWords(0, 12)).toBe('1 of 12');
+    expect(ofWords(0, 12)).toBe('1 de 12');
   });
 
   test('the line turns through them, nearest first, after the last the first, keeping the one shown when the list changes', () => {

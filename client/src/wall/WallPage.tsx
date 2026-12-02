@@ -112,7 +112,7 @@ export async function runWallMedia(deps: WallMediaDeps): Promise<void> {
       if (result.entity) deps.showEntity(result.entity);
     }
   } catch (error) {
-    deps.setProblem(error instanceof Error ? error.message : 'The music would not answer.');
+    deps.setProblem(error instanceof Error ? error.message : 'La música no respondió.');
   } finally {
     deps.setBusy(false);
     void deps.reload();

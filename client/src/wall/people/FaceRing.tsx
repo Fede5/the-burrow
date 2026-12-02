@@ -57,7 +57,7 @@ export function FaceRing({ person, size, picture = null }: { person: Pick<WallPe
 /** The ring that counts the people a full row leaves out: "+2". */
 export function MoreRing({ count, size }: { count: number; size: FaceRingSize }) {
   return (
-    <span className="wall-kring wall-kring-more" data-size={size} role="img" aria-label={`and ${count} more`}>
+    <span className="wall-kring wall-kring-more" data-size={size} role="img" aria-label={`y ${count} más`}>
       <b aria-hidden="true">+{count}</b>
     </span>
   );
@@ -66,7 +66,7 @@ export function MoreRing({ count, size }: { count: number; size: FaceRingSize })
 /** The whole family's mark: the kit's root picture `family`, for the cream card a Today row sits on. */
 export function FamilyRing({ size }: { size: FaceRingSize }) {
   return (
-    <span className="wall-kring wall-kring-family" data-size={size} data-face="family" role="img" aria-label="The whole family">
+    <span className="wall-kring wall-kring-family" data-size={size} data-face="family" role="img" aria-label="Toda la familia">
       <span className="wall-kring-pic" aria-hidden="true">
         <KitPicture place="root" name="family" on="card" size={RING_PX[size]} />
       </span>

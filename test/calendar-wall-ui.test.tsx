@@ -41,13 +41,13 @@ describe('the four steps, told in words (ISC-61, ISC-119)', () => {
   });
 
   test('a step is left only with what it asks for, said in words', () => {
-    expect(blocked('what', draft({ title: '   ' }), TODAY)).toBe('Type what it is first.');
-    expect(blocked('what', draft({ title: 'x'.repeat(121) }), TODAY)).toContain('at most 120');
-    expect(blocked('day', draft({ day: null }), TODAY)).toBe('Pick a day first.');
-    expect(blocked('day', draft({ day: '2026-11-21' }), TODAY)).toContain('up to 60 days');
-    expect(blocked('day', draft({ day: '2027-01-22' }), TODAY)).toContain('up to 60 days');
+    expect(blocked('what', draft({ title: '   ' }), TODAY)).toBe('Primero escribí qué es.');
+    expect(blocked('what', draft({ title: 'x'.repeat(121) }), TODAY)).toContain('como máximo 120');
+    expect(blocked('day', draft({ day: null }), TODAY)).toBe('Primero elegí un día.');
+    expect(blocked('day', draft({ day: '2026-11-21' }), TODAY)).toContain('hasta dentro de 60 días');
+    expect(blocked('day', draft({ day: '2027-01-22' }), TODAY)).toContain('hasta dentro de 60 días');
     expect(blocked('day', draft({ day: '2027-01-21' }), TODAY)).toBeNull();
-    expect(blocked('time', draft({ time: { allDay: false, start: 23 * 60 + 30, length: 60 } }), TODAY)).toContain('after midnight');
+    expect(blocked('time', draft({ time: { allDay: false, start: 23 * 60 + 30, length: 60 } }), TODAY)).toContain('después de medianoche');
     expect(timeFits({ allDay: true, start: 23 * 60 + 30, length: 60 })).toBe(true);
     expect(blocked('time', draft(), TODAY)).toBeNull();
   });
@@ -55,9 +55,9 @@ describe('the four steps, told in words (ISC-61, ISC-119)', () => {
   test('the body sent is the server\'s fields: a timed event\'s start and end, an all-day one\'s none', () => {
     expect(eventBody(draft())).toEqual({ title: 'Pancake picnic', day: '2026-11-28', all_day: false, start: '18:30', end: '19:30' });
     expect(eventBody(draft({ title: '  Camp  ', time: { ...DEFAULT_TIME, allDay: true } }))).toEqual({ title: 'Camp', day: '2026-11-28', all_day: true });
-    expect(whenWords(draft(), 'time')).toBe('Saturday 28 November · 6:30 – 7:30 PM');
-    expect(whenWords(draft(), 'day')).toBe('Saturday 28 November · time not yet');
-    expect(whenWords(draft({ day: null }), 'what')).toBe('Which day and what time? · not yet');
+    expect(whenWords(draft(), 'time')).toBe('sábado 28 de noviembre · 18:30 – 19:30');
+    expect(whenWords(draft(), 'day')).toBe('sábado 28 de noviembre · hora todavía no');
+    expect(whenWords(draft({ day: null }), 'what')).toBe('¿Qué día y a qué hora? · todavía no');
   });
 
   test('a sheet\'s key is the shape the server takes, and new for each sheet (ISC-117)', () => {
@@ -70,9 +70,9 @@ describe('the four steps, told in words (ISC-61, ISC-119)', () => {
 
 describe('the page reads a save\'s state, never its status (ISC-62, ISC-68, ISC-141)', () => {
   test('a refusal carrying an answer is that answer; a 403 is the PIN; anything else is words', () => {
-    const refused = { status: 409, message: 'x', body: { state: 'not_saved', id: 'family:b0', words: 'Not saved. A parent has not turned on adding events at the wall.' } };
+    const refused = { status: 409, message: 'x', body: { state: 'not_saved', id: 'family:b0', words: 'No se guardó. A parent has not turned on adding events at the wall.' } };
     expect(failureOf(refused)).toEqual(refused.body);
-    expect(failureOf({ status: 403, message: 'open your list with your PIN' })).toEqual({ pin: 'Your PIN timed out. Enter it again.' });
+    expect(failureOf({ status: 403, message: 'open your list with your PIN' })).toEqual({ pin: 'Se venció tu PIN. Poné tu PIN de nuevo.' });
     expect(failureOf({ status: 403, message: 'only the person who added it, or a parent, can change or remove it' }))
       .toEqual({ pin: 'Only the person who added it, or a parent, can change or remove it.' });
     // A lost answer (no answer at all) is not a no: digest #22, ISA line 3931.
@@ -92,35 +92,35 @@ describe('the page reads a save\'s state, never its status (ISC-62, ISC-68, ISC-
 
   test('saved draws the event with who added it, and Undo while its seconds last', () => {
     const html = result('saved', { event }, 'add', 6);
-    expect(html).toContain('Added');
-    expect(html).toContain('Added by Nora');
-    expect(html).toContain('Undo · 6 more seconds');
-    expect(html).toContain('Add another');
-    expect(result('saved', { event }, 'add', 0)).not.toContain('Undo');
+    expect(html).toContain('Agregado');
+    expect(html).toContain('Agregado por Nora');
+    expect(html).toContain('Deshacer · 6 segundos más');
+    expect(html).toContain('Agregar otro');
+    expect(result('saved', { event }, 'add', 0)).not.toContain('Deshacer');
   });
 
   test('not sure says so in words, draws no event (no "added by"), and offers to check again', () => {
     const html = result('not_sure');
-    expect(html).toContain('Not sure yet');
-    expect(html).toContain('What you wrote · kept here');
-    expect(html).toContain('Check again');
-    expect(html).not.toContain('Added by');
+    expect(html).toContain('Todavía no se sabe');
+    expect(html).toContain('Lo que escribiste · queda acá');
+    expect(html).toContain('Revisar de nuevo');
+    expect(html).not.toContain('Agregado por');
     expect(html).toContain('data-outcome="unsure"');
   });
 
-  test('not saved says why, keeps what was written, and Try again sends the same sheet', () => {
+  test('not saved says why, keeps what was written, and Probar de nuevo sends the same sheet', () => {
     const html = result('not_saved');
-    expect(html).toContain('Not saved');
+    expect(html).toContain('No se guardó');
     expect(html).toContain('not_saved words');
     expect(html).toContain('Pancake picnic');
-    expect(html).toContain('Try again');
-    expect(html).toContain('Nothing changed on the calendar');
+    expect(html).toContain('Probar de nuevo');
+    expect(html).toContain('No cambió nada en la agenda');
   });
 
   test('a removal reads removed, and one already gone reads already gone (ISC-146)', () => {
-    expect(result('removed', {}, 'remove')).toContain('Removed');
-    expect(result('gone', {}, 'change')).toContain('Already gone');
-    expect(result('not_changed', {}, 'change')).toContain('Not changed');
+    expect(result('removed', {}, 'remove')).toContain('Sacado');
+    expect(result('gone', {}, 'change')).toContain('Ya no estaba');
+    expect(result('not_changed', {}, 'change')).toContain('No se cambió');
   });
 });
 
@@ -128,7 +128,7 @@ describe('a change starts from the event as it is (ISC-64)', () => {
   test('its title, its first day and its time, from the labels the wall already has', () => {
     expect(draftOf(event)).toEqual({ title: 'Pancake picnic', day: '2026-11-28', time: { allDay: false, start: 18 * 60 + 30, length: 60 } });
     expect(draftOf({ ...event, all_day: true, start_date: '2026-11-28', end_date: '2026-11-29', start_label: null, end_label: null }).time.allDay).toBe(true);
-    expect(eventWhen(event)).toBe('Saturday 28 November · 6:30 PM – 7:30 PM');
+    expect(eventWhen(event)).toBe('sábado 28 de noviembre · 6:30 PM – 7:30 PM');
   });
 });
 
@@ -138,14 +138,14 @@ describe('the screens', () => {
     blocks: { calendar: { date: TODAY, events: [], feeds: [], stale: false, synced_at: null, pill: null, ...(adds ? { adds: { allowed: true, left_this_hour: 10, not_sure: 0, why_not: null } } : {}) } },
   }) as unknown as WallPanel;
 
-  test('the Add page opens on Who: a PIN first, the four steps in words, and no picture but the kit\'s family mark', () => {
+  test('the Add page opens on Who: a Primero el PIN, the four steps in words, and no picture but the kit\'s family mark', () => {
     expect(READY).toBe(true);
     const html = renderToStaticMarkup(createElement(WallAddEvent, { panel: panel(true), onDone: () => {} }));
-    expect(html).toContain('Who is adding it?');
-    expect(html).toContain('PIN first');
-    expect(html).toContain('<b>Who</b> now');
-    expect(html).toContain('<b>Time</b> next');
-    expect(html).toContain('Change or remove one added here');
+    expect(html).toContain('¿Quién lo agrega?');
+    expect(html).toContain('Primero el PIN');
+    expect(html).toContain('<b>Quién</b> ahora');
+    expect(html).toContain('<b>Hora</b> sigue');
+    expect(html).toContain('Cambiar o sacar uno agregado acá');
     // Restated for H3 (2026-11-22): the new event's card wears the faces its title names, and an empty title
     // the whole family's mark, as the approved mockup's event card does (`evFaces`). That mark is the kit's own
     // file, served by the Burrow; with no face chosen there is still no photo, and nothing from anywhere else.
@@ -180,9 +180,9 @@ describe('the screens', () => {
   test('THE DAY shows Add event only once the server says the wall can add: dormant with no wall key', () => {
     const without = renderToStaticMarkup(createElement(WallDayDoor, { panel: panel(false), onHome: () => {} }));
     const withAdds = renderToStaticMarkup(createElement(WallDayDoor, { panel: panel(true), onHome: () => {} }));
-    expect(without).not.toContain('Add event');
-    expect(withAdds).toContain('Add event');
-    expect(renderToStaticMarkup(createElement(AddEventButton, { onOpen: () => {} }))).toContain('<span>Add event</span>');
+    expect(without).not.toContain('Agregar evento');
+    expect(withAdds).toContain('Agregar evento');
+    expect(renderToStaticMarkup(createElement(AddEventButton, { onOpen: () => {} }))).toContain('<span>Agregar evento</span>');
   });
 
   test('dormant on the joined wall: a house with no wall key draws no Add event from its real panel, and an add, a change and a removal ask Google nothing', async () => {
@@ -192,7 +192,7 @@ describe('the screens', () => {
       process.env.BURROW_WALL_NETS = '192.0.2.0/24';
       const real = (await (await h.app.fetch(new Request('http://burrow.local/api/panel'), WALL_IP)).json()) as WallPanel;
       expect(Object.keys(real.blocks.calendar ?? {})).not.toContain('adds');
-      expect(renderToStaticMarkup(createElement(WallDayDoor, { panel: real, onHome: () => {} }))).not.toContain('Add event');
+      expect(renderToStaticMarkup(createElement(WallDayDoor, { panel: real, onHome: () => {} }))).not.toContain('Agregar evento');
       // One event the wall added earlier (from another sheet), for the change and the removal to aim at.
       const id = wallIdFor(keyOf(2));
       h.app.db.query("INSERT INTO calendar_wall_events (google_id, added_by, via, state) VALUES (?, ?, 'wall', 'saved')").run(id, userId('Nora'));
@@ -278,10 +278,10 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       await tapNode(dom.container.querySelector('button.wall-add-face')!);
       for (const digit of ['1', '2', '3', '4']) await key(digit);
       for (const mark of ['p', 'i', 'e']) await key(mark);
-      await tap('Next');
-      await tap('Tomorrow');
-      await tap('Next');
-      await tap('Save');
+      await tap('Siguiente');
+      await tap('Mañana');
+      await tap('Siguiente');
+      await tap('Guardar');
     };
     const done = async () => { await act(() => { root.unmount(); }); dom.restore(); Object.assign(wallCalls, before); setSystemTime(); };
     const faces = () => dom.container.querySelectorAll('button.wall-add-face');
@@ -289,22 +289,22 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
   }
   const saved = { state: 'saved', id: 'family:b0cccccccccccccccccccccccccccccccc', words: 'Added to the family calendar.', event: { ...event, id: 'family:b0cccccccccccccccccccccccccccccccc', title: 'Pie', added_by: { name: 'Alma' } } } as const;
 
-  test('a lost answer to an add says "not sure yet", never "nothing changed", and Check again sends the same sheet\'s key', async () => {
+  test('a lost answer to an add says "not sure yet", never "nothing changed", and Revisar de nuevo sends the same sheet\'s key', async () => {
     for (const lost of [new TypeError('Load failed'), { status: 502, message: 'bad gateway' }, new SyntaxError('Unexpected end of JSON input')]) {
       const keys: string[] = [];
       let tries = 0;
       const page = await mountAdd({ add: async (_session, body) => { keys.push(String(body.key)); tries += 1; if (tries === 1) throw lost; return saved as never; } });
       try {
         await page.addPie();
-        expect(page.text()).toContain('Not sure yet');
-        expect(page.text()).toContain('may be on the calendar');
-        expect(page.text()).not.toContain('Nothing changed');
-        expect(page.text()).not.toContain('Try again');
-        expect(page.text()).not.toContain('Add another');
-        await page.tap('Check again');
+        expect(page.text()).toContain('Todavía no se sabe');
+        expect(page.text()).toContain('quizás ya esté en la agenda');
+        expect(page.text()).not.toContain('No cambió nada');
+        expect(page.text()).not.toContain('Probar de nuevo');
+        expect(page.text()).not.toContain('Agregar otro');
+        await page.tap('Revisar de nuevo');
         expect(keys).toHaveLength(2);
         expect(keys[1]).toBe(keys[0]!);
-        expect(page.text()).toContain('Added');
+        expect(page.text()).toContain('Agregado');
       } finally {
         await page.done();
       }
@@ -312,13 +312,13 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
   });
 
   test('a refusal with no answer (a 4xx) still says nothing changed: the Burrow said no before writing', () => {
-    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
-    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
+    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'La pared no pudo comunicarse con la Madriguera. No cambió nada.' });
+    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'La pared no pudo comunicarse con la Madriguera. No cambió nada.' });
     expect(failureOf(new TypeError('offline'))).toEqual({ lost: true });
     expect(failureOf({ status: 500, message: 'x' })).toEqual({ lost: true });
   });
 
-  test('Undo that failed: Try again, or Check again after a lost answer, removes the event that was added (#23)', async () => {
+  test('Undo that failed: Probar de nuevo, or Revisar de nuevo after a lost answer, removes the event that was added (#23)', async () => {
     for (const first of [{ status: 409, message: 'x', body: { state: 'not_removed', id: saved.id, words: 'It changed on a phone. Look again.' } }, new TypeError('Load failed')]) {
       const removed: string[] = [];
       const page = await mountAdd({
@@ -327,42 +327,42 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       });
       try {
         await page.addPie();
-        expect(page.text()).toContain('Added');
-        await page.tap('Undo');
+        expect(page.text()).toContain('Agregado');
+        await page.tap('Deshacer');
         expect(removed).toEqual([saved.id]);
-        expect(page.text()).toContain(first instanceof TypeError ? 'Not sure yet' : 'Not removed');
-        expect(page.text()).not.toContain(first instanceof TypeError ? 'Nothing changed' : 'Not sure yet');
-        await page.tap(first instanceof TypeError ? 'Check again' : 'Try again');
+        expect(page.text()).toContain(first instanceof TypeError ? 'Todavía no se sabe' : 'No se sacó');
+        expect(page.text()).not.toContain(first instanceof TypeError ? 'No cambió nada' : 'Todavía no se sabe');
+        await page.tap(first instanceof TypeError ? 'Revisar de nuevo' : 'Probar de nuevo');
         expect(removed).toEqual([saved.id, saved.id]);
-        expect(page.text()).toContain('Removed');
+        expect(page.text()).toContain('Sacado');
       } finally {
         await page.done();
       }
     }
   });
 
-  test('"Change or remove one added here" reaches every event: four to a page (with its foot, all the body holds), then Later ones and Earlier ones (#25)', async () => {
+  test('"Cambiar o sacar uno agregado acá" reaches every event: four to a page (with its foot, all the body holds), then Siguientes and Anteriores (#25)', async () => {
     const nine = Array.from({ length: 9 }, (_, n) => ({ ...event, id: `family:b0${String(n).repeat(32)}`, title: `Picnic number ${n + 1}`, added_by: { name: 'Beatrix' } }));
     const page = await mountAdd({ added: async () => ({ events: nine }) });
     const rows = () => page.buttons().filter((b) => b.className === 'wall-add-row').map((b) => b.querySelector('strong')!.textContent);
     try {
-      await page.tap('Change or remove one added here');
+      await page.tap('Cambiar o sacar uno agregado acá');
       expect(rows()).toEqual(['Picnic number 1', 'Picnic number 2', 'Picnic number 3', 'Picnic number 4']);
-      expect(page.text()).toContain('1 to 4 of 9');
-      expect(page.text()).not.toContain('Earlier ones');
-      await page.tap('Later ones');
+      expect(page.text()).toContain('1 a 4 de 9');
+      expect(page.text()).not.toContain('Anteriores');
+      await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 5', 'Picnic number 6', 'Picnic number 7', 'Picnic number 8']);
-      expect(page.text()).toContain('5 to 8 of 9');
-      await page.tap('Later ones');
+      expect(page.text()).toContain('5 a 8 de 9');
+      await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 9']);
-      expect(page.text()).toContain('9 to 9 of 9');
-      expect(page.text()).not.toContain('Later ones');
-      await page.tap('Earlier ones');
+      expect(page.text()).toContain('9 a 9 de 9');
+      expect(page.text()).not.toContain('Siguientes');
+      await page.tap('Anteriores');
       expect(rows()[0]).toBe('Picnic number 5');
-      await page.tap('Later ones');
+      await page.tap('Siguientes');
       // The ninth can be picked: it opens Who for its adder's PIN.
       await page.tap('Picnic number 9');
-      expect(page.text()).toContain('Who added it, or a parent?');
+      expect(page.text()).toContain('¿Quién lo agregó, o un adulto?');
       expect(page.text()).toContain('Picnic number 9');
     } finally {
       await page.done();
@@ -370,9 +370,9 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     // Four or fewer: one page, no pager and no count.
     const four = await mountAdd({ added: async () => ({ events: nine.slice(0, 4) }) });
     try {
-      await four.tap('Change or remove one added here');
-      expect(four.text()).not.toMatch(/Later ones|Earlier ones| of 4/);
-      expect(four.text()).toContain('Back to adding');
+      await four.tap('Cambiar o sacar uno agregado acá');
+      expect(four.text()).not.toMatch(/Siguientes|Anteriores| of 4/);
+      expect(four.text()).toContain('Volver a agregar');
     } finally {
       await four.done();
     }
@@ -409,15 +409,15 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
         resolveFirst({ state: 'open', wall_session: 'stale-alma', parent: true, user_id: 'u-alma' });
         await new Promise((r) => setTimeout(r, 0));
       });
-      expect(page.text()).toContain('Beatrix, your PIN');
-      expect(page.text()).not.toContain('Keyboard for');
+      expect(page.text()).toContain('Beatrix, tu PIN');
+      expect(page.text()).not.toContain('Teclado para');
       // Enter Beatrix PIN -> uses Beatrix session.
       for (const d of ['5', '6', '7', '8']) await page.key(d);
       for (const m of ['p', 'i', 'e']) await page.key(m);
-      await page.tap('Next');
-      await page.tap('Tomorrow');
-      await page.tap('Next');
-      await page.tap('Save');
+      await page.tap('Siguiente');
+      await page.tap('Mañana');
+      await page.tap('Siguiente');
+      await page.tap('Guardar');
       expect(addedWith).toEqual(['session-u-beatrix']);
     } finally {
       await page.done();
@@ -441,12 +441,12 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     });
     try {
       await undoPage.addPie();
-      await undoPage.tap('Undo');
-      expect(undoPage.text()).toContain('Your PIN timed out. Enter it again.');
+      await undoPage.tap('Deshacer');
+      expect(undoPage.text()).toContain('Se venció tu PIN. Poné tu PIN de nuevo.');
       await undoPage.tapNode(undoPage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await undoPage.key(d);
       expect(removed).toEqual([['sess-1', saved.id], ['sess-2', saved.id]]);
-      expect(undoPage.text()).toContain('Removed');
+      expect(undoPage.text()).toContain('Sacado');
     } finally {
       await undoPage.done();
     }
@@ -466,16 +466,16 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       },
     });
     try {
-      await changePage.tap('Change or remove one added here');
+      await changePage.tap('Cambiar o sacar uno agregado acá');
       await changePage.tap('Pancake picnic');
       await changePage.tapNode(changePage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await changePage.key(d);
-      await changePage.tap('Change it');
+      await changePage.tap('Cambiarlo');
       await changePage.key('s'); // "Pancake picnics"
-      await changePage.tap('Next');
-      await changePage.tap('Next');
-      await changePage.tap('Save');
-      expect(changePage.text()).toContain('Your PIN timed out. Enter it again.');
+      await changePage.tap('Siguiente');
+      await changePage.tap('Siguiente');
+      await changePage.tap('Guardar');
+      expect(changePage.text()).toContain('Se venció tu PIN. Poné tu PIN de nuevo.');
       await changePage.tapNode(changePage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await changePage.key(d);
       expect(changedBodies.map(([s, id]) => [s, id])).toEqual([['c-1', event.id], ['c-2', event.id]]);

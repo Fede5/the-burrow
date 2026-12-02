@@ -51,22 +51,22 @@ export function NoteSlip({ note, onOpen, board: given, kit }: NoteSlipProps) {
       className="wall-note-slip"
       data-note-open=""
       data-note={has ? 'written' : 'none'}
-      aria-label={has ? 'The note: tap to read it full screen' : 'No note yet: tap to leave one'}
+      aria-label={has ? 'La nota: tocá para leerla en pantalla completa' : 'Todavía no hay nota: tocá para dejar una'}
       onClick={onOpen}
     >
       <span className="wall-note-slip-pin" aria-hidden="true" />
-      <span className="wall-note-slip-label">THE NOTE</span>
+      <span className="wall-note-slip-label">LA NOTA</span>
       {has ? (
         <span className="wall-note-slip-sheet"><NoteSheet strokes={strokes} className="wall-note-slip-ink" /></span>
       ) : (
         <span className="wall-note-slip-none">
           <span className="wall-note-slip-mark" aria-hidden="true"><KitPicture place="mark" name="note" on="card" size={52} kit={kit} /></span>
-          <b>No note yet</b>
+          <b>Todavía no hay nota</b>
         </span>
       )}
       <span className="wall-note-slip-foot">
         <NoteMark kind={has ? 'arrow' : 'plus'} />
-        {has ? 'Tap to read' : 'Leave a note'}
+        {has ? 'Tocá para leer' : 'Dejá una nota'}
       </span>
     </button>
   );

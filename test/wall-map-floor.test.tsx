@@ -183,12 +183,12 @@ describe('devices (ISC-3): every shown light, switch, speaker and camera is one 
         const label = String(b.props['aria-label']);
         const device = state.devices.find((d) => d.entity_id === markIds(b)[0])!;
         expect(label.startsWith(device.display_name), label).toBe(true);
-        expect(label).toMatch(/Press to (turn it (on|off)|look through it|open what is playing)/);
+        expect(label).toMatch(/Tocá para (.+)/);
       }
     }
     // a lit lamp offers off and a sleeping one on; the words, not a colour, say which
     const pantry = buttons(props(state, 1)).find((b) => markIds(b)[0] === 'light.starter_pantry')!;
-    expect(pantry.props['aria-label']).toBe('Pantry: asleep. Press to turn it on');
+    expect(pantry.props['aria-label']).toBe('Pantry: apagada. Tocá para encenderla');
   });
 
   test('marks are disabled until the ink rests, and while a command is out (shown by a pending ring)', () => {
@@ -233,21 +233,21 @@ describe('devices (ISC-3): every shown light, switch, speaker and camera is one 
     expect(markup).toContain('wmf-note');
     const paused = renderToStaticMarkup(WallMapFloor(props(house({ busyState: { 'media_player.starter_living_tv': 'paused' } }), 1)));
     expect(paused).not.toContain('wmf-note');
-    expect(paused).toContain('>paused<');
+    expect(paused).toContain('>en pausa<');
   });
 
   test('a speaker says what the house says: idle is idle, never off; caption and spoken name agree', () => {
     // review, 2026-11-23: a powered speaker idle between tracks was drawn and read as "off"
     const id = 'media_player.starter_living_tv';
     const words: [string, string][] = [
-      ['idle', 'idle'], ['standby', 'off'], ['off', 'off'], ['unavailable', 'out of reach'], ['paused', 'paused'],
+      ['idle', 'inactivo'], ['standby', 'apagado'], ['off', 'apagado'], ['unavailable', 'sin respuesta'], ['paused', 'en pausa'],
     ];
     for (const [state, word] of words) {
       const [mark] = buttons(props(house({ busyState: { [id]: state } }), 1)).filter((b) => markIds(b).includes(id));
       expect(mark, state).toBeDefined();
       const caption = all(mark!.props.children, (el) => cls(el) === 'wmf-word').map((el) => String(el.props.children));
       expect(caption, `${state}: caption`).toEqual([word]);
-      expect(String(mark!.props['aria-label']), `${state}: spoken name`).toContain(`: ${word}. Press to open what is playing`);
+      expect(String(mark!.props['aria-label']), `${state}: spoken name`).toContain(`: ${word}. Tocá para abrir lo que suena`);
     }
   });
 
@@ -479,7 +479,7 @@ describe('ISC-16 candles: every lamp its own candle at its own spot, pressing it
   });
 
   test('candles: pressing one hands the shell that lamp alone, and its words name the opposite state', () => {
-    const want = (s: string) => (s === 'on' ? 'off' : 'on');
+    const want = (s: string) => (s === 'on' ? 'apagarla' : 'encenderla');
     for (const floor of [1, 2] as const) {
       const calls: Calls = [];
       for (const b of candlesOn(floor).concat([])) {
@@ -489,13 +489,13 @@ describe('ISC-16 candles: every lamp its own candle at its own spot, pressing it
         mark.props.onClick();
         const lamp = lamps.find((d) => d.entity_id === markIds(b)[0])!;
         expect(calls, lamp.entity_id).toEqual([{ kind: 'lamp', args: [lamp] }]);
-        expect(String(mark.props['aria-label']), lamp.entity_id).toEndWith(`Press to turn it ${want(lamp.state)}`);
+        expect(String(mark.props['aria-label']), lamp.entity_id).toEndWith(`Tocá para ${want(lamp.state)}`);
       }
     }
     // the same lamp, lit and asleep: the words follow the lamp, never its room
     const lit = candlesOn(1, house({ busyState: { 'light.starter_kitchen_3': 'on', 'light.starter_kitchen_1': 'off' } }));
-    expect(lit.find((b) => markIds(b)[0] === 'light.starter_kitchen_3')!.props['aria-label']).toEndWith('lit. Press to turn it off');
-    expect(lit.find((b) => markIds(b)[0] === 'light.starter_kitchen_1')!.props['aria-label']).toEndWith('asleep. Press to turn it on');
+    expect(lit.find((b) => markIds(b)[0] === 'light.starter_kitchen_3')!.props['aria-label']).toEndWith('encendida. Tocá para apagarla');
+    expect(lit.find((b) => markIds(b)[0] === 'light.starter_kitchen_1')!.props['aria-label']).toEndWith('apagada. Tocá para encenderla');
   });
 
   test('candles: no candelabra, no "N of M lit" badge and no lamp list anywhere on either floor', () => {
@@ -638,10 +638,10 @@ describe('footprints (ISC-7): only where someone is, never a name', () => {
   test('the dogs where state.dogs says, resting or awake by shape and word', () => {
     const resting = renderToStaticMarkup(WallMapFloor(props(house(), 1)));
     expect(resting).toContain('wmf-dogs-gl is-resting');
-    expect(resting).toContain('>resting<');
+    expect(resting).toContain('>descansando<');
     const awake = renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'master', at: null, mode: 'awake' } }), 2)));
     expect(awake).toContain('wmf-dogs-gl is-awake');
-    expect(awake).toContain('>awake<');
+    expect(awake).toContain('>despiertos<');
     expect(renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'master', at: null, mode: 'awake' } }), 1)))).not.toContain('wmf-dogs');
     // the den is the living room's (today's rule)
     expect(renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'garage', at: null, mode: 'den' } }), 1)))).toContain('data-wmf-dogs="living"');
@@ -1768,9 +1768,9 @@ describe('ISC-21 dogs: Biscuit the fawn pug and Pip the blue merle Aussie, etche
 
   test('ISC-21 the floor names them and their mode in the room where they are, and draws both figures', () => {
     const resting = renderToStaticMarkup(WallMapFloor(props(house(), 1)));
-    expect(resting).toContain('aria-label="Biscuit and Pip are resting in the Cocina"');
+    expect(resting).toContain('aria-label="Biscuit y Pip están descansando en Cocina"');
     const awake = renderToStaticMarkup(WallMapFloor(props(house({ dogs: { room: 'master', at: null, mode: 'awake' } }), 2)));
-    expect(awake).toMatch(/aria-label="Biscuit and Pip are awake in the [^"]+"/);
+    expect(awake).toMatch(/aria-label="Biscuit y Pip están despiertos en [^"]+"/);
     for (const markup of [resting, awake]) {
       expect(markup).toContain('data-dog="Biscuit"');
       expect(markup).toContain('data-dog="Pip"');

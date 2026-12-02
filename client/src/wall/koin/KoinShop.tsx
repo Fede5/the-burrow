@@ -40,28 +40,28 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
   const said = sheet ? answerWords(sheet) : null;
   return (
     <div className="koin-story koin-shop">
-      <section className="card" aria-label="My purse">
-        <h2 className="label">My purse <em>only mine</em></h2>
+      <section className="card" aria-label="Mi monedero">
+        <h2 className="label">Mi monedero <em>solo mío</em></h2>
         <div className="koin-purse-head">
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
-          <div>{owes ? <><span>You owe</span><b>{-shop.balance}</b><span>Koin</span></> : <><b>{shop.balance}</b><span>Koin to spend</span></>}</div>
+          <div>{owes ? <><span>Debés</span><b>{-shop.balance}</b><span>Koin</span></> : <><b>{shop.balance}</b><span>Koin para gastar</span></>}</div>
         </div>
-        {held ? <p className="koin-held">{held} set aside, waiting</p> : null}
-        <h3 className="label koin-waiting-label">Waiting <em>up to {shop.most_waiting} at once</em></h3>
+        {held ? <p className="koin-held">{held} reservados, esperando</p> : null}
+        <h3 className="label koin-waiting-label">Esperando <em>hasta {shop.most_waiting} a la vez</em></h3>
         {shop.waiting.length ? (
           <ul className="koin-rows">
-            {shop.waiting.map((w) => <li key={w.seq} className="koin-wait"><b>{w.item_name}</b><span>Waiting for Mom or Dad · asked at {storyTime(w.at)}</span></li>)}
+            {shop.waiting.map((w) => <li key={w.seq} className="koin-wait"><b>{w.item_name}</b><span>Esperando a Mamá o Papá · pedido a las {storyTime(w.at)}</span></li>)}
           </ul>
-        ) : <p className="koin-quiet">Nothing waiting. Tap Ask for it on anything that says You can get this.</p>}
+        ) : <p className="koin-quiet">No hay nada esperando. Tocá Pedirlo en lo que diga Lo podés conseguir.</p>}
         {shop.answered.length ? (
-          <ul className="koin-rows koin-answered" aria-label="Answered">
+          <ul className="koin-rows koin-answered" aria-label="Respondidos">
             {shop.answered.slice(0, 2).map((a) => <li key={a.seq}><b>{a.item_name}</b><span>{answerWords(a).title}</span></li>)}
           </ul>
         ) : null}
-        <p className="koin-quiet koin-foot">Mom or Dad answer on their phone. If they say no, your Koin come back to you.</p>
+        <p className="koin-quiet koin-foot">Mamá o Papá responden desde el celular. Si dicen que no, tus Koin vuelven a vos.</p>
       </section>
-      <section className="card" aria-label="The shop">
-        <h2 className="label">The shop <em>stocked by Mom and Dad</em></h2>
+      <section className="card" aria-label="La tienda">
+        <h2 className="label">La tienda <em>la arman Mamá y Papá</em></h2>
         {line ? <p className="koin-line" role="status">{line}</p> : null}
         {shop.items.length ? (
           <ul className="koin-items">
@@ -72,31 +72,31 @@ export function KoinShopView({ shop, page, line, sheet, asking, canAsk, onAsk, o
                 <span className="koin-item-price"><span className="tasks-pays-mark" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PRICE_PX} kit={kit} /></span>{item.price}</span>
                 <span className="koin-item-words">{itemWords(item, shop)}</span>
                 {item.asked
-                  ? <span className="koin-item-state">Waiting for Mom or Dad</span>
+                  ? <span className="koin-item-state">Esperando a Mamá o Papá</span>
                   : canAsk && item.can
-                    ? <button type="button" className="btn koin-ask" disabled={asking !== null} data-saving={asking === item.id ? '' : undefined} onClick={() => onAsk(item.id)}>Ask for it</button>
+                    ? <button type="button" className="btn koin-ask" disabled={asking !== null} data-saving={asking === item.id ? '' : undefined} onClick={() => onAsk(item.id)}>Pedirlo</button>
                     : null}
               </li>
             ))}
           </ul>
-        ) : <p className="koin-quiet">The shop is empty for now. Mom and Dad fill it on their phones.</p>}
-        {!canAsk ? <p className="koin-quiet">Ask with your own PIN.</p> : null}
+        ) : <p className="koin-quiet">La tienda está vacía por ahora. Mamá y Papá la llenan desde el celular.</p>}
+        {!canAsk ? <p className="koin-quiet">Pedí con tu propio PIN.</p> : null}
         {pages > 1 ? (
-          <nav className="koin-pages" aria-label="Pages of the shop">
-            <button type="button" className="btn btn-quiet" disabled={shown === 0} onClick={() => onPage(shown - 1)}>Back a page</button>
-            <span>Page {shown + 1} of {pages}</span>
-            <button type="button" className="btn btn-quiet" disabled={shown >= pages - 1} onClick={() => onPage(shown + 1)}>More things</button>
+          <nav className="koin-pages" aria-label="Páginas de la tienda">
+            <button type="button" className="btn btn-quiet" disabled={shown === 0} onClick={() => onPage(shown - 1)}>Página anterior</button>
+            <span>Página {shown + 1} de {pages}</span>
+            <button type="button" className="btn btn-quiet" disabled={shown >= pages - 1} onClick={() => onPage(shown + 1)}>Más cosas</button>
           </nav>
         ) : null}
       </section>
       {said && sheet ? (
         <div className="koin-sheet" role="dialog" aria-modal="true" aria-label={said.title} data-outcome={sheet.outcome}>
           <div className="card">
-            <p className="koin-sheet-word">{sheet.outcome === 'yes' ? 'Yes' : `${sheet.price} back`}</p>
+            <p className="koin-sheet-word">{sheet.outcome === 'yes' ? 'Sí' : `vuelven ${sheet.price}`}</p>
             <h2 className="page-title">{said.title}</h2>
             <p>{said.line}</p>
-            <p className="koin-quiet">{owes ? `You owe ${-shop.balance}.` : `You have ${shop.balance} to spend.`}{sheet.outcome === 'no' ? ' You can ask again another day.' : ''}</p>
-            <button type="button" className="btn koin-ask" onClick={onSheet}>{sheet.outcome === 'yes' ? 'Hooray' : 'OK'}</button>
+            <p className="koin-quiet">{owes ? `Debés ${-shop.balance}.` : `Tenés ${shop.balance} para gastar.`}{sheet.outcome === 'no' ? ' Podés pedir de nuevo otro día.' : ''}</p>
+            <button type="button" className="btn koin-ask" onClick={onSheet}>{sheet.outcome === 'yes' ? '¡Viva!' : 'OK'}</button>
           </div>
         </div>
       ) : null}
@@ -115,7 +115,7 @@ export function KoinShopPage({ request, user, parent }: { request: TaskTransport
   useEffect(() => {
     live.current = true;
     request<WallShop>('/koin/shop').then((read) => { if (live.current) { show(read); setProblem(''); } })
-      .catch((error: unknown) => { if (live.current) setProblem(error instanceof Error ? error.message : 'The shop did not answer.'); });
+      .catch((error: unknown) => { if (live.current) setProblem(error instanceof Error ? error.message : 'La tienda no respondió.'); });
     return () => { live.current = false; };
   }, [request, user]);
   const ask = async (id: string) => {
@@ -135,13 +135,13 @@ export function KoinShopPage({ request, user, parent }: { request: TaskTransport
       const status = (error as { status?: unknown } | null)?.status;
       if (typeof status === 'number' && status >= 400 && status < 500 && status !== 401) keys.current.delete(id);
       if (live.current) setLine(typeof status === 'number' && status >= 400 && status < 500 && status !== 401 && error instanceof Error
-        ? `${error.message}. Nothing was asked.`
-        : 'The house did not answer clearly, so the wall is not sure you asked. Tap Ask for it again: it will not ask twice.');
+        ? `${error.message}. No se pidió nada.`
+        : 'La casa no respondió claro, así que la pared no sabe si pediste. Tocá Pedirlo de nuevo: no lo pide dos veces.');
     } finally {
       if (live.current) setAsking(null);
     }
   };
-  if (!shop) return <p role="status" className="tasks-message">{problem || 'Opening the shop…'}</p>;
+  if (!shop) return <p role="status" className="tasks-message">{problem || 'Abriendo la tienda…'}</p>;
   return <KoinShopView shop={shop} page={page} line={line} sheet={sheet} asking={asking} canAsk={!parent}
     onAsk={(id) => void ask(id)} onPage={setPage} onSheet={() => { if (sheet) markAnswerShown(user, sheet.seq); setSheet(unseenAnswer(shop.answered, [...shownAnswers(user), ...(sheet ? [sheet.seq] : [])])); }} />;
 }

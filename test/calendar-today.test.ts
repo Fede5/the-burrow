@@ -492,8 +492,8 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const withCalendar = homeFor(DAY);
     expect(withCalendar.startsWith(homeWithout)).toBe(true);
     expect(withCalendar.slice(homeWithout.length)).toContain('data-href="/calendar"');
-    expect(panelWithout).toContain('The Quill');
-    expect(panelWithout).toContain('Today&#x27;s bread');
+    expect(panelWithout).toContain('La Pluma');
+    expect(panelWithout).toContain('La lectura de hoy');
     expect(homeWithAbsentCalendar).toBe(homeWithout);
     expect(panelWithAbsentCalendar).toBe(panelWithout);
   });
