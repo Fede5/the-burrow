@@ -133,14 +133,14 @@ describe('empty', () => {
   test('empty: FAMILY\'s Tasks page with no task lists says so in words', () => {
     const panel = { today: '2026-11-22T15:00:00.000Z', season: { name: 'base' }, blocks: { tasks: EMPTY } } as unknown as WallPanel;
     const html = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(html).toContain('No task lists today.');
+    expect(html).toContain('Hoy no hay listas de tareas.');
   });
 
   test('empty: a board with lists draws no empty line', () => {
     const one: TasksBoard = { ...EMPTY, lists: [{ id: 'u1', name: 'Alma', glyph: '🦊', items: [] }] };
     const html = renderToStaticMarkup(createElement(TasksBoardView, { board: one, onFace: () => {}, onParent: () => {}, fit: true }));
     expect(html).toContain('Alma');
-    expect(html).not.toContain('No task lists today.');
+    expect(html).not.toContain('Hoy no hay listas de tareas en la pared.');
   });
 });
 

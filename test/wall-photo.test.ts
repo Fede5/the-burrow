@@ -56,7 +56,7 @@ describe('wall photo · empty', () => {
       expect(html).toContain('data-photo-fallback');
       expect(html).toMatch(/Madriguera|foto/i);
     }
-    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'No photos from this day yet.' });
+    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'Todavía no hay fotos de este día.' });
   });
 });
 

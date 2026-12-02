@@ -105,7 +105,7 @@ describe('another day', () => {
   test('another day: "none today" in the photo pane only from a read of today that has none', () => {
     const none = { ...SATURDAY_PANEL, blocks: { pensieve: { status: 'ok', asOf: '2026-11-21T09:40:00Z', slides: [] } } } as unknown as WallPanel;
     const day = renderToStaticMarkup(createElement(WallViewHost, { view: 'day', panel: none, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(day).toContain('No photos from this day yet.');
+    expect(day).toContain('Todavía no hay fotos de este día.');
     expect(day).not.toContain('El Pensadero no está en la pared hoy.');
   });
 

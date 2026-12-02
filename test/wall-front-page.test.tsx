@@ -170,14 +170,14 @@ describe('when it is up', () => {
     // A tap sends only the end it moved, so it never sends back the other end from an older read (fix round, digest #14).
     expect(night.stepSent({ from: '21:00', to: '06:00' }, 'from', 1)).toEqual({ from: '21:15' });
     expect(night.stepSent({ from: '21:00', to: '06:00' }, 'to', -1)).toEqual({ to: '05:45' });
-    expect(night.restLength({ from: '21:00', to: '06:00' })).toBe('9 hours');
-    expect(night.restLength({ from: '21:30', to: '06:00' })).toBe('8 hours 30 minutes');
+    expect(night.restLength({ from: '21:00', to: '06:00' })).toBe('9 horas');
+    expect(night.restLength({ from: '21:30', to: '06:00' })).toBe('8 horas 30 minutos');
     expect(() => serverRest('21:00', '21:00')).toThrow();
     expect(WALL_SETTINGS_SECTIONS.find((section) => section.id === 'night')?.ready).toBe(true);
     expect(wallSettingsPage('/wall-settings/night', 'admin')).toBe('night');
     expect(wallSettingsPage('/wall-settings/night', 'member')).toBeNull();
     const page = renderToStaticMarkup(createElement(night.NightHoursView, { page: { rest: { from: '21:00', to: '06:00' }, set: false }, problem: '', busy: false, onStep: () => {}, onBack: () => {} }));
-    for (const words of ['Night hours', 'Rests from', '9:00 PM', 'Wakes at', '6:00 AM', 'The newspaper never opens at night.', 'Timers, Pat and the board still work.', '9 hours']) expect(text(page)).toContain(words);
+    for (const words of ['Horas de la noche', 'Descansa desde', '21:00', 'Despierta a las', '6:00', 'El diario nunca se abre de noche.', 'Los timers, Pat y el tablero siguen andando.', '9 horas']) expect(text(page)).toContain(words);
     expect(page.match(/<button/g)?.length).toBe(5);
   });
 
