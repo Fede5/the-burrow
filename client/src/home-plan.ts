@@ -315,7 +315,7 @@ function keeperLines(
       key: 'keeper-grocery',
       icon: 'basket',
       title: 'Súper',
-      meta: `${plural(grocery.needs, 'cosa')} en la lista, listas para pedir`,
+      meta: `${plural(grocery.needs, 'cosa')} en la lista, para pedir`,
       href: '/grocery',
       slot: 'any',
       cta: 'Abrir la lista',

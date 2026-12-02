@@ -84,7 +84,7 @@ describe('Phase 7 Grocery family surface', () => {
     const html = groceryHtml(STATE);
 
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('THE INTAKE');
+    expect(html).toContain('LO QUE HAY QUE COMPRAR');
     expect(html).not.toContain('THE STORES');
     expect(html).toContain('Oat milk');
     expect(html).toContain('two cartons');
@@ -92,8 +92,8 @@ describe('Phase 7 Grocery family surface', () => {
     expect(html).toContain('Apples');
     expect(html).toContain('data-grocery-done="item_own"');
     expect(html).toContain('data-grocery-done="item_other"');
-    expect(html).toContain('aria-label="Check off Oat milk"');
-    expect(html).toContain('aria-label="Check off Apples"');
+    expect(html).toContain('aria-label="Tachar Oat milk"');
+    expect(html).toContain('aria-label="Tachar Apples"');
     expect(html.match(/class="grocery-intake-item"/g) ?? []).toHaveLength(2);
     expect(html.indexOf('Oat milk')).toBeLessThan(html.indexOf('Apples'));
     expect(html).not.toContain('data-grocery-remove=');
@@ -122,7 +122,7 @@ describe('Phase 7 Grocery family surface', () => {
     });
 
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('Nothing is waiting on the list.');
+    expect(html).toContain('No hay nada esperando en la lista.');
     expect(html).not.toContain('grocery-intake-list');
     expect(html).not.toContain('THE STORES');
   });
@@ -144,10 +144,10 @@ describe('Phase 7 Grocery family surface', () => {
     );
 
     expect(loading).toContain('role="status"');
-    expect(loading).toContain('Gathering the list…');
+    expect(loading).toContain('Juntando la lista…');
     expect(failed).toContain('role="alert"');
     expect(failed).toContain('The list is out of reach.');
-    expect(failed).toContain('>Try again</button>');
+    expect(failed).toContain('>Probar de nuevo</button>');
   });
 
   test('a successful family mutation hides stale controls and remains accepted when refresh fails', () => {
@@ -164,7 +164,7 @@ describe('Phase 7 Grocery family surface', () => {
       /await action\(\);[\s\S]*?await api\.groceryState\(\)/,
     );
     expect(familySource).toContain(
-      'The change succeeded, but the grocery list could not refresh.',
+      'El cambio salió bien, pero no se pudo actualizar la lista del súper.',
     );
     expect(familySource).toMatch(
       /await action\(\);[\s\S]*?catch \(error\)[\s\S]*?return false;[\s\S]*?await api\.groceryState\(\)/,
@@ -174,13 +174,13 @@ describe('Phase 7 Grocery family surface', () => {
       /const next = await api\.groceryState\(\);[\s\S]*?\} finally \{\s*setPending\(null\);/,
     );
     expect(familySource).toMatch(
-      /The change succeeded, but the grocery list could not refresh\.[\s\S]*?return true;/,
+      /El cambio salió bien, pero no se pudo actualizar la lista del súper\.[\s\S]*?return true;/,
     );
     expect(familySource).toMatch(
       /const accepted = await onAdd[\s\S]*?if \(accepted === false\) return;[\s\S]*?setName\(''\)/,
     );
     expect(refreshFailed).toContain('role="alert"');
-    expect(refreshFailed).toContain('>Try again</button>');
+    expect(refreshFailed).toContain('>Probar de nuevo</button>');
   });
 
   test("groceries reach home only as a Keeper's line, and only while something is on the list", async () => {
@@ -193,11 +193,11 @@ describe('Phase 7 Grocery family surface', () => {
 
     const three = keepers('admin', 3);
     expect(three.map(({ key }) => key)).toEqual(['keeper-grocery']);
-    expect(three[0]!.meta).toBe('3 things on the list, ready to order');
-    expect(keepers('admin', 1)[0]!.meta).toBe('1 thing on the list, ready to order');
+    expect(three[0]!.meta).toBe('3 cosas en la lista, para pedir');
+    expect(keepers('admin', 1)[0]!.meta).toBe('1 cosa en la lista, para pedir');
     const present = renderToStaticMarkup(createElement(HomeKeepers, { items: three, go: NOOP }));
     expect(present).toContain('data-href="/grocery"');
-    expect(present).toContain('For the Keepers');
+    expect(present).toContain('Para los Keepers');
     expect(present).not.toContain('🧺');
 
     expect(keepers('admin', 0)).toEqual([]);
