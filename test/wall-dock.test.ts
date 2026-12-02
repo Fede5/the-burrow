@@ -566,7 +566,7 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
     const desk = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD }));
     expect(desk).not.toContain('data-wall-fit');
     expect(desk).toMatch(/class="tasks-board-items" tabindex="0"/);
-    expect(desk).toContain('tocá mi cara ›');
+    expect(desk).toContain('Tocá mi cara para abrir ›');
   });
 
   test('on the wall no card and no open list scrolls, and the hidden rows really go', () => {
