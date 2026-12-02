@@ -38,9 +38,9 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
       const html = s.html();
       expect(s.view().props.view.card.id).toBe(card);
       expect(s.view().props.side).toBe('back');
-      expect(textOf(html)).toContain('Not saved: your answer did not reach the Burrow. Try again');
+      expect(textOf(html)).toContain('No se guardó: tu respuesta no llegó a La Madriguera. Probar de nuevo');
       expect(textOf(html)).toContain('Front 1 Back 1');
-      expect(controlsOf(html)).toContain('button:Try again');
+      expect(controlsOf(html)).toContain('button:Probar de nuevo');
       expect(html).toContain('role="alert"');
       expect(h.answers()).toHaveLength(when === 'before' ? 0 : 1);
 
@@ -54,7 +54,7 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
       expect(h.answers()).toEqual([{ answer_id: first!.body.answer_id, card_id: card, rating: 3 }]);
       expect(s.view().props.view.card.id).not.toBe(card);
       expect(s.view().props.side).toBe('front');
-      expect(s.html()).not.toContain('Not saved');
+      expect(s.html()).not.toContain('No se guardó');
     });
   }
 
@@ -73,7 +73,7 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
     s.view().props.onGrade(3);
     await s.settle();
     expect(s.view().props.view.card.id).toBe(second);
-    expect(textOf(s.html())).toContain('Not saved');
+    expect(textOf(s.html())).toContain('No se guardó');
     const [a, b] = answerPosts(h);
     expect(b!.status).toBe(409);
     expect(b!.body.answer_id).not.toBe(a!.body.answer_id);

@@ -20,16 +20,16 @@ test('fix1: each board card has one heading per part and its own left/today coun
   expect(cards).toHaveLength(4);
   for(const [index,card] of cards.entries()){
     const person=board.lists[index];expect(person.items.length).toBeGreaterThan(0);
-    for(const part of ['morning','evening'])expect(card.match(new RegExp(`class="label tasks-part[^\"]*">${part[0].toUpperCase()+part.slice(1)}`,'g'))).toHaveLength(1);
-    expect(card).toContain(`${person.items.filter(item=>!item.done).length} left`);
-    expect(card).toContain(`of ${person.items.length} today`);
+    for(const part of ['morning','evening'])expect(card.match(new RegExp(`class="label tasks-part[^\"]*">${{morning:"Mañana",evening:"Noche"}[part]}`,'g'))).toHaveLength(1);
+    expect(card).toContain(`faltan ${person.items.filter(item=>!item.done).length}`);
+    expect(card).toContain(`de ${person.items.length} hoy`);
   }
 });
 
 test('fix1: a zero streak has no flame while a live streak keeps its private number',()=>{
   const item:TaskItem={id:'a',name:'Bed',picture:'🛏️',part:'morning',day:'2026-10-24',done:false,state:'to_do',steps:[],note:null,habit:true,streak:0,your_turn:false,repeat:'every day'};
   expect(renderToStaticMarkup(createElement(TaskStreak,{item}))).toBe('');
-  expect(renderToStaticMarkup(createElement(TaskStreak,{item:{...item,streak:4}}))).toContain('4 day racha');
+  expect(renderToStaticMarkup(createElement(TaskStreak,{item:{...item,streak:4}}))).toContain('racha de 4 días');
 });
 
 test('fix1: the parent day list renders one row per task with its combined parts',async()=>{
@@ -58,8 +58,8 @@ test('fix1: completed rows follow all unfinished rows, with one part heading eve
   const html=renderToStaticMarkup(createElement(TasksBoardView,{board,onFace:()=>{},onParent:()=>{}}));
   const card=html.split('<article class="card tasks-board-card"')[3]!.split('</article>')[0]!;
   expect(card.lastIndexOf('data-done="false"')).toBeLessThan(card.indexOf('data-done="true"'));
-  expect(card.match(/class="label tasks-part[^\"]*">Morning/g)).toHaveLength(1);
-  expect(card).toContain('tasks-board-row is-done');expect(card).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');expect(card).not.toContain('✓');
+  expect(card.match(/class="label tasks-part[^\"]*">Mañana/g)).toHaveLength(1);
+  expect(card).toContain('tasks-board-row is-done');expect(card).toContain('<span class="tasks-box" data-tick="" aria-label="hecha"></span>');expect(card).not.toContain('✓');
 });
 
 test('fix1: parent tick and untick controls live inside the task sheet for every due part',async()=>{
@@ -67,7 +67,7 @@ test('fix1: parent tick and untick controls live inside the task sheet for every
   const payload:TasksKeeperPayload=await (await call('Sam',`/api/m/tasks/keeper?user=${girl}`)).json();
   const saved=payload.tasks.find(task=>task.name==='Kitchen zone')!,person=payload.people.find(p=>p.id===girl)!;
   const html=renderToStaticMarkup(createElement(TaskEditor,{person,people:payload.people,saved,readAloud:false,busy:false,onSave:async()=>{},onBack:()=>{},todayItems:payload.today.items.filter(item=>item.id===saved.id),onMark:()=>{},onSendBack:()=>{}}));
-  expect(html).toContain('Hoy for Maya');expect(html).toContain('Tick Kitchen zone · Morning');expect(html).toContain('Tick Kitchen zone · Evening');
+  expect(html).toContain('Hoy para Maya');expect(html).toContain('Tildar Kitchen zone · Mañana');expect(html).toContain('Tildar Kitchen zone · Noche');
 });
 
 test('rapid wall inputs coalesce keepalive requests into ten-second windows without shortening local idle time',()=>{
@@ -142,7 +142,7 @@ test('a phone that blocks async playback can play the ready clip on the next pic
   let requests=0,fetches=0,plays=0,inGesture=false;
   const request:TaskTransport=async<T,>()=>{requests++;return {state:'ready',audio:'/api/m/tasks/tasks/a/audio'} as T;};
   const speaker=createTaskSpeaker(request,async()=>{fetches++;return new Blob(['voice']);},()=>({play:()=>{plays++;if(!inGesture)return Promise.reject(new Error('NotAllowedError'));return Promise.resolve();},pause:()=>{},onended:null}),{createObjectURL:()=> 'blob:ready',revokeObjectURL:()=>{}});
-  await expect(speaker.speak('a')).rejects.toThrow('Tap the picture again');
+  await expect(speaker.speak('a')).rejects.toThrow('Tocá el dibujo otra vez');
   inGesture=true;const retry=speaker.speak('a');inGesture=false;await retry;
   expect(requests).toBe(1);expect(fetches).toBe(1);expect(plays).toBe(2);speaker.stop();
 });
@@ -163,7 +163,7 @@ test('a delayed response or refusal from an old wall session cannot replace or c
   let current:typeof old|null=old,closed=0,reject:(error:Error)=>void=()=>{},resolve:(value:unknown)=>void=()=>{};
   const request=wallSessionTransport({current:()=>current,live:()=>true,close:()=>{closed++;current=null;},send:<T,>()=>new Promise<T>((yes,no)=>{reject=no;resolve=value=>yes(value as T);})});
   const failed=request('/list');current=next;reject(Object.assign(new Error('Old session revoked'),{status:403}));await expect(failed).rejects.toThrow('Old session revoked');expect(current).toBe(next);expect(closed).toBe(0);
-  current=old;const late=request('/list');current=next;resolve({items:['private old list']});await expect(late).rejects.toThrow('The wall list has closed');expect(current).toBe(next);expect(closed).toBe(0);
+  current=old;const late=request('/list');current=next;resolve({items:['private old list']});await expect(late).rejects.toThrow('La lista de la pared se cerró');expect(current).toBe(next);expect(closed).toBe(0);
   const active=request('/list');reject(Object.assign(new Error('Current session revoked'),{status:403}));await expect(active).rejects.toThrow('Current session revoked');expect(current).toBeNull();expect(closed).toBe(1);
 });
 
@@ -171,7 +171,7 @@ test('a wall response arriving after the idle deadline is discarded and the sess
   let live=true,closed=0,finish:(value:unknown)=>void=()=>{};
   const request=wallSessionTransport({current:()=>session,live:()=>live,close:()=>{closed++;},send:<T,>()=>new Promise<T>(resolve=>{finish=value=>resolve(value as T);})});
   const session={token:'private-in-memory',parent:false,user:'a'},pending=request('/list');
-  live=false;finish({items:['old day']});await expect(pending).rejects.toThrow('Open your list with your PIN again');expect(closed).toBe(1);
+  live=false;finish({items:['old day']});await expect(pending).rejects.toThrow('Abrí tu lista con tu PIN otra vez');expect(closed).toBe(1);
 });
 
 test('retry after a failed read-aloud preference keeps the submitted setting and never creates a second task',async()=>{
