@@ -391,23 +391,23 @@ describe("Marauder's Map spells registry", () => {
       onRemove: () => undefined,
     }));
 
-    expect(html).toContain('Curate the house spells');
-    expect(html).toContain('Where it applies');
-    expect(html).toContain('<option value="">The whole house</option>');
-    expect(html).toContain('<optgroup label="Areas">');
-    expect(html).toContain('<optgroup label="Rooms">');
+    expect(html).toContain('Elegí los hechizos de la casa');
+    expect(html).toContain('Dónde se aplica');
+    expect(html).toContain('<option value="">Toda la casa</option>');
+    expect(html).toContain('<optgroup label="Zonas">');
+    expect(html).toContain('<optgroup label="Ambientes">');
     expect(html).toContain('<option value="kitchen" selected="">Kitchen</option>');
     expect(html).toContain('Porch at Sunset');
-    expect(html).toContain('Add Porch at Sunset');
+    expect(html).toContain('Agregar Porch at Sunset');
     expect(html).toContain('value="Kitchen Bright"');
     expect(html).toContain('value="✦"');
-    expect(html).toContain('<option value="adults" selected="">Adults only</option>');
-    expect(html).toContain('<option value="all">Everyone</option>');
-    expect(html).toContain('Move Kitchen Bright down');
-    expect(html).toContain('Move Bedtime up');
-    expect(html).toContain('Remove Bedtime');
-    expect(html).not.toContain('Add Kitchen Bright');
-    expect(html).not.toContain('Add Bedtime');
+    expect(html).toContain('<option value="adults" selected="">Solo adultos</option>');
+    expect(html).toContain('<option value="all">Todos</option>');
+    expect(html).toContain('Bajar Kitchen Bright');
+    expect(html).toContain('Subir Bedtime');
+    expect(html).toContain('Quitar Bedtime');
+    expect(html).not.toContain('Agregar Kitchen Bright');
+    expect(html).not.toContain('Agregar Bedtime');
   });
 
   test('the Keeper client calls the exact add, edit/reorder, and remove routes', async () => {
@@ -663,8 +663,8 @@ describe("Marauder's Map spells registry", () => {
       problem: 'The spell fizzled.',
       onCast: () => undefined,
     }));
-    expect(stripHtml).toContain('aria-label="House spells"');
-    expect(stripHtml).toContain('Cast Family Movie');
+    expect(stripHtml).toContain('aria-label="Hechizos de la casa"');
+    expect(stripHtml).toContain('Lanzar Family Movie');
     expect(stripHtml).toContain('Family Movie');
     expect(stripHtml).toContain('Bedtime');
     expect(stripHtml).toContain('disabled=""');
@@ -678,7 +678,7 @@ describe("Marauder's Map spells registry", () => {
       onSpellCast: () => undefined,
     }));
     expect(familyHtml.indexOf('class="map-floors"')).toBeLessThan(
-      familyHtml.indexOf('aria-label="House spells"'),
+      familyHtml.indexOf('aria-label="Hechizos de la casa"'),
     );
     expect(familyHtml).toContain('Family Movie');
     expect(familyHtml).toContain('Bedtime');
@@ -903,11 +903,11 @@ describe("Marauder's Map spells registry", () => {
       zones,
       onCast: () => undefined,
     }));
-    expect(familyHtml).toContain('The whole house');
+    expect(familyHtml).toContain('Toda la casa');
     expect(familyHtml).toContain('map-spell-group-house');
     expect(familyHtml).toContain('>Kitchen</p>');
     expect(familyHtml).toContain('Master Bedroom');
-    expect(familyHtml.indexOf('The whole house'))
+    expect(familyHtml.indexOf('Toda la casa'))
       .toBeLessThan(familyHtml.indexOf('>Kitchen</p>'));
 
     const panelHtml = renderToStaticMarkup(createElement(MapSpellsStrip, {

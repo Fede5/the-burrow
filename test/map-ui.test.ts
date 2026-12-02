@@ -404,7 +404,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
       },
     }));
     expect(opened).toContain('src="blob:study-eye"');
-    expect(opened).toContain('A live look through Study eye');
+    expect(opened).toContain('Una mirada en vivo por Study eye');
   });
 
   test('a hero camera calls the camera contract without opening its room', () => {
@@ -573,11 +573,11 @@ describe("Marauder's Map Phase 7 live layer", () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('Study eye');
-    expect(html).toContain('This camera is unavailable right now.');
+    expect(html).toContain('Esta cámara no está disponible ahora.');
     expect(html).not.toContain('<img');
     expect(html).not.toContain('/stream/');
     expect(html).not.toContain('/snapshot/');
-    expect(html).toContain('Open the Study room');
+    expect(html).toContain('Abrir el cuarto Study');
   });
 
   test('hero objects, all-light washes, footprints, doors, temperature chips, and media stay alive', () => {
@@ -585,8 +585,8 @@ describe("Marauder's Map Phase 7 live layer", () => {
       activeMediaId: 'media.study',
     }));
     expect(html).toContain('Concerning Hobbits');
-    expect(html).toContain('by Howard Shore');
-    expect(html).toContain('Pause the music');
+    expect(html).toContain('de Howard Shore');
+    expect(html).toContain('Pausar la música');
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain(
       'map-device map-device-media map-device-active map-device-button',
@@ -610,7 +610,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     expect(liveHtml).not.toContain('binary_sensor.starter_kitchen_motion');
     expect(liveHtml).toContain('class="map-temp-chip" aria-hidden="true">71°');
     expect(liveHtml).toContain('map-door-leaf');
-    expect(liveHtml).toContain('Guest door: open');
+    expect(liveHtml).toContain('Guest door: abierta');
     expect(renderToStaticMarkup(mapView({
       state: {
         ...state,
