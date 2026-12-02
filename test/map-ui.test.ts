@@ -320,7 +320,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     );
     for (const handler of [toggleHandler, mediaHandler]) {
       // A refusal arrives as HTTP 200 with ok:false — the handler must show
-      // la casa's own message, never swallow it.
+      // the house's own message, never swallow it.
       expect(handler).toContain('if (!result.ok)');
       expect(handler).toContain('setProblem(result.message');
       expect(handler.indexOf(
@@ -333,7 +333,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     ).toBeLessThan(toggleHandler.indexOf('} catch (error) {'));
   });
 
-  test('la casa renders without a cover and its first load awaits only Map state', () => {
+  test('the house renders without a cover and its first load awaits only Map state', () => {
     const html = renderToStaticMarkup(mapView());
     expect(html).toContain('map-floors');
     expect(html).toContain('Kitchen candle');
@@ -573,7 +573,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('Study eye');
-    expect(html).toContain('Esta cámara no está disponible ahora.');
+    expect(html).toContain('This camera is unavailable right now.');
     expect(html).not.toContain('<img');
     expect(html).not.toContain('/stream/');
     expect(html).not.toContain('/snapshot/');
@@ -586,7 +586,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     }));
     expect(html).toContain('Concerning Hobbits');
     expect(html).toContain('by Howard Shore');
-    expect(html).toContain('Pausar la música');
+    expect(html).toContain('Pause the music');
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain(
       'map-device map-device-media map-device-active map-device-button',
@@ -653,8 +653,8 @@ describe("Marauder's Map Phase 7 live layer", () => {
     }));
     expect(quietRoomHtml).not.toContain('map-footprints');
     expect(renderToStaticMarkup(mapView({
-      problem: 'Esa vela no respondió.',
-    }))).toContain('Esa vela no respondió.');
+      problem: 'That candle would not answer.',
+    }))).toContain('That candle would not answer.');
 
     const leverHtml = renderToStaticMarkup(MapDeviceControl({
       device: state.devices.find((device) => device.kind === 'switch')!,

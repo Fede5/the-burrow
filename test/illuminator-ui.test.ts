@@ -244,7 +244,7 @@ describe('Illuminator editor UI', () => {
       const adminMarkup = editor(admin, {
         id: `note-${kind}`,
         kind,
-        reference: kind === 'verse' ? 'Salmo 46:10' : null,
+        reference: kind === 'verse' ? 'Psalm 46:10' : null,
         text: kind === 'cloze' ? 'Be {{c1::still}}.' : 'Be still.',
         prompt: kind.startsWith('basic') ? 'What should I do?' : null,
         tags: null,
@@ -286,17 +286,17 @@ describe('Illuminator editor UI', () => {
 
   test('provider outcomes stay in house voice', () => {
     expect(illustrationFailureMessage('unavailable')).toBe(
-      "Hoy no están las pinturas.",
+      "The paints aren't out today.",
     );
     expect(illustrationFailureMessage('cap')).toBe(
-      "Por hoy alcanza de pintar — el dial está en el Escritorio del Keeper.",
+      "That's enough painting for today — the dial is on the Keeper's Desk.",
     );
     expect(illustrationFailureMessage('failed')).toBe(
-      "La pintura no agarró — probá con otra descripción.",
+      "The paint didn't take — try a different prompt.",
     );
   });
 
-  test('la casa-style toggle round-trips as the raw provider flag', () => {
+  test('the house-style toggle round-trips as the raw provider flag', () => {
     expect(
       illustrationRequest('a lamp beside an open Bible', 'nano-banana-2', true),
     ).toEqual({
@@ -314,7 +314,7 @@ describe('Illuminator editor UI', () => {
   });
 });
 
-describe('El Illuminator review screen', () => {
+describe('The Illuminator review screen', () => {
   test('the route and Remembrall link are both admin-gated', () => {
     expect(appSource.length).toBeGreaterThan(1_000);
     expect(deckBrowserSource.length).toBeGreaterThan(1_000);
@@ -326,7 +326,7 @@ describe('El Illuminator review screen', () => {
     );
     expect(deckBrowserSource).toContain("me.role === 'admin'");
     expect(deckBrowserSource).toContain('href="/illuminator"');
-    expect(deckBrowserSource).toContain('✦ El Illuminator');
+    expect(deckBrowserSource).toContain('✦ The Illuminator');
 
     const memberDeck = renderToStaticMarkup(
       createElement(DeckBrowser, {
@@ -342,9 +342,9 @@ describe('El Illuminator review screen', () => {
         go: () => {},
       }),
     );
-    expect(memberDeck).not.toContain('✦ El Illuminator');
+    expect(memberDeck).not.toContain('✦ The Illuminator');
     expect(adminDeck).toContain('href="/illuminator"');
-    expect(adminDeck).toContain('✦ El Illuminator');
+    expect(adminDeck).toContain('✦ The Illuminator');
   });
 
   test('the fake API flow resolves the passage before generating its draft', async () => {
@@ -364,13 +364,13 @@ describe('El Illuminator review screen', () => {
 
     const result = await loadIlluminatorDraft(
       fake,
-      '  Filipenses 4:6–7 ',
+      '  Philippians 4:6–7 ',
       (next) => { resolved = next.canonical; },
     );
 
     expect(calls).toEqual([
-      'passage:Filipenses 4:6–7',
-      'generate:Filipenses 4:6–7',
+      'passage:Philippians 4:6–7',
+      'generate:Philippians 4:6–7',
     ]);
     expect(result).toEqual({ passage, draft });
   });
@@ -380,19 +380,19 @@ describe('El Illuminator review screen', () => {
 
     expect(markup).toContain('<sup class="il-vnum">6</sup>');
     expect(markup).toContain('<sup class="il-vnum">7</sup>');
-    expect(markup).toContain('KJV · La Biblia de la familia');
+    expect(markup).toContain('KJV · The family Bible');
     expect(markup).toContain('This passage is new');
   });
 
-  test('cards stay en mockup order and expose edit, set-aside, and restore states', () => {
+  test('cards stay in the mockup order and expose edit, set-aside, and restore states', () => {
     const groups = groupIlluminatorComponents(draft.payload.components);
     expect(groups.map((group) => group.label)).toEqual([
       'Recite',
-      'La escalera',
-      'Primeras letras',
-      'Cadena y desorden',
-      'La iluminación',
-      'Buenas preguntas',
+      'The ladder',
+      'First letters',
+      'Chain & scramble',
+      'The illumination',
+      'Good questions',
     ]);
 
     const markup = illuminatorView();
@@ -486,7 +486,7 @@ describe('El Illuminator review screen', () => {
     expect(markup.match(/il-learner-nonmember/g)).toHaveLength(2);
     expect(
       markup.match(
-        /Todavía no estudia este mazo: se suma desde su propio estante, no desde acá/g,
+        /Not studying this deck yet — she joins from her own shelf, not here/g,
       ),
     ).toHaveLength(4);
     expect(approvedLearnerIds(draft)).toEqual([
@@ -559,12 +559,12 @@ describe('El Illuminator review screen', () => {
     const markup = illuminatorView(withoutAi);
 
     expect(markup).toContain(
-      'El redactor de preguntas no estuvo disponible hoy. Las tarjetas de la Escritura siguen listas.',
+      'The question writer wasn’t available today. The scripture cards are still ready.',
     );
     expect(markup).toContain(
-      'Hoy no están las pinturas. Este conjunto igual se puede aprobar sin iluminación.',
+      'The paints aren’t out today. This set can still be approved without an illumination.',
     );
-    expect(markup).toContain('↻ pintar de nuevo');
+    expect(markup).toContain('↻ paint again');
     expect(markup).toContain('Paint it your way');
   });
 

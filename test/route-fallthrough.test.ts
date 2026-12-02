@@ -20,8 +20,8 @@ const current = (html: string) => [...html.matchAll(/<(?:a|button) ([^>]*)>(?:(?
   .filter((m) => /aria-current="page"|data-active="true"/.test(m[1]!)).map((m) => m[2]);
 
 test('the bar marks More for a parents-only path and Today for "/", so the seam must land on "/"', () => {
-  expect(current(bar('/calendar/keeper'))).toEqual(['More']);
-  expect(current(bar('/'))).toEqual(['Today']);
+  expect(current(bar('/calendar/keeper'))).toEqual(['Más']);
+  expect(current(bar('/'))).toEqual(['Hoy']);
 });
 
 test('App resolves a URL nobody may open through one seam that lands on "/"', () => {
@@ -33,6 +33,6 @@ test('App resolves a URL nobody may open through one seam that lands on "/"', ()
   expect(source).toContain("const screen = routed ?? (\n    <HomeDoor path={path} land={() => { window.history.replaceState({}, '', '/'); setPath('/'); }}>");
   const door = source.slice(source.indexOf('export function HomeDoor('));
   expect(door.slice(0, door.indexOf('return <>{children}</>;'))).toContain("if (path !== '/') landRef.current();");
-  // The parents-only Tasks door is still gated en chain itself.
+  // The parents-only Tasks door is still gated in the chain itself.
   expect(source).toContain("path === '/tasks/family' && me.role === 'admin'");
 });

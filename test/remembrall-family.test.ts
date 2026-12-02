@@ -3,7 +3,7 @@
 // and the share that were Again (ISC-81), from her own answers only (ISC-116), with a path from her
 // row to her new-cards number (ISC-82). Only a parent reads it (ISC-95).
 import { describe, expect, test } from 'bun:test';
-// The app (and with it the module registry) loads before any one module's file, as en server.
+// The app (and with it the module registry) loads before any one module's file, as in the server.
 import { SAM, LEO, MAYA, ALEX, NORA, routeHouse } from './fixtures/remembrall-routes.ts';
 import { createUser, familyGrants, setGrants } from '../server/auth.ts';
 import { instantOf, shiftDay } from '../server/modules/calendar/time.ts';
@@ -25,7 +25,7 @@ function house() {
   const verses = makeDeck(h.db, { name: 'Family Verses', kind: 'verses', members: [MAYA, LEO] });
   const catechism = makeDeck(h.db, { name: 'Catechism', members: [MAYA] });
   const cards = Array.from({ length: 40 }, (_, place) => makeNote(h.db, { deckId: verses, kind: 'basic', place }).cards[0]!);
-  /** One answer row, as la respuesta path writes it, on a family day `ago` days before today. */
+  /** One answer row, as the answer path writes it, on a family day `ago` days before today. */
   const put = (
     owner: string,
     ago: number,
@@ -63,7 +63,7 @@ const girlOf = (body: any, id: string) => body.girls.find((g: any) => g.id === i
 const dayOf = (girl: any, day: string) => girl.days.find((d: any) => d.day === day);
 
 describe('ISC-79, ISC-80, ISC-81 · fourteen days per girl, from the record', () => {
-  test('cards, minutos y el the Again share for each girl and each of the last fourteen days', async () => {
+  test('cards, minutes and the Again share for each girl and each of the last fourteen days', async () => {
     const h = house();
     // Maya today: three of her own answers; one of them longer than a minute counts 60 seconds.
     h.put(MAYA, 0, 1, 5_000);
@@ -75,7 +75,7 @@ describe('ISC-79, ISC-80, ISC-81 · fourteen days per girl, from the record', ()
     // The oldest day shown, and the day before it (not shown).
     h.put(MAYA, FAMILY_DAYS - 1, 4, 2_000);
     h.put(MAYA, FAMILY_DAYS, 3, 2_000);
-    // An undone answer is not en record any more.
+    // An undone answer is not in the record any more.
     markAnswerUndone(h.db, h.put(MAYA, 0, 1, 30_000).id, new Date().toISOString());
     // Leo yesterday.
     h.put(LEO, 1, 2, 12_345);
@@ -85,7 +85,7 @@ describe('ISC-79, ISC-80, ISC-81 · fourteen days per girl, from the record', ()
     expect(body.days.length).toBe(14);
     expect(body.days[0]).toBe(shiftDay(h.today, -13));
     expect(body.days.at(-1)).toBe(h.today);
-    // Girls who study a deck or answered en window; no parent, no one with nothing.
+    // Girls who study a deck or answered in the window; no parent, no one with nothing.
     expect(body.girls.map((g: any) => g.name)).toEqual(['Maya', 'Leo']);
 
     const maya = girlOf(body, MAYA);
@@ -196,7 +196,7 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
       const maya = girlOf(page, MAYA);
       // Her row: fourteen days, her number on each deck, and the control's door.
       expect(textOf(s.html())).toContain('Maya');
-      expect(textOf(s.html())).toContain('Tarjetas nuevas/día: Catechism 5 · Family Verses 5');
+      expect(textOf(s.html())).toContain('New cards/day: Catechism 5 · Family Verses 5');
       await s.press("Change Maya's new cards a day");
       // The control: one box per deck she studies, blank for the deck's number.
       const ids = maya.decks.map((d: any) => `fam-n-${MAYA}-${d.slug}`);
@@ -209,7 +209,7 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
       expect(writes).toMatchObject([{ method: verseLimit.method, path: verseLimit.path, body: { new_per_day: 2 }, status: 200 }]);
       expect(getPersonLimit(h.db, verses.id, MAYA)?.new_per_day).toBe(2);
       expect(getPersonLimit(h.db, verses.id, LEO)).toBeNull();
-      expect(textOf(s.html())).toContain('Tarjetas nuevas/día: Catechism 5 · Family Verses 2 (theirs)');
+      expect(textOf(s.html())).toContain('New cards/day: Catechism 5 · Family Verses 2 (theirs)');
       expect(textOf(s.html())).not.toContain('Save');
     } finally {
       h.restore();
@@ -223,7 +223,7 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
     try {
       const s = screen(() => FamilyStats({ me: { id: MAYA, name: 'Maya', role: 'member' } as Person, go: () => {} }));
       await s.settle();
-      expect(textOf(s.html())).toBe('Esta página es para Papá y Mamá. Tus propios mazos están en la lista de mazos. Volver a mis mazos');
+      expect(textOf(s.html())).toBe('This page is for Daddy and Mommy. Your own decks are on the deck list. Back to my decks');
       expect(h.sent).toEqual([]);
     } finally {
       h.restore();

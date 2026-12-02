@@ -74,7 +74,7 @@ const READER_HISTORY_NAMES = /\b(revlog|ivl|factor|lapses|reps|odue|odid)\b/g;
 /** Anki's history names no source may use outside readApkgProgress. */
 const SOURCE_HISTORY_NAMES = /\b(ivl|factor|queue_type|revlog)\b/g;
 
-/** One top-level function's source, from `export function <name>(` to el mayor line that is just `}`. */
+/** One top-level function's source, from `export function <name>(` to the first line that is just `}`. */
 function functionSource(src: string, name: string): string {
   const start = src.indexOf(`export function ${name}(`);
   if (start < 0) throw new Error(`no function ${name}`);
@@ -121,7 +121,7 @@ function freshDb(): DB {
  * household balancer, the statistics, suspension — is unchanged and still
  * governs every other note kind, so the tests that measure IT are measured on
  * cards. Nothing about what those tests prove has moved; only which notes they
- * are asked about. El versículo path's own equivalents live in
+ * are asked about. The verse path's own equivalents live in
  * `test/verse-queue.test.ts`.
  */
 function cardsOnly(db: DB, ...people: string[]): void {
@@ -142,7 +142,7 @@ function cardsOnly(db: DB, ...people: string[]): void {
  * One card per note, so "one card per passage" still means what it did, and the
  * cards come back in note order so a fixture can age them predictably. The
  * person is taken off every verse deck first — this IS the card path, and a
- * verse arriving en same queue would make a count mean two things.
+ * verse arriving in the same queue would make a count mean two things.
  */
 function cardDeck(db: DB, me: string, count: number, name = 'Card path'): string[] {
   cardsOnly(db, me);
@@ -151,7 +151,7 @@ function cardDeck(db: DB, me: string, count: number, name = 'Card path'): string
   for (let index = 0; index < count; index++) {
     saveNote(db, deck, {
       kind: 'cloze',
-      text: `Fact ${index}: la respuesta is {{c1::alpha${index}}}.`,
+      text: `Fact ${index}: the answer is {{c1::alpha${index}}}.`,
       sort: index,
     });
   }
@@ -169,7 +169,7 @@ function cardDeck(db: DB, me: string, count: number, name = 'Card path'): string
 /**
  * Answer whatever the queue served, by the route its kind uses.
  *
- * Un versículo is answered by NOTE and a card by id — one route, two shapes. A
+ * A verse is answered by NOTE and a card by id — one route, two shapes. A
  * fixture that only wants "some real history" should not have to care which,
  * and one that assumed everything was a card is how these tests broke.
  */
@@ -297,7 +297,7 @@ describe('identity', () => {
     expect(cookie).toMatch(/Max-Age=\d+/);
   });
 
-  test('ISC-38 logout invalidates server-side, not just en browser', async () => {
+  test('ISC-38 logout invalidates server-side, not just in the browser', async () => {
     const app = freshApp();
     seed(app.db);
     await setSecret(app.db, userId('Alex'), 'lantern-meadow-11');
@@ -477,7 +477,7 @@ describe('api surface', () => {
     seed(app.db);
     const token = 'tok_' + rid('x');
     const mid = userId('Nora');
-    // Asignado a Nora since ISC-530: the 200 read below is SETUP for the claim
+    // Bound to Nora since ISC-530: the 200 read below is SETUP for the claim
     // (a read-only token cannot write), and an unbound token now fails at the
     // door for a different reason, which would hide the claim rather than test it.
     app.db
@@ -864,7 +864,7 @@ describe('the scriptorium', () => {
     const shelfCards = cardDeck(db, me, 60);
     const at = new Date();
 
-    // Put 40 tarjetas ento Review state and make them all due — a promise already
+    // Put 40 cards into Review state and make them all due — a promise already
     // made. The new-card cap must not hide any of them.
     //
     // One card per NOTE, deliberately. This claim is about the new-card ration
@@ -904,9 +904,9 @@ describe('the scriptorium', () => {
     expect(ensureVerseStates(db, me)).toBe(0);
 
     const verseDeck = db.query<{ id: string }, []>("SELECT id FROM decks WHERE slug='family-verses'").get()!;
-    upsertNote(db, verseDeck.id, { reference: 'Test 1:1', text: 'A brand new verse arrives in la casa.', kind: 'verse' });
+    upsertNote(db, verseDeck.id, { reference: 'Test 1:1', text: 'A brand new verse arrives in the house.', kind: 'verse' });
     // A new VERSE is the verse path's to provision, and `ensureStates` must not
-    // touch it — a `review_state` row for a verse card is el segundo,
+    // touch it — a `review_state` row for a verse card is the second,
     // disagreeing schedule tracked issue exists to remove.
     expect(ensureStates(db, me)).toBe(0);
     expect(ensureVerseStates(db, me)).toBeGreaterThan(0);
@@ -962,10 +962,10 @@ describe('scheduling robustness', () => {
     for (const k of ['stability', 'difficulty', 'reps', 'lapses', 'state'] as const) {
       expect({ [k]: (rebuilt as any)[k] }).toEqual({ [k]: (truth as any)[k] });
     }
-    // WHICH DAY it lands on is not. Easy Days and la casahold balancer both
+    // WHICH DAY it lands on is not. Easy Days and the household balancer both
     // move it, and neither is a function of this one card's history — the
     // family's Sunday and the other five children are not in this log. So the
-    // log records la respuesta instead of implying it, and the rebuild reads it.
+    // log records the answer instead of implying it, and the rebuild reads it.
     // This is a stronger claim than the original, not a weaker one: before, the
     // rebuild happened to agree because nothing ever moved a due date.
     expect(truth.due).toBe(log[log.length - 1]!.due_after);
@@ -1023,7 +1023,7 @@ describe('scheduling robustness', () => {
     expect(new Set(runs).size).toBe(1);
   });
 
-  test('ISC-83 a server clock stepping backwards does not throw away la respuesta', () => {
+  test('ISC-83 a server clock stepping backwards does not throw away the answer', () => {
     const db = freshDb();
     seed(db);
     const me = userId('Eli');
@@ -1055,7 +1055,7 @@ describe('scheduling robustness', () => {
     const first = gradeCard(db, me, card, Rating.Again, null, at);
     const again = gradeCard(db, me, card, Rating.Easy, null, at); // retry / double tap
     expect(again.duplicate).toBe(true);
-    expect(again.due).toBe(first.due); // el mayor answer's schedule stands
+    expect(again.due).toBe(first.due); // the first answer's schedule stands
 
     expect(db.query<{ n: number }, [string, string]>('SELECT COUNT(*) AS n FROM reviews WHERE card_id = ? AND user_id = ?').get(card, me)!.n).toBe(1);
     expect(db.query<{ reps: number }, [string, string]>('SELECT reps FROM review_state WHERE card_id = ? AND user_id = ?').get(card, me)!.reps).toBe(1);
@@ -1191,7 +1191,7 @@ describe('authoring', () => {
                    text: 'The capital of Japan is {{c1::Tokyo::a city}} and its old name was {{c2::Edo}}.' };
     const c1 = renderCard(note, 'cloze:1');
     expect(c1.prompt).toContain('(a city)');          // the hint shows
-    expect(c1.prompt).not.toContain('Tokyo');          // la respuesta does not
+    expect(c1.prompt).not.toContain('Tokyo');          // the answer does not
     expect(c1.prompt).toContain('Edo');                // the other deletion stays visible
     expect(c1.hidden).toEqual(['Tokyo']);
     expect(c1.answer).toBe('The capital of Japan is Tokyo and its old name was Edo.');
@@ -1469,7 +1469,7 @@ describe('media', () => {
     const row = db.query<any, [string]>('SELECT * FROM notes WHERE id = ?').get(note)!;
 
     expect(renderCard(row, 'basic').media).toEqual({ front: { image: id }, back: { audio: id } });
-    // Reversed: la respuesta's attachment must not appear on the prompt.
+    // Reversed: the answer's attachment must not appear on the prompt.
     expect(renderCard(row, 'basic_rev').media).toEqual({ front: { audio: id }, back: { image: id } });
   });
 
@@ -1481,7 +1481,7 @@ describe('media', () => {
     // Stored under the hash; the name survives only as a stripped label.
     expect(row.original).toBe('authorized_keys');
     expect(existsSync(join(MEDIA_DIR, `${row.id}.png`))).toBe(true);
-    // The real claim is that nothing en media directory is named after
+    // The real claim is that nothing in the media directory is named after
     // anything a user typed — every entry is <sha256>.<ext> and nothing else.
     // (Asserting a traversal target "does not exist" is worthless: ~/.ssh
     // legitimately does exist, so that assertion failed on a correct system.)
@@ -1520,7 +1520,7 @@ describe('media', () => {
     const dir = join(tmp, rid('exp'));
     writeExport(app.db, dir);
 
-    // The bytes are en export, readable without the app.
+    // The bytes are in the export, readable without the app.
     const copied = join(dir, 'media', `${id}.png`);
     expect(existsSync(copied)).toBe(true);
     expect(readFileSync(copied).equals(PNG)).toBe(true);
@@ -1718,7 +1718,7 @@ describe('durability', () => {
       for (const [name, value] of ankiSaved) { if (value === undefined) delete process.env[name]; else process.env[name] = value; }
     }
 
-    // ISC-4. The Telly's Plex token lives ONLY en environment, and the
+    // ISC-4. The Telly's Plex token lives ONLY in the environment, and the
     // sweep is widened rather than duplicated: a credential that reached an
     // export through ANY module is the same defect, so it is caught here, in
     // the one place that already looks at every file the export writes.
@@ -1977,23 +1977,23 @@ describe('containment', () => {
 
 // ── the ladder gate and the verse sibling gate: retired by tracked issue ─────────
 //
-// Two whole blocks stood here — `ladder gate en daily queue` (6 tests) and
+// Two whole blocks stood here — `ladder gate in the daily queue` (6 tests) and
 // `siblings` (13). Both guarded a model in which one verse was six to nine
 // separate cards: a level waited behind a BAR until every gating card below it
 // was Review with five scheduled days, and a card that showed the whole passage
 // BURIED its siblings so a child was not read to and then tested on the same
-// words. Un versículo is one row now, with one schedule and one `level`, so neither
+// words. A verse is one row now, with one schedule and one `level`, so neither
 // mechanism has anything to act on — there are no siblings to bury and no
 // second card for a level to wait behind.
 //
 // Every concern they guarded has a successor, all in `test/verse-queue.test.ts`:
 //
-//   "a passage is never read to you and then tested on en same sitting"
+//   "a passage is never read to you and then tested on in the same sitting"
 //     → "the same verse is never served twice in a row while another is waiting"
 //       and "three verses: read, read, read, then one blank in each, in order"
 //   "L2 waits until every gating L1 card is Review with five scheduled days"
 //     → "Good on rung 1 brings the verse back at rung 2, after every other verse"
-//       and "Again brings it back one rung lower, and never below el mayor"
+//       and "Again brings it back one rung lower, and never below the first"
 //   "an unlocked L2 in in-progress passage A outranks new passage B L1"
 //     → "a verse she has not met yet queues BEHIND the work already in flight"
 //   "answering a full card holds its passage back for the rest of the day"
@@ -2004,7 +2004,7 @@ describe('containment', () => {
 //   "undo releases its automatic L3 burial"
 //     → "undo takes back the last answer and the level follows the log"
 //
-// `gate_days` survives en schema and on el Keeper's desk because the CARD
+// `gate_days` survives in the schema and on the Keeper's desk because the CARD
 // path still reads it; nothing about a verse does. `SiblingGate` survives too,
 // and still governs the one place it can: two cards of one note, which is a
 // `basic_reversed` twin. That is what the block below now probes.
@@ -2034,7 +2034,7 @@ describe('siblings on the card path', () => {
 
     // Both halves ask for the whole note, so they are band 3 and the gate lets
     // exactly one of them through — being shown "neko → cat" and then asked
-    // "cat → ?" en same sitting is a read-through, not a test.
+    // "cat → ?" in the same sitting is a read-through, not a test.
     const plan = planDay(db, me, new Date());
     const served = plan.cards.filter((card) => card.note_id === note);
     expect(served.length).toBe(1);
@@ -2057,7 +2057,7 @@ describe('siblings on the card path', () => {
     ensureStates(db, me);
 
     // `ensureStates` dates a brand-new card NOW, so the fixture's clock has to
-    // be now too — a fixed date en past makes every new card "todavía no due"
+    // be now too — a fixed date in the past makes every new card "not yet due"
     // and the test measures an empty plan.
     const at = new Date();
     const first = planDay(db, me, at).cards.find((card) => card.note_id === note)!;
@@ -2182,7 +2182,7 @@ describe('the daily ceiling', () => {
    *
    * Built on its own cloze deck since tracked issue: the ceiling governs the CARD
    * path, a verse is counted by its own ceiling one level up, and a fixture
-   * mixing the two would make `plan.review` mean two things at once. El versículo
+   * mixing the two would make `plan.review` mean two things at once. The verse
    * ceiling has its own probe in `test/verse-queue.test.ts`.
    */
   function backlogOf(db: DB, me: string, n: number, at: Date): string[] {
@@ -2243,8 +2243,8 @@ describe('the daily ceiling', () => {
     const db = freshDb();
     seed(db);
     const me = userId('Eli');
-    // A FIXED mid-morning, not `new Date()`. Run this suite after seven en
-    // evening and "five hours later" is tomorrow en family's timezone, the
+    // A FIXED mid-morning, not `new Date()`. Run this suite after seven in the
+    // evening and "five hours later" is tomorrow in the family's timezone, the
     // ceiling correctly resets, and the test fails for a reason that has
     // nothing to do with what it is testing. 14:00Z is 9am in Chicago.
     const at = new Date('2026-08-05T14:00:00Z');
@@ -2274,7 +2274,7 @@ describe('stuck cards', () => {
   const DAY = 86_400_000;
 
   function failRepeatedly(db: DB, me: string, times: number, at: Date): string {
-    // A CARD-path card. Un versículo that keeps failing is flagged by its own path
+    // A CARD-path card. A verse that keeps failing is flagged by its own path
     // and reported with template `verse`; that has its own probe in
     // `test/verse-queue.test.ts`.
     const card = cardDeck(db, me, 4)[0]!;
@@ -2305,7 +2305,7 @@ describe('stuck cards', () => {
         'SELECT leech, suspended FROM review_state WHERE card_id = ? AND user_id = ?',
       )
       .get(card, me)!;
-    // Alex's call: never silently suspend. Un versículo must not leave a child's
+    // Alex's call: never silently suspend. A verse must not leave a child's
     // rotation behind her back — the grown-ups get told instead.
     expect({ leech: row.leech, suspended: row.suspended }).toEqual({ leech: 1, suspended: 0 });
   });
@@ -2477,7 +2477,7 @@ describe('is it working', () => {
     const cards = cardDeck(db, me, 4).map((id) => ({ id }));
 
     // Four mature cards answered: Good, Hard, Easy, Again. Hard is a pass that
-    // hurt, which is exactly what Hard .
+    // hurt, which is exactly what Hard is for.
     const ratings: Grade[] = [Rating.Good, Rating.Hard, Rating.Easy, Rating.Again];
     cards.forEach((c, i) => {
       db.query(
@@ -2550,7 +2550,7 @@ describe('is it working', () => {
     expect(f.slice(1).reduce((a, d) => a + d.due, 0)).toBe(0);
   });
 
-  test('ISC-96 an undone answer leaves no trace en statistics', () => {
+  test('ISC-96 an undone answer leaves no trace in the statistics', () => {
     const db = freshDb();
     seed(db);
     const me = userId('Nora');
@@ -2596,15 +2596,15 @@ describe('which day it lands on', () => {
     expect(weekday(moved)).not.toBe(0);
   });
 
-  test('ISC-97 todo el días normal leaves the day FSRS chose exactly where it was', () => {
+  test('ISC-97 all days normal leaves the day FSRS chose exactly where it was', () => {
     const sunday = new Date('2026-08-02T12:00:00Z');
     const moved = placeDue(sunday, 60, [0, 0, 0, 0, 0, 0, 0], noLoad, cal);
-    // Alex's call: build the machinery, do not bake en assumption that
+    // Alex's call: build the machinery, do not bake in the assumption that
     // Sunday is the light day. In this house it may be the heavy one.
     expect(moved.toISOString()).toBe(sunday.toISOString());
   });
 
-  test('ISC-99 a card avoids the evening toda la casa is busy', () => {
+  test('ISC-99 a card avoids the evening the whole house is busy', () => {
     const due = new Date('2026-08-05T12:00:00Z');
     const busy = cal.dayKey(due);
     const load = (k: string) => (k === busy ? 60 : 0);
@@ -2639,7 +2639,7 @@ describe('which day it lands on', () => {
     expect(shiftWindow(365)).toBe(0);
   });
 
-  test('ISC-99 la casahold really is consulted — one person\'s pile moves another\'s card', () => {
+  test('ISC-99 the household really is consulted — one person\'s pile moves another\'s card', () => {
     const db = freshDb();
     seed(db);
     const at = new Date();
@@ -2661,7 +2661,7 @@ describe('which day it lands on', () => {
     const quiet = gradeCard(db, mine, card, Rating.Good, null, at).due;
 
     // Now pile the rest of the family onto exactly that day and ask again —
-    // both schedules, because la casa is busy either way.
+    // both schedules, because the house is busy either way.
     db.query('UPDATE review_state SET due = ? WHERE user_id <> ?').run(quiet, mine);
     const piled = db
       .query('UPDATE verse_state SET due = ? WHERE user_id <> ?')
@@ -2734,7 +2734,7 @@ describe('tracking the library', () => {
 });
 
 describe('the dials survive the app', () => {
-  test('ISC-49 a person\'s scheduler settings are en export', () => {
+  test('ISC-49 a person\'s scheduler settings are in the export', () => {
     const db = freshDb();
     seed(db);
     const me = userId('Maya');
@@ -2745,7 +2745,7 @@ describe('the dials survive the app', () => {
     expect(f).toBeDefined();
     const rows = JSON.parse(f!.content!);
     const hers = rows.find((r: any) => r.person === 'Maya');
-    // Con qué frecuencia she wants to remember, and which days are light in this house,
+    // How often she wants to remember, and which days are light in this house,
     // are human choices. A restore that brings the schedule back without them
     // has lost something a person decided.
     expect({ r: hers.desired_retention, n: hers.new_per_day, d: JSON.parse(hers.easy_days) }).toEqual({
@@ -2796,7 +2796,7 @@ describe('there is a second copy', () => {
 
     // The live handle stays OPEN — copying a WAL database with the server
     // running is the whole point, and `cp` here would silently lose every
-    // write still sitting en -wal file.
+    // write still sitting in the -wal file.
     const r = snapHere(db);
 
     expect(r.integrity).toBe('ok');
@@ -2823,7 +2823,7 @@ describe('there is a second copy', () => {
     expect(r.copy.owlery_notes).toBe(1);
   });
 
-  test('ISC-51 two snapshots en same second are two files, not one', () => {
+  test('ISC-51 two snapshots in the same second are two files, not one', () => {
     const db = freshDb();
     seed(db);
     const dir = join(tmp, rid('snap'));
@@ -2854,7 +2854,7 @@ describe('there is a second copy', () => {
   });
 
   test('ISC-50 the drill counts a table nobody told it about', () => {
-    // The measured failure this closes: with forty prayer requests en live
+    // The measured failure this closes: with forty prayer requests in the live
     // database, the old drill printed every row ✓, said PASSED, and exited 0
     // having restored none of them — because it counted five tables by name.
     const db = freshDb();
@@ -2902,7 +2902,7 @@ describe('there is a second copy', () => {
     expect(after).toEqual(before);
 
     // Counts alone can pass while a human-selected dial silently returns to
-    // its schema default, so read the restored value from el segundo copy.
+    // its schema default, so read the restored value from the second copy.
     const restored = openDb(target, allMigrations());
     expect(prefsFor(restored, me).gate_days).toBe(11);
     restored.close();
@@ -2987,7 +2987,7 @@ describe('there is a second copy', () => {
     expect(rungs.every((rung: unknown) => typeof rung === 'number')).toBe(true);
     expect(rungs).toContain(0);
 
-    // La escaleras themselves travel enir own file, keyed the same way
+    // The ladders themselves travel in their own file, keyed the same way
     // `progress.json` keys a card schedule.
     const verses = JSON.parse(readFileSync(join(dir, 'scriptorium', 'verses.json'), 'utf8'));
     expect(verses.length).toBeGreaterThan(0);

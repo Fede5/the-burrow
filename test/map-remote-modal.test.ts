@@ -211,10 +211,10 @@ describe("Marauder's Map remote media pin", () => {
       onRemoteOpen: (device) => remoteOpens.push(device),
       onMediaOpen: (device) => mediaOpens.push(device),
     }) as DeviceControlElement | null;
-    if (!control) throw new Error('el control remoto media pin did not render');
+    if (!control) throw new Error('the remote media pin did not render');
 
     expect(renderToStaticMarkup(control)).toContain('map-device-remote-badge');
-    expect(control.props['aria-label']).toBe('Open el control remoto for Study music');
+    expect(control.props['aria-label']).toBe('Open the remote for Study music');
     control.props.onClick();
     expect(remoteOpens).toEqual([REMOTE_MEDIA_DEVICE]);
     expect(mediaOpens).toEqual([]);
@@ -270,7 +270,7 @@ describe("Marauder's Map remote media pin", () => {
     expect(control.props.style).not.toHaveProperty('--map-fan-y');
   });
 
-  test('the non-empty map CSS slice preserves el control remoto pin guards', () => {
+  test('the non-empty map CSS slice preserves the remote pin guards', () => {
     const css = readFileSync(
       new URL('../client/src/app.css', import.meta.url),
       'utf8',
@@ -321,7 +321,7 @@ describe("Marauder's Map remote modal", () => {
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('aria-labelledby="map-remote-modal-title"');
     expect(html).toContain('id="map-remote-modal-title"');
-    expect(html).toContain('Cerrar ×');
+    expect(html).toContain('Close ×');
   });
 
   test('only a direct backdrop click closes the modal', () => {
@@ -354,13 +354,13 @@ describe("Marauder's Map remote modal", () => {
   test('the modal preserves the locked Keeper note and command problem alert', () => {
     const html = renderToStaticMarkup(renderModal({
       mayDrive: false,
-      problem: 'Let’s give la casa a moment.',
+      problem: 'Let’s give the house a moment.',
     }));
 
-    expect(html).toContain('Pedile al Keeper que te deje manejar la tele');
+    expect(html).toContain('Ask the Keeper to let you drive the TV');
     expect(html).toContain('class="map-remote-problem"');
     expect(html).toContain('role="alert"');
-    expect(html).toContain('Let’s give la casa a moment.');
+    expect(html).toContain('Let’s give the house a moment.');
   });
 
   test('the modal forwards every card command with its media mark', () => {

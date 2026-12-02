@@ -1,5 +1,5 @@
 /**
- * El escritorio del Keeper after the Remembrall's switch (P10b; run ISA remembrall-study
+ * The Keeper's Desk after the Remembrall's switch (P10b; run ISA remembrall-study
  * ISC-85, ISC-83): the Desk's Remembrall area has no guided-learning switch, no minutes setting, no
  * old dials and no verse ladders. Before the switch the same Desk, with every copy kept, shows all of
  * them, so the probe is seen to find them. Invented answers only; no family data.
@@ -29,8 +29,8 @@ const ANSWERS: Record<string, unknown> = {
 };
 
 /** The words and fields of the old dials, each a thing the switch takes away. */
-const OLD = ['Aprendizaje guiado', 'guided-settings', 'Minutes a day', 'Guardar minutos', 'Con qué frecuencia recordar', 'Cuándo aparece el próximo nivel',
-  'Versículos nuevos por día', 'Escaleras de pasajes', 'ad-ladder', 'Level 2 of 5', 'shelf, one at a time'];
+const OLD = ['Guided learning', 'guided-settings', 'Minutes a day', 'Save minutes', 'How often to remember', 'When the next level appears',
+  'New verses a day', 'Passage ladders', 'ad-ladder', 'Level 2 of 5', 'shelf, one at a time'];
 
 const realFetch = globalThis.fetch;
 const realStorage = (globalThis as { localStorage?: unknown }).localStorage;
@@ -54,8 +54,8 @@ afterEach(() => {
   freshDocument();
 });
 
-describe("el Keeper's Desk memory settings (ISC-85)", () => {
-  test('before the switch the Desk shows the guided switch, its minutos y el the old dials', () => {
+describe("the Keeper's Desk memory settings (ISC-85)", () => {
+  test('before the switch the Desk shows the guided switch, its minutes and the old dials', () => {
     const markup = renderToStaticMarkup(createElement(Admin));
     // Audit the audit: every word the probe looks for is really on the old Desk.
     for (const word of OLD) expect(markup, word).toContain(word);
@@ -70,9 +70,9 @@ describe("el Keeper's Desk memory settings (ISC-85)", () => {
     for (const word of OLD) expect(markup, word).not.toContain(word);
     expect(markup).not.toMatch(/minutes? a day/i);
     expect(markup).not.toContain('max="60"');
-    expect(markup).not.toContain('aria-label="Aprendizaje guiado"');
+    expect(markup).not.toContain('aria-label="Guided learning"');
     // The area says where a deck's options and a person's numbers live now.
-    expect(markup).toContain('Los mazos ahora viven en el Remembrall');
+    expect(markup).toContain('Decks live in the Remembrall now');
     expect(markup).toContain('href="/remembrall"');
     expect(markup).toContain('href="/remembrall/stats"');
     expect(requests).toEqual([]);

@@ -20,9 +20,9 @@ describe('the hold (ISC-28, §6.1)', () => {
     expect(r.heldAtCommit).toBe(true);
     expect(r.scrolledAtCommit).toBe(0);             // a forward visit goes to the top at once (ISC-42)
     expect(r.heldWhileOut).toBe(true);
-    expect(r.heldAfterSettle).toBe(true);           // the reads settling is not la respuesta on screen
-    expect(r.heldAfterResize).toBe(true);           // nor is a resize that came before la respuesta rendered
-    expect(r.heldAfterAnswer).toBe(false);          // la respuesta's commit lifts it, en mutation callback
+    expect(r.heldAfterSettle).toBe(true);           // the reads settling is not the answer on screen
+    expect(r.heldAfterResize).toBe(true);           // nor is a resize that came before the answer rendered
+    expect(r.heldAfterAnswer).toBe(false);          // the answer's commit lifts it, in the mutation callback
     expect(r.timeline).toEqual(['+data-settling', '-data-settling']);
   });
 
@@ -63,7 +63,7 @@ describe('the hold (ISC-28, §6.1)', () => {
     expect(r.liftedAfterMs).toBeLessThan(450);
   });
 
-  test('a warm visit is never held and lands on its spot en commit (ISC-27, ISC-43)', () => {
+  test('a warm visit is never held and lands on its spot in the commit (ISC-27, ISC-43)', () => {
     const r = run('warm');
     expect(r.held).toBe(false);
     expect(r.scrollY).toBe(1200);
@@ -203,7 +203,7 @@ describe('excluded (ISC-57) and fixed (ISC-100)', () => {
     expect(r.applied).toBe('fade-back');
   });
 
-  test('the hold and the line are one-frame rules: no transition declaration and no colour literal en shell block', () => {
+  test('the hold and the line are one-frame rules: no transition declaration and no colour literal in the shell block', () => {
     const css = readFileSync(join(ROOT, 'client/src/family-shell.css'), 'utf8');
     const block = css.slice(css.indexOf('/* smooth pass: the shell'), css.indexOf('/* end smooth pass shell */'));
     expect(block.length).toBeGreaterThan(100);
@@ -237,7 +237,7 @@ describe('App wiring (§1.8)', () => {
     expect(app).toContain("const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;");
     expect(app).toContain('useEffect(() => onRefusedCopy(() => flushSync(() => setScreenGen((n) => n + 1))), []);');
     expect(app).toContain('useEffect(() => install({ go }), []);');
-    // The new states come after every existing useState, en base's order (test/cycle-client.test.ts mocks
+    // The new states come after every existing useState, in the base's order (test/cycle-client.test.ts mocks
     // useState by order): the base's eleven exactly, then the shell's screenGen, then the merge's signOutFailed.
     const inApp = app.slice(app.indexOf('export function App()'));
     const order = [...inApp.matchAll(/const \[(\w+)(?:, \w+)?\] = useState[<(]/g)].map((m) => m[1]);

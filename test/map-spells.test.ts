@@ -391,9 +391,9 @@ describe("Marauder's Map spells registry", () => {
       onRemove: () => undefined,
     }));
 
-    expect(html).toContain('Elegí los hechizos de la casa');
-    expect(html).toContain('Dónde se aplica');
-    expect(html).toContain('<option value="">Toda la casa</option>');
+    expect(html).toContain('Curate the house spells');
+    expect(html).toContain('Where it applies');
+    expect(html).toContain('<option value="">The whole house</option>');
     expect(html).toContain('<optgroup label="Areas">');
     expect(html).toContain('<optgroup label="Rooms">');
     expect(html).toContain('<option value="kitchen" selected="">Kitchen</option>');
@@ -401,7 +401,7 @@ describe("Marauder's Map spells registry", () => {
     expect(html).toContain('Add Porch at Sunset');
     expect(html).toContain('value="Kitchen Bright"');
     expect(html).toContain('value="✦"');
-    expect(html).toContain('<option value="adults" selected="">Solo adultos</option>');
+    expect(html).toContain('<option value="adults" selected="">Adults only</option>');
     expect(html).toContain('<option value="all">Everyone</option>');
     expect(html).toContain('Move Kitchen Bright down');
     expect(html).toContain('Move Bedtime up');
@@ -410,7 +410,7 @@ describe("Marauder's Map spells registry", () => {
     expect(html).not.toContain('Add Bedtime');
   });
 
-  test('el Keeper client calls the exact add, edit/reorder, and remove routes', async () => {
+  test('the Keeper client calls the exact add, edit/reorder, and remove routes', async () => {
     const originalFetch = globalThis.fetch;
     const requests: Array<{ path: string; method: string; body: unknown }> = [];
     const spell: MapSpell = {
@@ -663,7 +663,7 @@ describe("Marauder's Map spells registry", () => {
       problem: 'The spell fizzled.',
       onCast: () => undefined,
     }));
-    expect(stripHtml).toContain('aria-label="Hechizos de la casa"');
+    expect(stripHtml).toContain('aria-label="House spells"');
     expect(stripHtml).toContain('Cast Family Movie');
     expect(stripHtml).toContain('Family Movie');
     expect(stripHtml).toContain('Bedtime');
@@ -678,7 +678,7 @@ describe("Marauder's Map spells registry", () => {
       onSpellCast: () => undefined,
     }));
     expect(familyHtml.indexOf('class="map-floors"')).toBeLessThan(
-      familyHtml.indexOf('aria-label="Hechizos de la casa"'),
+      familyHtml.indexOf('aria-label="House spells"'),
     );
     expect(familyHtml).toContain('Family Movie');
     expect(familyHtml).toContain('Bedtime');
@@ -831,7 +831,7 @@ describe("Marauder's Map spells registry", () => {
     expect(mapping.spellZones).toEqual(state.spellZones);
   });
 
-  test('groupMapSpells pins toda la casa first, follows the registry order, and never hides a spell', () => {
+  test('groupMapSpells pins the whole house first, follows the registry order, and never hides a spell', () => {
     const zones: MapSpellZone[] = [
       { id: 'downstairs', label: 'Downstairs', kind: 'area' },
       { id: 'kitchen', label: 'Kitchen', kind: 'room' },
@@ -855,7 +855,7 @@ describe("Marauder's Map spells registry", () => {
     const groups = groupMapSpells(spells, zones);
     expect(groups.map((group) => group.id)).toEqual(['house', 'downstairs', 'master']);
     expect(groups[0]!.house).toBe(true);
-    expect(groups[0]!.label).toBe('Toda la casa');
+    expect(groups[0]!.label).toBe('The whole house');
     expect(groups[0]!.spells.map((s) => s.id)).toEqual([2, 3]);
     expect(groups.some((group) => group.id === 'kitchen')).toBe(false);
     expect(
@@ -903,11 +903,11 @@ describe("Marauder's Map spells registry", () => {
       zones,
       onCast: () => undefined,
     }));
-    expect(familyHtml).toContain('Toda la casa');
+    expect(familyHtml).toContain('The whole house');
     expect(familyHtml).toContain('map-spell-group-house');
     expect(familyHtml).toContain('>Kitchen</p>');
     expect(familyHtml).toContain('Master Bedroom');
-    expect(familyHtml.indexOf('Toda la casa'))
+    expect(familyHtml.indexOf('The whole house'))
       .toBeLessThan(familyHtml.indexOf('>Kitchen</p>'));
 
     const panelHtml = renderToStaticMarkup(createElement(MapSpellsStrip, {

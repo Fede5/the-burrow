@@ -45,7 +45,7 @@ const render = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToSta
 describe('the words', () => {
   test('a balance, a debt said whole, what a task pays, and a step held to 0 to 500 (ISC-88)', () => {
     expect([koinWords(16), koinWords(0), koinWords(-3)]).toEqual(['16 Koin', '0 Koin', 'owes 3']);
-    expect([payWords(FAMILY.tasks[0]!), payWords(FAMILY.tasks[1]!), payWords(FAMILY.tasks[2]!)]).toEqual(['Pays 2 Koin', 'No paga nada', 'No es un número entero: fijalo de nuevo']);
+    expect([payWords(FAMILY.tasks[0]!), payWords(FAMILY.tasks[1]!), payWords(FAMILY.tasks[2]!)]).toEqual(['Pays 2 Koin', 'Pays nothing', 'Not a whole number: set it again']);
     expect([stepPay(null, 1), stepPay(0, -1), stepPay(500, 1), stepPay(7, -1)]).toEqual([1, 0, 500, 6]);
     expect(tasksOf(FAMILY, 'u-dot').map((t) => t.id)).toEqual(['t2', 't3']);
   });
@@ -56,12 +56,12 @@ describe('the words', () => {
     expect(handCheck(cora, false, 16, 'A made-up reason')).toEqual({ ok: true, label: 'Take 16 from Cora', after: 0 });
     expect(handCheck(cora, false, 17, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining("can't put her below zero") });
     expect(handCheck(dot, false, 1, 'A made-up reason')).toMatchObject({ ok: false, why: 'Dot has none to take.' });
-    expect(handCheck(fen, true, 1, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining('no gana') });
+    expect(handCheck(fen, true, 1, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining('not earning') });
     expect(handCheck(cora, true, 5, '   ')).toMatchObject({ ok: false });
     expect(handCheck(cora, true, 2.5, 'x')).toMatchObject({ ok: false });
     expect(handCheck(cora, true, 5, 'x'.repeat(141))).toMatchObject({ ok: false });
     expect(entryWords(cora.history[0]!)).toBe('+4 by hand: Helped a made-up neighbour');
-    expect(entryWords(cora.history[1]!)).toBe('-2, Water the made-up fern unticked or devuelta');
+    expect(entryWords(cora.history[1]!)).toBe('-2, Water the made-up fern unticked or sent back');
   });
 });
 
@@ -73,8 +73,8 @@ describe('the pages', () => {
     expect(html).toContain('data-koin-task="t2"');
     expect(html).toContain('data-koin-task="t3"');
     expect(html).not.toContain('data-koin-task="t1"');
-    expect(html).toContain('No paga nada · lo mismo para todos los que la hacen');
-    expect(html).toContain('No es un número entero: fijalo de nuevo');
+    expect(html).toContain('Pays nothing · the same for everyone who does it');
+    expect(html).toContain('Not a whole number: set it again');
     expect(html).toContain('aria-label="Pay more for Made-up Pantry zone"');
     expect(html).toMatch(/aria-label="Pay less for Made-up Pantry zone" disabled=""/);
     expect(html).toContain('<span class="koin-zone">Zone</span>');
@@ -82,7 +82,7 @@ describe('the pages', () => {
     expect(html).not.toMatch(/\bSave\b/);
     // The picked girl is said in words, not by colour alone.
     expect(html).toMatch(/data-koin-girl="u-dot"[^]*?<span class="koin-picked">picked<\/span>/);
-    expect(html).toContain('no gana');
+    expect(html).toContain('not earning');
   });
 
   test('who earns: each girl On or Off in words, with what she has', () => {
@@ -105,7 +105,7 @@ describe('the pages', () => {
   });
 
   // Restated for release G4 (2026-11-22): the shop and the asks are on now.
-  test('the five Koin pages are on en parents\' hub, for a parent only', () => {
+  test('the five Koin pages are on in the parents\' hub, for a parent only', () => {
     // Lane G's own sections, exactly; the other lanes' sections are pinned by test/wall-beats-places.test.ts.
     expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G').map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
     expect(WALL_SETTINGS_SECTIONS.filter((s) => s.lane === 'G' && s.ready).map((s) => s.id)).toEqual(['asks', 'give', 'pay', 'shop', 'earners']);
@@ -123,15 +123,15 @@ describe('the pages', () => {
 });
 
 describe('when a send fails, the page says whether it knows', () => {
-  // The Koin review's note: the give page said "That was not saved" when la respuesta was lost, and it
-  // may have been saved. Only an answer from la casa refusing it is a definite no.
+  // The Koin review's note: the give page said "That was not saved" when the answer was lost, and it
+  // may have been saved. Only an answer from the house refusing it is a definite no.
   const SECTIONS = ['GiveSection', 'PaySection', 'EarnersSection'];
-  test('a refusal la casa answered is a definite no; a lost answer is "not sure", never "not saved"', async () => {
+  test('a refusal the house answered is a definite no; a lost answer is "not sure", never "not saved"', async () => {
     const words = (await import('../client/src/screens/wall-settings/koin/koin-client.ts') as Record<string, unknown>).sendFailureWords as (error: unknown, retry: string) => string;
     expect(typeof words).toBe('function');
     const refused = Object.assign(new Error('switch her on to earn Koin first'), { status: 400 });
     expect(words(refused, 'Tap again.')).toBe('switch her on to earn Koin first That was not saved.');
-    for (const lost of [new TypeError('Failed to fetch'), new SyntaxError('Unexpected end of JSON input'), Object.assign(new Error('algo salió mal'), { status: 502 }), 'gone']) {
+    for (const lost of [new TypeError('Failed to fetch'), new SyntaxError('Unexpected end of JSON input'), Object.assign(new Error('something went wrong'), { status: 502 }), 'gone']) {
       const said = words(lost, 'Tap again: it will not give twice.');
       expect(said, String(lost)).toContain('not sure');
       expect(said, String(lost)).not.toContain('not saved');
@@ -153,10 +153,10 @@ describe('her own list says what a task pays (ISC-121)', () => {
     const { TaskRow } = await import('../client/src/screens/TaskList.tsx');
     const item = { id: 't1', name: 'Water the made-up fern', picture: 'fern', part: 'anytime', day: '2026-11-22', done: false, state: 'to_do', steps: [], note: null, habit: false, streak: null, your_turn: false, repeat: 'every day', pays: 3 } as never;
     const actions = { onMark: noop, onHear: noop };
-    expect(render(createElement(TaskRow, { item, readAloud: false, actions }))).toContain('En cualquier momento de hoy · pays 3 Koin');
-    expect(render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions }))).toContain('En cualquier momento de hoy · earned 3 Koin');
+    expect(render(createElement(TaskRow, { item, readAloud: false, actions }))).toContain('Any time today · pays 3 Koin');
+    expect(render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions }))).toContain('Any time today · earned 3 Koin');
     const wall = render(createElement(TaskRow, { item, readAloud: false, actions, links: false }));
-    expect(wall).not.toContain('En cualquier momento de hoy · pays');
+    expect(wall).not.toContain('Any time today · pays');
     expect(wall).toContain('class="tasks-pays"');
     expect(render(createElement(TaskRow, { item: { ...(item as object), pays: null } as never, readAloud: false, actions }))).not.toContain('Koin');
   });

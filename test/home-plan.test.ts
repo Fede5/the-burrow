@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 /**
  * THE HOME DAY PLAN — the pure logic under the 2026-09-26 home redesign.
  *
- * `planDay` decides what the home page says: one Lo que sigue, the rest of today in
- * order (morning before evening), finished things for "Hecho hoy", prayer as
- * an invitation, and — for a Keeper only — el Keepers' list. These tests hold
+ * `planDay` decides what the home page says: one Up next, the rest of today in
+ * order (morning before evening), finished things for "Done today", prayer as
+ * an invitation, and — for a Keeper only — the Keepers' list. These tests hold
  * it to the approved mockup's rules (design/home-mockup.html) using only the
  * payload shapes the server already sends.
  */
@@ -36,7 +36,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { Person, PrayerWidget } from '../client/src/api.ts';
 import { element, mounted } from './fixtures/prayer-session-harness.ts';
 
-/** Saturday 26 September 2026, 8:00 de la mañana, local time. */
+/** Saturday 26 September 2026, 8:00 in the morning, local time. */
 const MORNING = new Date(2026, 8, 26, 8, 0);
 /** Friday 25 September 2026, 8:00 — a school day, for the lines only asked on one. */
 const SCHOOL_MORNING = new Date(2026, 8, 25, 8, 0);
@@ -89,7 +89,7 @@ function words(day: DayPlan): string {
     .join('\n');
 }
 
-describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
+describe('ISC-11 one Up next: the first unfinished thing today', () => {
   test("Alex's morning: the reading is up next, with who else has read it", () => {
     const bread: DevotionToday = {
       plan: { id: 'p', name: 'A Proverb a Day', source: 'bundled' },
@@ -110,7 +110,7 @@ describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
     expect(day.next?.title).toBe('Read Proverbs 27');
     expect(day.next?.meta).toBe('A Proverb a Day · day 27 of 31');
     expect(day.next?.href).toBe('/bread');
-    expect(day.next?.cta).toBe('Empezar a leer');
+    expect(day.next?.cta).toBe('Begin reading');
     expect(day.next?.note).toBe('Sam and Nora have read it today.');
     expect(keys(day.today)).toEqual(['verses', 'prayer']);
     expect(day.today[0]!.meta).toBe('30 waiting · Catechism and Family Verses');
@@ -122,7 +122,7 @@ describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
     expect(day.next?.key).toBe('verses');
     // Three decks: the button opens the picker, not everything (2026-11-12).
     expect(day.next?.href).toBe('/remembrall');
-    expect(day.next?.cta).toBe('Elegí qué estudiar');
+    expect(day.next?.cta).toBe('Choose what to study');
     const single = plan({ devotions: { ...READING, read: true }, scriptorium: { ...VERSES, decks: [VERSES.decks[0]!] } });
     expect(single.next?.href).toBe('/review');
     expect(single.next?.cta).toBe('Begin');
@@ -130,7 +130,7 @@ describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
     expect(keys(day.today)).toEqual(['prayer']);
   });
 
-  test('nothing left to do: no Lo que sigue, and the done list carries the day', () => {
+  test('nothing left to do: no Up next, and the done list carries the day', () => {
     const day = plan({
       devotions: { ...READING, read: true },
       scriptorium: { ...VERSES, due: 0, studied_today: { reviews: 30, minutes: 12 } },
@@ -139,7 +139,7 @@ describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
     expect(day.toGo).toBe(0);
     expect(keys(day.done)).toEqual(['bread', 'verses']);
     expect(day.done[1]!.meta).toBe('30 reviewed');
-    expect(doneLine(day.done)).toBe('Your reading and tus versículos are done.');
+    expect(doneLine(day.done)).toBe('Your reading and your verses are done.');
   });
 
   test("a guest's empty payload plans an empty day and throws nothing", () => {
@@ -148,9 +148,9 @@ describe('ISC-11 one Lo que sigue: el mayor unfinished thing today', () => {
   });
 });
 
-describe('ISC-12 Lo tuyo de hoy: only what needs her, morning before evening', () => {
-  test("Leo's morning, en order of the day", () => {
-    // A school day, so the narration line is asked and takes its place en order.
+describe('ISC-12 Yours today: only what needs her, morning before evening', () => {
+  test("Leo's morning, in the order of the day", () => {
+    // A school day, so the narration line is asked and takes its place in the order.
     const day = plan(
       {
         devotions: READING,
@@ -163,11 +163,11 @@ describe('ISC-12 Lo tuyo de hoy: only what needs her, morning before evening', (
     expect(keys([day.next, ...day.today])).toEqual(['bread', 'letters', 'verses', 'school']);
     expect(words(day)).not.toMatch(/morning rooms|evening rooms|open my rooms/i);
     const letter = day.today.find((item) => item.key === 'letters')!;
-    expect(letter.title).toBe('Tenés una carta esperándote');
+    expect(letter.title).toBe('A letter is waiting for you');
     expect(letter.letter).toBe(true);
   });
 
-  test('verses and copywork retaenir order when the room line is retired', () => {
+  test('verses and copywork retain their order when the room line is retired', () => {
     const day = plan(
       {
         scriptorium: VERSES,
@@ -208,7 +208,7 @@ describe('ISC-12 Lo tuyo de hoy: only what needs her, morning before evening', (
       words(planDay({ role, userId: 'u', widgets, now: MORNING }))));
     expect(said.join('').length).toBeGreaterThan(100);
     for (const text of said) {
-      expect(text).not.toMatch(/nothing today|candles? burns?|no run yet|la casa is quiet/i);
+      expect(text).not.toMatch(/nothing today|candles? burns?|no run yet|the house is quiet/i);
     }
   });
 
@@ -217,25 +217,25 @@ describe('ISC-12 Lo tuyo de hoy: only what needs her, morning before evening', (
       const input = { role, userId: role === 'admin' ? 'u_alex' : 'u_nora', now: MORNING };
       const widget = { carrying: 2, today: { dealt: false, cards: 4, prayed: 0, done: false } };
       const before = planDay({ ...input, widgets: { prayer: widget } });
-      expect(before.next).toMatchObject({ key: 'prayer', title: 'Orar hoy', href: '/prayer/today', meta: '4 left · about five minutes' });
+      expect(before.next).toMatchObject({ key: 'prayer', title: 'Pray today', href: '/prayer/today', meta: '4 left · about five minutes' });
       expect(before.toGo).toBe(1);
       const during = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 1, done: false } } } });
       expect((during.next ?? during.today[0])?.meta).toBe('3 left · about five minutes');
       const almost = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 3, done: false } } } });
       expect((almost.next ?? almost.today[0])?.meta).toBe('1 left · about five minutes');
-      expect(during.next).toMatchObject({ key: 'prayer', title: 'Orar hoy', href: '/prayer/today', meta: '3 left · about five minutes' });
+      expect(during.next).toMatchObject({ key: 'prayer', title: 'Pray today', href: '/prayer/today', meta: '3 left · about five minutes' });
       expect(during.toGo).toBe(1);
       const after = planDay({ ...input, widgets: { prayer: { carrying: 2, today: { dealt: true, cards: 4, prayed: 4, done: true } } } });
       expect(after.next).toBeNull();
-      expect(after.done).toEqual([expect.objectContaining({ key: 'prayer', meta: 'Las oraciones de hoy están hechas.' })]);
+      expect(after.done).toEqual([expect.objectContaining({ key: 'prayer', meta: 'Today’s prayers are done.' })]);
       expect(after.toGo).toBe(0);
       expect(planDay({ ...input, widgets: { prayer: { carrying: 0, today: { dealt: false, cards: 0, prayed: 0, done: false } } } }).done).toEqual([]);
     }
   });
 });
 
-describe('ISC-13 finished things fold into Hecho hoy', () => {
-  test('the reading leaves the list for Hecho hoy when read', () => {
+describe('ISC-13 finished things fold into Done today', () => {
+  test('the reading leaves the list for Done today when read', () => {
     const day = plan({ devotions: { ...READING, read: true } });
     expect(day.next).toBeNull();
     expect(keys(day.done)).toEqual(['bread']);
@@ -249,7 +249,7 @@ describe('ISC-13 finished things fold into Hecho hoy', () => {
   });
 });
 
-describe('ISC-14 Para los Keepers: admins only, and only when a parent is needed', () => {
+describe('ISC-14 For the Keepers: admins only, and only when a parent is needed', () => {
   const busy: HomeWidgets = {
     devotions: { plan: null },
     grocery: { needs: 5 },
@@ -289,7 +289,7 @@ describe('ISC-14 Para los Keepers: admins only, and only when a parent is needed
     expect(day.keepers).toEqual([]);
   });
 
-  test('ISC-2: waiting Burrow Koin asks add a Para los Keepers row linking to /wall-settings/asks for admins only', () => {
+  test('ISC-2: waiting Burrow Koin asks add a For the Keepers row linking to /wall-settings/asks for admins only', () => {
     const one = planDay({
       role: 'admin', userId: 'u_alex', now: MORNING,
       widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_alex', read_aloud: false, items: [], koin_asks_waiting: 1 } },
@@ -297,15 +297,15 @@ describe('ISC-14 Para los Keepers: admins only, and only when a parent is needed
     expect(one.keepers).toEqual([expect.objectContaining({
       key: 'keeper-wall',
       icon: 'door',
-      title: 'La pared de la cocina',
-      meta: '1 ask waiting en shop',
+      title: 'The kitchen wall',
+      meta: '1 ask waiting in the shop',
       href: '/wall-settings/asks',
     })]);
     const three = planDay({
       role: 'admin', userId: 'u_sam', now: MORNING,
       widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_sam', read_aloud: false, items: [], koin_asks_waiting: 3 } },
     });
-    expect(three.keepers[0]!.meta).toBe('3 asks waiting en shop');
+    expect(three.keepers[0]!.meta).toBe('3 asks waiting in the shop');
     const member = planDay({
       role: 'member', userId: 'u_nora', now: MORNING,
       widgets: { tasks: { day: '2026-11-25', current_part: 'morning', user_id: 'u_nora', read_aloud: false, items: [], koin_asks_waiting: 2 } },
@@ -315,7 +315,7 @@ describe('ISC-14 Para los Keepers: admins only, and only when a parent is needed
 
   test('ISC-3: Keeper Desk includes a link to /wall-settings', () => {
     const adminSrc = readFileSync(new URL('../client/src/screens/Admin.tsx', import.meta.url), 'utf8');
-    expect(adminSrc).toContain('<a className="cta quiet" href="/wall-settings">La pared de la cocina</a>');
+    expect(adminSrc).toContain('<a className="cta quiet" href="/wall-settings">The kitchen wall</a>');
   });
 });
 
@@ -356,7 +356,7 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
     };
   };
 
-  test('Monday to Friday, a narration todavía no handed in is asked, and alone it is Lo que sigue', () => {
+  test('Monday to Friday, a narration not yet handed in is asked, and alone it is Up next', () => {
     for (const weekday of [new Date(2026, 8, 28, 8), new Date(2026, 8, 30, 15), new Date(2026, 8, 25, 19)]) {
       const { day, pending } = lines(weekday, empty);
       expect(pending?.title, weekday.toDateString()).toBe('Narration');
@@ -367,7 +367,7 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
     expect(lines(SCHOOL_MORNING, null).pending?.title).toBe('Narration');
   });
 
-  test('Saturday and Sunday, a pending narration never appears and never becomes Lo que sigue', () => {
+  test('Saturday and Sunday, a pending narration never appears and never becomes Up next', () => {
     for (const weekend of [MORNING, new Date(2026, 8, 26, 20), new Date(2026, 8, 27, 8), new Date(2026, 8, 27, 23, 30)]) {
       for (const school of [empty, null]) {
         const { day, pending, done } = lines(weekend, school);
@@ -394,7 +394,7 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
     }
   });
 
-  test("el Keepers' School line is unchanged on a weekend", () => {
+  test("the Keepers' School line is unchanged on a weekend", () => {
     const grade = { grade: 'A-', student_name: 'Maya', reading: 'The Hobbit', graded_at: MORNING.toISOString() };
     const day = planDay({
       role: 'admin', userId: 'u_alex', now: new Date(2026, 8, 26, 18),
@@ -425,9 +425,9 @@ describe('ISC-22 the younger girls: member and under 11, or no birthday on file'
 describe('the greeting line', () => {
   test('date, hello, and the one birthday line', () => {
     expect(homeDateLine(MORNING)).toBe('Saturday · 26 September');
-    expect(greeting(MORNING)).toBe('Buen día');
-    expect(greeting(new Date(2026, 8, 26, 14))).toBe('Buenas tardes');
-    expect(greeting(EVENING)).toBe('Buenas noches');
+    expect(greeting(MORNING)).toBe('Good morning');
+    expect(greeting(new Date(2026, 8, 26, 14))).toBe('Good afternoon');
+    expect(greeting(EVENING)).toBe('Good evening');
     const people = [
       { id: 'u_leo', name: 'Leo', birthday: '2014-09-28' },
       { id: 'u_nora', name: 'Nora', birthday: '2017-03-02' },

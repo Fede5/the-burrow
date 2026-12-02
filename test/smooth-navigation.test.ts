@@ -106,7 +106,7 @@ afterEach(() => {
 });
 
 describe('stamps and scroll memory', () => {
-  test('install stamps el mayor entry, sets manual restoration and pushes stamp every door', () => {
+  test('install stamps the first entry, sets manual restoration and pushes stamp every door', () => {
     expect(tab.scrollRestoration).toBe('manual');
     const first = state();
     expect(first.burrow).toBe(1);
@@ -136,7 +136,7 @@ describe('stamps and scroll memory', () => {
     expect(renders).toEqual(['/owlery', '/tasks', '/owlery', '/tasks']);
   });
 
-  test('two visits to one door en same history keep two different spots (ISC-95)', async () => {
+  test('two visits to one door in the same history keep two different spots (ISC-95)', async () => {
     go('/owlery'); tab.scrollY = 400;
     go('/tasks');
     go('/owlery'); tab.scrollY = 1200;
@@ -207,8 +207,8 @@ describe('stamps and scroll memory', () => {
     expect(probe.exitCode, probe.stderr.toString()).toBe(0);
     const moves = JSON.parse(probe.stdout.toString()) as Array<{ visit: number; direction: string; scrollTo: number; motion: boolean }>;
     expect(moves.map((m) => [m.direction, m.scrollTo, m.motion])).toEqual([
-      ['forward', 0, true],    // / → /owlery: later en bar
-      ['back', 0, true],       // /owlery → /tasks: earlier en bar
+      ['forward', 0, true],    // / → /owlery: later in the bar
+      ['back', 0, true],       // /owlery → /tasks: earlier in the bar
       ['back', 0, true],       // /tasks → /remembrall
       ['back', 0, true],       // /remembrall → /
       ['forward', 0, true],    // / → /grocery: not a bar door
@@ -720,7 +720,7 @@ describe('opened things', () => {
     book.ui.unmount(); chapter.ui.unmount();
   });
 
-  test('a Back from another door reopens the level en screen\'s first render', async () => {
+  test('a Back from another door reopens the level in the screen\'s first render', async () => {
     go('/owlery');
     const letter = mountOpened('owlery:letter');
     letter.open('letter-3');
@@ -737,7 +737,7 @@ describe('opened things', () => {
     again.ui.unmount();
   });
 
-  test('another person never reopens what el mayor person opened', async () => {
+  test('another person never reopens what the first person opened', async () => {
     go('/owlery');
     const letter = mountOpened('owlery:letter');
     letter.open('letter-of-a');
@@ -892,13 +892,13 @@ describe('no dead back', () => {
 
   test('a run of skips does not record the spots it only passes through (ISC-95)', async () => {
     go('/owlery');
-    tab.scrollY = 700;                           // the primera visita's spot
+    tab.scrollY = 700;                           // the first visit's spot
     go('/owlery?to=x'); replaceAddress('/owlery');
-    tab.scrollY = 300;                           // el segundo visit to the same address, its own spot
+    tab.scrollY = 300;                           // the second visit to the same address, its own spot
     go('/tasks');
     await tab.travel(-1);
     expect(tab.scrollY).toBe(300);
-    await tab.travel(-1);                        // the primera visita changes nothing on screen: skipped, to Today
+    await tab.travel(-1);                        // the first visit changes nothing on screen: skipped, to Today
     expect(tab.url.pathname).toBe('/');
     await tab.travel(1);                         // Forward from Today is a real visit to it, at its own spot
     expect(tab.url.pathname).toBe('/owlery');

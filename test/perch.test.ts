@@ -423,7 +423,7 @@ describe('the Perch client contract', () => {
     expect(app).toContain("go('/owlery')");
     expect(app).toContain('const waiting = letters > 0;');
     expect(app).toContain('Hay 1 carta esperando en el Owlery');
-    expect(app).toContain('${letters} letters wait en el Owlery');
+    expect(app).toContain('Hay ${letters} cartas esperando en el Owlery');
     expect(app).toContain('No hay nada esperando. Todo está bien.');
 
     expect(api).toContain("call<Perch>('/api/perch')");

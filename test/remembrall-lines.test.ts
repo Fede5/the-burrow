@@ -136,12 +136,12 @@ describe('a verse keeps its lines through study', () => {
     expect(html).toMatch(/starry <span class="blank"[^>]*><\/span><\/span><span>;<\/span><\/span><span class="poem-line"><span>And all/);
   });
 
-  test('one-line verses retaen target markup exactly', () => {
+  test('one-line verses retain the target markup exactly', () => {
     const card = renderCard(verse('Remember Scripture faithfully', [1]), 'cloze:1');
     const read = renderToStaticMarkup(createElement(CardFace, { card: renderCard(verse('Remember Scripture faithfully', [1]), 'read'), shown: false }));
     const masked = renderToStaticMarkup(createElement(CardFace, { card, shown: false }));
     const answer = renderToStaticMarkup(createElement(CardFace, { card, shown: true }));
-    expect(read).toBe('<p class="ref">She Walks in Beauty</p><p class="verse">Remember Scripture faithfully</p><p class="read-aloud">leelo en voz alta</p>');
+    expect(read).toBe('<p class="ref">She Walks in Beauty</p><p class="verse">Remember Scripture faithfully</p><p class="read-aloud">read it out loud</p>');
     expect(masked).toBe('<p class="ref">She Walks in Beauty</p><p class="cloze"><span>Remember <span class="blank" aria-label="blank" role="img"></span></span><span> faithfully</span></p>');
     expect(answer).toBe('<p class="ref">She Walks in Beauty</p><p class="verse"><span>Remember</span><span> </span><mark>Scripture</mark><span> </span><span>faithfully</span></p>');
     for (const rendered of [read, masked, answer]) expect(rendered).not.toContain('poem');

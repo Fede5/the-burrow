@@ -1,5 +1,5 @@
 // Review of P8b (2026-11-15): a screen kept one deck's or one person's state when the address moved
-// to another, so Save could send el mayor deck's draft to el segundo deck's slug; and Opciones del mazo
+// to another, so Save could send the first deck's draft to the second deck's slug; and Deck options
 // stayed editable while saving, so a change made then was overwritten by the reload.
 import { describe, expect, test } from 'bun:test';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -38,7 +38,7 @@ describe('a Remembrall screen starts fresh when its deck, person or card changes
   });
 });
 
-describe('Opciones del mazo cannot be changed while a Save is on its way', () => {
+describe('Deck options cannot be changed while a Save is on its way', () => {
   test('every field is disabled while sending, and none is otherwise', async () => {
     const h = studyHouse();
     try {

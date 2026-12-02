@@ -198,15 +198,15 @@ describe('family profile privacy contracts', () => {
     });
     expect(familySendState('me', 'leo', { kind: 'ready', mailbox: away })).toEqual({
       kind: 'disabled',
-      label: 'Juniper is out carrying a letter — back soon',
+      label: 'Juniper salió a llevar una carta — vuelve pronto',
     });
   });
 
-  test('fecha desconocidas stay honest and recorded dates use the family-facing format', () => {
+  test('unknown dates stay honest and recorded dates use the family-facing format', () => {
     expect(formatBirthday(null)).toBe('—');
-    expect(formatBirthday('2018-01-19')).toBe('19 January');
+    expect(formatBirthday('2018-01-19')).toBe('19 de enero');
     expect(formatJoined(null)).toBe('—');
-    expect(formatJoined('2024-06-12T10:00:00.000Z')).toBe('June 2024');
+    expect(formatJoined('2024-06-12T10:00:00.000Z')).toBe('junio de 2024');
   });
 
   test("both family surfaces omit the redundant 'Signs in with' row and functional PIN branch", () => {

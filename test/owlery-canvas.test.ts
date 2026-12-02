@@ -184,7 +184,7 @@ describe('owlery positioned text boxes', () => {
     expect(source).toContain('event.target !== event.currentTarget');
     expect(source).toContain('autoFocus={focusedTextBoxId === box.id}');
     expect(source).toContain('positionedTextAcceptsGrowth(');
-    expect(source).toContain('setNotice(\'El pergamino está lleno — esta carta está lista para volar.\')');
+    expect(source).toContain('setNotice(\'The parchment is full — this letter is ready to fly.\')');
     expect(source).not.toContain('className="ow-letter-text"');
     expect(canvasCss).toContain('.ow-positioned-text');
     expect(canvasCss).toContain('width: 70%;');
@@ -232,7 +232,7 @@ describe('owlery voice controls', () => {
     expect(html).toContain('Your voice rides along · 0:08');
     expect(html).toContain('<audio');
     expect(html).toContain('controls=""');
-    expect(html).toContain('aria-label="Reproducir tu voz grabada"');
+    expect(html).toContain('aria-label="Play your recorded voice"');
     expect(html).toContain('src="/api/media/voice-finished"');
     expect(html).toContain('<button class="ow-voice-remove" type="button" disabled="">✕ Remove voice</button>');
   });
@@ -249,7 +249,7 @@ describe('owlery voice controls', () => {
     expect(source).toContain('onClick={() => stopRecording(true)}');
     expect(source).toContain('onRemove={() => stopRecording(true)}');
     expect(source).toContain('setTimeout(() => stopRecording(false), 60_000)');
-    expect(source).toContain("recording ? 'Primero terminá tu grabación'");
+    expect(source).toContain("recording ? 'Finish your recording first'");
     expect(source.match(/sessionRef\.current/g)).toHaveLength(8);
     for (const contentSetter of [
       'setAudience',

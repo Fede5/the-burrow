@@ -63,7 +63,7 @@ describe('Remembrall in-order client', () => {
     const on = shelfRow(ordered, keeper);
     const off = shelfRow(ordinary, keeper);
     expect(on).toContain('In order: On');
-    expect(on).toContain('Las partes se abren de a una. La siguiente se abre cuando la anterior está aprendida a la mitad.');
+    expect(on).toContain('Parts open one at a time. The next opens when the one before is halfway learned.');
     expect(on).toMatch(/<button[^>]*aria-pressed="true"[^>]*>In order: On<\/button>/);
     expect(off).toMatch(/<button[^>]*aria-pressed="false"[^>]*>In order: Off<\/button>/);
     expect(off).not.toContain('Parts open one at a time.');
@@ -84,7 +84,7 @@ describe('Remembrall in-order client', () => {
     expect(floors.map((match) => Number(match[1]))).toEqual([44]);
   });
 
-  test('switch writes both settings through el Keeper route and uses the response', async () => {
+  test('switch writes both settings through the Keeper route and uses the response', async () => {
     const sent: { url: string; method: string; body: unknown }[] = [];
     let current: Deck[] | null = [ordinary, ordered];
     const setDecks: Dispatch<SetStateAction<Deck[] | null>> = (update) => {
@@ -181,7 +181,7 @@ describe('Remembrall in-order client', () => {
     expect(shelfRow(ordered, child, [])).not.toContain('Next:');
     expect(shelfRow({ ...ordered, studying: 0 }, child, [passage])).not.toContain('Next:');
     expect(shelfRow(ordered, child, [{ ...passage, waiting_for: { ...waiting, reason: 'tomorrow' } }]))
-      .toContain('Next: She Walks in Beauty · stanza 2. Se abre mañana');
+      .toContain('Next: She Walks in Beauty · stanza 2. Opens tomorrow');
   });
 
   test('Keeper ladder substitutes waiting copy and leaves an ordinary level intact', () => {
@@ -191,11 +191,11 @@ describe('Remembrall in-order client', () => {
     const tomorrow = renderToStaticMarkup(createElement(LadderPassageRow, {
       passage: { ...passage, waiting_for: { ...waiting, reason: 'tomorrow' } },
     }));
-    expect(tomorrow).toContain('Se abre mañana');
+    expect(tomorrow).toContain('Opens tomorrow');
     const normal = renderToStaticMarkup(createElement(LadderPassageRow, {
       passage: { ...passage, waiting_for: undefined },
     }));
-    expect(normal).toContain('Level 0 of 8 · creciendo');
+    expect(normal).toContain('Level 0 of 8 · growing');
     expect(normal).not.toContain('Opens');
   });
 });

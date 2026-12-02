@@ -1,4 +1,4 @@
-// Agregar un versículo and Anki's Add, screen halves (P8c; ISA F5). The real screens run against the
+// Add a verse and Anki's Add, screen halves (P8c; ISA F5). The real screens run against the
 // real app through the client fixture: every request the screen's own `api` call makes reaches the
 // router, its scope check, the handler and the database, signed in as one person.
 //
@@ -9,7 +9,7 @@
 // - ISC-56, 57: the word picker hides whole words, one run, never only a joining word;
 // - ISC-64: a deck that is not a verses deck offers Anki's three stock types and adds each.
 //
-// The painter and la pregunta writer are injected fakes, never a paid call. Every verse is real
+// The painter and the question writer are injected fakes, never a paid call. Every verse is real
 // scripture; every other card text is invented.
 import { afterEach, describe, expect, test } from 'bun:test';
 import type { ReactElement } from 'react';
@@ -28,7 +28,7 @@ import { mounted } from './fixtures/prayer-session-harness.ts';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 const KEYS = { gemini: process.env.BURROW_GEMINI_KEY, anthropic: process.env.BURROW_ANTHROPIC_KEY };
 
-/** The painter and la pregunta writer, faked: each painting is a different picture. */
+/** The painter and the question writer, faked: each painting is a different picture. */
 function fakeAi(questions = 3): { paints: number; writes: number } {
   const seen = { paints: 0, writes: 0 };
   const fetch: AiFetch = async (url) => {
@@ -72,7 +72,7 @@ function house() {
   return { ...h, fv, cat, ai: fakeAi() };
 }
 
-/** A screen mounted en hook harness, settled after every request it makes. */
+/** A screen mounted in the hook harness, settled after every request it makes. */
 async function mount(component: () => unknown) {
   const ui = mounted(component);
   const settle = async () => {
@@ -95,7 +95,7 @@ async function adder(h: ReturnType<typeof house>, person: string, parent: boolea
   const went: string[] = [];
   const s = await mount(() => VerseAdder({ deck: { id: h.fv.id, slug: h.fv.slug, name: 'Family Verses' }, parent, go: (to) => went.push(to) }));
   const props = () => s.view().props as Parameters<typeof PileEditorView>[0];
-  /** Pastes the verse and presses Armar la pila. */
+  /** Pastes the verse and presses Build pile. */
   async function build() {
     props().onReference(VERSE.reference);
     await s.settle();
@@ -121,12 +121,12 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
     await s.build();
     const built = cardsOn(s.props());
     expect(built.length).toBeGreaterThan(8);
-    // Every card offers Delete; every cloze card offers "Cambiar lo que oculta".
+    // Every card offers Delete; every cloze card offers "Change what it hides".
     const controls = controlsOf(s.html());
     expect(controls.filter((c) => c.startsWith('button:Delete')).length).toBe(built.length);
-    expect(controls.filter((c) => c === 'button:Cambiar lo que oculta').length).toBe(built.filter((c) => c.kind === 'cloze').length);
+    expect(controls.filter((c) => c === 'button:Change what it hides').length).toBe(built.filter((c) => c.kind === 'cloze').length);
 
-    // Delete: el segundo single-word card.
+    // Delete: the second single-word card.
     const words = built.filter((c) => c.group === 'words');
     const victim = words[1]!;
     s.props().onDelete(victim);
@@ -134,7 +134,7 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
     expect(cardsOn(s.props()).length).toBe(built.length - 1);
     expect(textOf(s.html())).toContain('Card deleted');
 
-    // Change: el mayor phrase card now hides "God of hope" (words 2 to 4), picked word by word.
+    // Change: the first phrase card now hides "God of hope" (words 2 to 4), picked word by word.
     const phrase = cardsOn(s.props()).find((c) => c.group === 'phrases')!;
     s.props().onPick(phrase);
     await s.settle();
@@ -188,11 +188,11 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
     const saveButton = () => controlsOf(s.html()).find((c) => c === 'button:Save');
     expect(saveButton()).toBe('button:Save');
     expect(s.html()).toMatch(/<button class="ak-btn primary" type="button" disabled="">Save<\/button>/);
-    expect(textOf(s.html())).toContain('No llegó a la Madriguera. Probá de nuevo.');
+    expect(textOf(s.html())).toContain('That did not reach the Burrow. Try again.');
     s.props().onSave();
     await s.settle();
     expect(h.sent.filter((x) => x.path.endsWith('/verses')).length).toBe(0);
-    // Probar de nuevo brings the faces; Save is offered again.
+    // Try again brings the faces; Save is offered again.
     s.props().onRetry();
     await s.settle();
     expect(s.props().faces).not.toBeNull();
@@ -311,7 +311,7 @@ describe('ISC-56, ISC-57 · the word picker hides whole words in one run, never 
     s.props().onPickDone();
     await s.settle();
     expect(cardsOn(s.props()).some((c) => c.added)).toBe(false);
-    // The rule itself, over every pair of neighbouring joining words en verse.
+    // The rule itself, over every pair of neighbouring joining words in the verse.
     for (let i = 0; i + 1 < words.length; i += 1) {
       const only = [words[i]!, words[i + 1]!].every((w) => JOINING_WORDS.includes(w.lower));
       expect(pickProblem(words, [i, i + 1]) !== null).toBe(only);
@@ -345,8 +345,8 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types (scree
       return textOf(s.html());
     };
     expect(await add('basic', { front: 'Invented front?', back: 'Invented back.' })).toContain('Added. 1 card in Catechism.');
-    expect(await add('basic_reversed', { front: 'Invented word', back: 'Its invented meaning' })).toContain('Added. 2 tarjetas en Catechism.');
-    expect(await add('cloze', { text: 'An {{c1::invented}} line with {{c2::two}} blanks.', extra: 'Invented extra' })).toContain('Added. 2 tarjetas en Catechism.');
+    expect(await add('basic_reversed', { front: 'Invented word', back: 'Its invented meaning' })).toContain('Added. 2 cards in Catechism.');
+    expect(await add('cloze', { text: 'An {{c1::invented}} line with {{c2::two}} blanks.', extra: 'Invented extra' })).toContain('Added. 2 cards in Catechism.');
     expect(h.sent.filter((x) => x.path.endsWith('/study/decks/catechism/notes')).map((x) => [x.body.kind, x.status])).toEqual([
       ['basic', 200],
       ['basic_reversed', 200],
@@ -362,7 +362,7 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types (scree
     expect(props().values.text).toBe('no blank here');
   });
 
-  test('a verses deck\'s Add is Agregar un versículo', async () => {
+  test('a verses deck\'s Add is Add a verse', async () => {
     const h = house();
     h.signIn(MAYA);
     const route = await mount(() => PileEditor({ slug: h.fv.slug, go: () => {} }));
@@ -374,7 +374,7 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types (scree
   });
 });
 
-describe('ISC-61 · Armar la pila again on the same verse keeps its painting', () => {
+describe('ISC-61 · Build pile again on the same verse keeps its painting', () => {
   // Wave 3 (2026-11-15): every Build press asked the paid painter again and replaced the picture.
   test('a second Build of the same words paints nothing; new words are painted', async () => {
     const h = house();

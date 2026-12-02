@@ -84,7 +84,7 @@ describe('Phase 7 Grocery family surface', () => {
     const html = groceryHtml(STATE);
 
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('LO QUE HAY QUE COMPRAR');
+    expect(html).toContain('THE INTAKE');
     expect(html).not.toContain('THE STORES');
     expect(html).toContain('Oat milk');
     expect(html).toContain('two cartons');
@@ -122,7 +122,7 @@ describe('Phase 7 Grocery family surface', () => {
     });
 
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('No hay nada esperando en la lista.');
+    expect(html).toContain('Nothing is waiting on the list.');
     expect(html).not.toContain('grocery-intake-list');
     expect(html).not.toContain('THE STORES');
   });
@@ -144,17 +144,17 @@ describe('Phase 7 Grocery family surface', () => {
     );
 
     expect(loading).toContain('role="status"');
-    expect(loading).toContain('Juntando la lista…');
+    expect(loading).toContain('Gathering the list…');
     expect(failed).toContain('role="alert"');
     expect(failed).toContain('The list is out of reach.');
-    expect(failed).toContain('>Probar de nuevo</button>');
+    expect(failed).toContain('>Try again</button>');
   });
 
   test('a successful family mutation hides stale controls and remains accepted when refresh fails', () => {
     const familySource = source('client/src/screens/Grocery.tsx');
     const refreshFailed = renderToStaticMarkup(createElement(GroceryUnavailable, {
       loaded: true,
-      notice: 'The change succeeded, but the grocery list could not refresh. Probar de nuevo.',
+      notice: 'The change succeeded, but the grocery list could not refresh. Try again.',
       onRetry: NOOP,
     }));
 
@@ -180,12 +180,12 @@ describe('Phase 7 Grocery family surface', () => {
       /const accepted = await onAdd[\s\S]*?if \(accepted === false\) return;[\s\S]*?setName\(''\)/,
     );
     expect(refreshFailed).toContain('role="alert"');
-    expect(refreshFailed).toContain('>Probar de nuevo</button>');
+    expect(refreshFailed).toContain('>Try again</button>');
   });
 
   test("groceries reach home only as a Keeper's line, and only while something is on the list", async () => {
     // 2026-09-26 redesign: Groceries left the family's home; a parent sees them
-    // in "Para los Keepers" when there is something to order.
+    // in "For the Keepers" when there is something to order.
     const { planDay } = await import('../client/src/home-plan.ts');
     const { HomeKeepers } = await import('../client/src/screens/Home.tsx');
     const keepers = (role: 'admin' | 'member', needs: number | null) =>
@@ -197,7 +197,7 @@ describe('Phase 7 Grocery family surface', () => {
     expect(keepers('admin', 1)[0]!.meta).toBe('1 thing on the list, ready to order');
     const present = renderToStaticMarkup(createElement(HomeKeepers, { items: three, go: NOOP }));
     expect(present).toContain('data-href="/grocery"');
-    expect(present).toContain('Para los Keepers');
+    expect(present).toContain('For the Keepers');
     expect(present).not.toContain('🧺');
 
     expect(keepers('admin', 0)).toEqual([]);
@@ -206,7 +206,7 @@ describe('Phase 7 Grocery family surface', () => {
     expect(renderToStaticMarkup(createElement(HomeKeepers, { items: [], go: NOOP }))).toBe('');
   });
 
-  test('API, route and stylesheet are wired by name, and home hands groceries to el Keepers alone', () => {
+  test('API, route and stylesheet are wired by name, and home hands groceries to the Keepers alone', () => {
     const apiSource = source('client/src/api.ts');
     const appSource = source('client/src/App.tsx');
     const homeSource = source('client/src/screens/Home.tsx');

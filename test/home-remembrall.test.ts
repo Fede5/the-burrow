@@ -50,7 +50,7 @@ describe('ISC-18 · the Today line shows the sum of her deck list numbers and op
     expect(alex.widget).toEqual({ mode: 'study', decks: 1, waiting: alex.sum, href: '/remembrall' });
   });
 
-  test('with nada esperando the line folds into Hecho hoy, still with its number and its door', async () => {
+  test('with nothing waiting the line folds into Done today, still with its number and its door', async () => {
     const h = taskHouse();
     const { cards } = h.deck('Family Verses', ['Maya'], 1);
     grade(h.db, userId('Maya'), cards[0]!, 4, h.now());

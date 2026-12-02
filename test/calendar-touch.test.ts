@@ -27,15 +27,15 @@ function bodies(css: string, selector: string): string[] {
 /** A phone-sized nav so the six slots are the ones a child actually taps. */
 const NAV: NavItem[] = [
   { href: '/', label: 'Home', glyph: '🏠', order: 0 },
-  { href: '/remembrall', label: 'El Remembrall', glyph: '📖', order: 1 },
+  { href: '/remembrall', label: 'The Remembrall', glyph: '📖', order: 1 },
   { href: '/prayer', label: 'Prayer', glyph: '🙏', order: 2 },
-  { href: '/owlery', label: 'El Owlery', glyph: '🦉', order: 3 },
+  { href: '/owlery', label: 'The Owlery', glyph: '🦉', order: 3 },
   { href: '/training', label: 'Training Grounds', glyph: '⚔', order: 4 },
-  { href: '/calendar', label: 'El Calendario', glyph: '🗓', order: 5 },
+  { href: '/calendar', label: 'The Calendar', glyph: '🗓', order: 5 },
   { href: '/tasks', label: 'Tasks', glyph: '✅', order: 6 },
 ];
 
-/** Everything a finger can land on in El Calendario, and its declared floor. */
+/** Everything a finger can land on in The Calendar, and its declared floor. */
 const TARGET_RULES = [
   '.cal-cell',
   '.cal-step',
@@ -67,7 +67,7 @@ const LABEL_RULES = [
   '.cal-keeper-link',
 ] as const;
 
-describe('El Calendario on glass', () => {
+describe('The Calendar on glass', () => {
   test('the phone bar has four pinned destinations and five rendered slots, none of them the Calendar', () => {
     const html = renderToStaticMarkup(
       createElement(MobileNavigation, {
@@ -91,7 +91,7 @@ describe('El Calendario on glass', () => {
     // Five slots since 2026-09-26: four pinned plus More, the same for everyone.
     expect(html.match(/class="family-mobile-nav-item/g) ?? []).toHaveLength(5);
     expect(html).not.toContain('href="/calendar" class="family-mobile-nav-item');
-    // El Calendario is reached from the sheet, where the server's nav puts it.
+    // The Calendar is reached from the sheet, where the server's nav puts it.
     expect(mobileNavigationModel(NAV).sheetOnly.map(({ href }) => href)).toContain('/calendar');
     expect(mobileNavigationModel(NAV).sheet.map(({ href }) => href)).toContain('/calendar');
   });

@@ -1,4 +1,4 @@
-// Smooth pass merge: wiring that only a real browser exercises, pinned at the source (the browser run en merge
+// Smooth pass merge: wiring that only a real browser exercises, pinned at the source (the browser run in the merge
 // report is the behavioural proof). A retired document restored from the back-forward cache opens again instead of
 // staying on the neutral screen it was left on.
 import { describe, expect, test } from 'bun:test';

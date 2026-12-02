@@ -1,7 +1,7 @@
 /**
  * The guards of rulings (i) and (iii) to (vi) that round 2's own tests left unproven (smooth pass; the
  * Sonnet check `evidence/checks/reader-check3-verdict.md`, defect 2, and its scenarios in `reader-check3/`). Each test
- * here is written for one guard: remove the guard and this test fails. Adopted in round 3 en lane's own words;
+ * here is written for one guard: remove the guard and this test fails. Adopted in round 3 in the lane's own words;
  * the guards of ruling (ii) went with the barrier (ISA Decisions 2026-11-12 19:40 S8). Data here is invented.
  */
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
@@ -38,7 +38,7 @@ afterEach(() => { globalThis.fetch = realFetch; console.error = realError; fresh
 // ── ruling (v): an older answer is never delivered over a newer one ─────────
 
 describe('ruling (v), order', () => {
-  test('two reads of one address answered en order sent: each caller gets its own answer, the store the newer', async () => {
+  test('two reads of one address answered in the order sent: each caller gets its own answer, the store the newer', async () => {
     openAs(STAMP.a);
     beginVisit('/grocery');
     holdFetches();

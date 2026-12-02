@@ -6,12 +6,12 @@ test('every Music operation has contextual words and never exposes raw server fa
     const message = musicFailure(context);
     expect(message).not.toContain('something broke in here'); expect(message.length).toBeGreaterThan(20);
   }
-  expect(musicFailure('search')).toContain('search'); expect(musicFailure('heart')).toContain('favorite'); expect(musicFailure('queue')).toContain('Lo que sigue');
+  expect(musicFailure('search')).toContain('search'); expect(musicFailure('heart')).toContain('favorite'); expect(musicFailure('queue')).toContain('Up next');
 });
 
 test('the screen error policy keeps a sanitized Music API refusal and hides unrelated errors', async () => {
   const previous = globalThis.fetch;
-  const message = 'A command ense rooms is still being checked.';
+  const message = 'A command in these rooms is still being checked.';
   try {
     globalThis.fetch = (async () => Response.json({ message }, { status: 409 })) as unknown as typeof fetch;
     const error = await api.musicRooms().catch(error => error);
@@ -37,7 +37,7 @@ test('real Music API callers replace raw server text, non-JSON failures, and net
 test('Music keeps actionable JSON refusal messages for 4xx and 503 responses', async () => {
   const previous = globalThis.fetch;
   try {
-    for (const [status, message] of [[400, 'This group contains another speaker. Separate it in la casa first.'], [401, 'Sign in to use Music.'], [403, 'Music is for the family.'], [409, 'A command ense rooms is still being checked.'], [429, 'Give the music library a moment.'], [503, 'The speakers could not be paired. Ask a parent to check la casa connection.']] as const) {
+    for (const [status, message] of [[400, 'This group contains another speaker. Separate it in the house first.'], [401, 'Sign in to use Music.'], [403, 'Music is for the family.'], [409, 'A command in these rooms is still being checked.'], [429, 'Give the music library a moment.'], [503, 'The speakers could not be paired. Ask a parent to check the house connection.']] as const) {
       globalThis.fetch = (async () => Response.json({ message }, { status })) as unknown as typeof fetch;
       await expect(api.musicRooms()).rejects.toThrow(message);
     }

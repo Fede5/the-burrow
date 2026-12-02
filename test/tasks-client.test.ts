@@ -125,9 +125,9 @@ test('editor output creates new steps and preserves existing step identities and
   const response=await call('Sam','/api/m/tasks/tasks','POST',taskInput(draft));expect(response.status).toBe(200);
   const saved:SavedTask=await response.json();expect(saved.steps[0].id).not.toBe('temporary-ui-key');
   const edit=taskDraft(girl,saved);expect(edit.start_person).toBeUndefined();
-  edit.name='Fold and guardada';edit.steps.push({id:'new-ui-key',name:'Guardar',persisted:false});
+  edit.name='Fold and put away';edit.steps.push({id:'new-ui-key',name:'Put away',persisted:false});
   const changed=await call('Sam',`/api/m/tasks/tasks/${saved.id}`,'PATCH',taskInput(edit));expect(changed.status).toBe(200);
-  const updated:SavedTask=await changed.json();expect(updated.steps[0].id).toBe(saved.steps[0].id);expect(updated.steps[1].name).toBe('Guardar');expect(updated.turn_anchor).toBe(saved.turn_anchor);expect(updated.turn_offset).toBe(saved.turn_offset);
+  const updated:SavedTask=await changed.json();expect(updated.steps[0].id).toBe(saved.steps[0].id);expect(updated.steps[1].name).toBe('Put away');expect(updated.turn_anchor).toBe(saved.turn_anchor);expect(updated.turn_offset).toBe(saved.turn_offset);
   expect(app.db.query('SELECT count(*) n FROM tasks_tasks WHERE id=?').get(saved.id)).toEqual({n:1});
 });
 

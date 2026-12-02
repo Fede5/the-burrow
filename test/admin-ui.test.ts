@@ -39,32 +39,32 @@ const cssSource = readFileSync(new URL('../client/src/app.css', import.meta.url)
 describe('keeper desk client policy', () => {
   test('only named registry permissions can become checkboxes', () => {
     const options: ScopeOption[] = [
-      { scope: 'core:read', label: 'La Madriguera (core) — read' },
-      { scope: 'memory:write', label: 'El Remembrall — write' },
+      { scope: 'core:read', label: 'The Burrow (core) — read' },
+      { scope: 'memory:write', label: 'The Remembrall — write' },
       { scope: '*', label: 'Everything' },
       { scope: 'admin', label: 'Administrator' },
     ];
 
     expect(visibleScopeOptions(options)).toEqual(options.slice(0, 2));
     expect(labelsForScopes(['memory:write', 'gone:read'], options)).toEqual([
-      'El Remembrall — write',
+      'The Remembrall — write',
       'retired scope',
     ]);
   });
 
   test('registry scopes become one grant checkbox per module', () => {
     const options: ScopeOption[] = [
-      { scope: 'core:read', label: 'La Madriguera (core) — read' },
-      { scope: 'core:write', label: 'La Madriguera (core) — write' },
-      { scope: 'scriptorium:read', label: 'El Remembrall — read' },
-      { scope: 'scriptorium:write', label: 'El Remembrall — write' },
+      { scope: 'core:read', label: 'The Burrow (core) — read' },
+      { scope: 'core:write', label: 'The Burrow (core) — write' },
+      { scope: 'scriptorium:read', label: 'The Remembrall — read' },
+      { scope: 'scriptorium:write', label: 'The Remembrall — write' },
       { scope: 'map:read', label: "Marauder's Map — read" },
       { scope: 'map:write', label: "Marauder's Map — write" },
       { scope: 'retired:read', label: 'Retired — read' },
     ];
 
     expect(guestModuleOptions(options)).toEqual([
-      { id: 'scriptorium', label: 'El Remembrall' },
+      { id: 'scriptorium', label: 'The Remembrall' },
       { id: 'map', label: "Marauder's Map" },
     ]);
   });
@@ -91,7 +91,7 @@ describe('keeper desk client policy', () => {
     const html = renderToStaticMarkup(GuestAccessFields({
       person: guest,
       modules: [
-        { id: 'scriptorium', label: 'El Remembrall' },
+        { id: 'scriptorium', label: 'The Remembrall' },
         { id: 'map', label: "Marauder's Map" },
       ],
       pending: false,
@@ -99,17 +99,17 @@ describe('keeper desk client policy', () => {
       onStandingChange: () => undefined,
     }));
 
-    expect(html).toContain('Ambientes a los que puede entrar este invitado');
-    expect(html).toContain('El Remembrall');
+    expect(html).toContain('Rooms this guest can enter');
+    expect(html).toContain('The Remembrall');
     expect(html).toContain("Marauder&#x27;s Map");
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toMatch(/<input(?=[^>]*value="map")(?=[^>]*checked="")[^>]*>/);
-    expect(html).toContain('Deshabilitar a este invitado');
+    expect(html).toContain('Disable this guest');
   });
 
   test('guest creation, one-time reveal, and family separation stay explicit', () => {
     expect(adminSource).toContain('Guests');
-    expect(adminSource).toContain('Agregar un invitado');
+    expect(adminSource).toContain('Add a guest');
     expect(adminSource).toContain("role: 'guest'");
     expect(adminSource).toContain("glyph: '🕯'");
     expect(adminSource).toContain('guestModuleOptions(scopeOptions)');
@@ -119,7 +119,7 @@ describe('keeper desk client policy', () => {
       /api\.adminCreatePerson\(\{[\s\S]*personDraft\(adding\)[\s\S]*setSecretFlow\(\{[\s\S]*step: 'revealed'/,
     );
     expect(adminSource).toContain("step: 'revealed'");
-    expect(adminSource).toContain("Cuando se cierre este panel, La Madriguera no la puede mostrar de nuevo.");
+    expect(adminSource).toContain("Once this panel closes, The Burrow cannot show it again.");
   });
 
   test('guest types, mutations, Home tolerance, and the admin render gate are wired', () => {
@@ -159,7 +159,7 @@ describe('keeper desk client policy', () => {
 
   test('session ages stay readable at the minute, hour and day scales', () => {
     const at = Date.parse('2026-07-27T12:00:00.000Z');
-    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('recién');
+    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('just now');
     expect(ageSince('2026-07-27T11:55:00.000Z', at)).toBe('5 minutes');
     expect(ageSince('2026-07-27T09:00:00.000Z', at)).toBe('3 hours');
     expect(ageSince('2026-07-24T12:00:00.000Z', at)).toBe('3 days');
@@ -208,8 +208,8 @@ describe('keeper desk client policy', () => {
     expect(adminSource.match(/minLength=\{8\}/g)).toHaveLength(2);
     expect(adminSource.match(/\.secret\.length < 8/g)).toHaveLength(2);
     expect(adminSource.match(/at least 8 characters/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(adminSource).toContain('<Field label="Primera contraseña · al menos 8 caracteres" wide>');
-    expect(adminSource).toContain('<span>Contraseña nueva · al menos 8 caracteres</span>');
+    expect(adminSource).toContain('<Field label="First password · at least 8 characters" wide>');
+    expect(adminSource).toContain('<span>New password · at least 8 characters</span>');
 
     expect(adminSource).not.toContain('Signs in with');
     expect(adminSource).not.toContain('auth_kind ===');
@@ -272,17 +272,17 @@ describe('keeper desk client policy', () => {
   });
 
   test("the Remembrall pairs tricky-card policy before the gate, then hands a grown-up the new-verses dial", () => {
-    const leechDial = adminSource.indexOf('Cuándo una tarjeta se vuelve difícil');
-    const gateDial = adminSource.indexOf('Cuándo aparece el próximo nivel');
+    const leechDial = adminSource.indexOf('When a card becomes tricky');
+    const gateDial = adminSource.indexOf('When the next level appears');
     expect(leechDial).toBeGreaterThan(-1);
     expect(gateDial).toBeGreaterThan(leechDial);
     expect(adminSource).toContain("value={plural(prefs.gate_days, 'day')}");
-    expect(adminSource).toContain('Cuándo una tarjeta se vuelve difícil');
+    expect(adminSource).toContain('When a card becomes tricky');
     // Successor to the retired `ladderBlockerDiagnosis(...)` assertion: since
     // tracked issue there are no blockers to diagnose, and what now sits beside the
     // gate is the grown-up's new-verses dial. Same strength — the label, its
     // placement after the gate, the exact patch it sends, and its range.
-    const versesDial = adminSource.indexOf('Versículos nuevos por día');
+    const versesDial = adminSource.indexOf('New verses a day');
     expect(versesDial).toBeGreaterThan(gateDial);
     expect(adminSource).toContain('value={String(prefs.new_verses_per_day)}');
     expect(adminSource).toContain(
@@ -326,11 +326,11 @@ describe('keeper desk client policy', () => {
     });
     expect(ladderRungPresentation({ status: 'current' })).toEqual({
       className: 'ad-ladder-rung-current',
-      status: 'escalón actual',
+      status: 'current rung',
     });
     expect(ladderRungPresentation({ status: 'ahead' })).toEqual({
       className: 'ad-ladder-rung-ahead',
-      status: 'todavía no',
+      status: 'not yet',
     });
     expect(adminSource).toContain('ladderRungPresentation(rung)');
     expect(cssSource).toMatch(
@@ -339,7 +339,7 @@ describe('keeper desk client policy', () => {
     expect(cssSource).toMatch(
       /\.ad-ladder-rung-done \{[\s\S]*border-left: 2px solid var\(--line\);/,
     );
-    // The escalón actual is the strongest ink on the card, NOT --accent: the
+    // The current rung is the strongest ink on the card, NOT --accent: the
     // Keeper's ladder block is contrast-guarded against accent and --ink-3.
     expect(cssSource).toMatch(
       /\.ad-ladder-rung-current \{[\s\S]*border-left: 4px solid var\(--ink\);/,
@@ -348,7 +348,7 @@ describe('keeper desk client policy', () => {
     const base: LadderRung = {
       index: 2,
       template: 'cloze:2',
-      label: 'Salmo 46:10 blank #2',
+      label: 'Psalm 46:10 blank #2',
       fraction: 0.2,
       status: 'ahead',
     };
@@ -360,16 +360,16 @@ describe('keeper desk client policy', () => {
       LadderRungRow({ rung: { ...base, status: 'current' } }),
     );
     expect(ahead).toContain('class="ad-ladder-rung-ahead"');
-    expect(ahead).toContain('todavía no');
+    expect(ahead).toContain('not yet');
     expect(ahead).not.toContain('climbed');
     expect(done).toContain('class="ad-ladder-rung-done"');
     expect(done).toContain('climbed');
     expect(current).toContain('class="ad-ladder-rung-current"');
-    expect(current).toContain('escalón actual');
+    expect(current).toContain('current rung');
     // The rung's own index IS its level — no separate card level any more.
     for (const html of [ahead, done, current]) {
       expect(html).toContain('Level 2');
-      expect(html).toContain('Salmo 46:10 blank #2');
+      expect(html).toContain('Psalm 46:10 blank #2');
     }
   });
 
@@ -383,8 +383,8 @@ describe('keeper desk client policy', () => {
     );
   });
 
-  test('el Keeper names an empty ladder and keeps every new cream-card status readable', () => {
-    expect(adminSource).toContain('Todavía no hay pasajes de versículos en este estante.');
+  test('the Keeper names an empty ladder and keeps every new cream-card status readable', () => {
+    expect(adminSource).toContain('No verse passages are on this shelf yet.');
 
     const ladderCss = cssSource.match(/\.ad-ladder-list[\s\S]*?(?=\.ad-bulk-grid)/)?.[0] ?? '';
     const shelfCss = cssSource.match(/\.rm-growing-passages[\s\S]*?(?=\.field\.area)/)?.[0] ?? '';

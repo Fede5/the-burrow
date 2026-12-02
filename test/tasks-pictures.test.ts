@@ -1,6 +1,6 @@
 /**
  * Pictures on tasks (run ISA wall-kit F8: ISC-70, ISC-71, ISC-72, ISC-73, ISC-74, ISC-120).
- * Lane G's file. Every name here is made up; the family's own people are found en seeded database at
+ * Lane G's file. Every name here is made up; the family's own people are found in the seeded database at
  * run time by their role, never written down.
  */
 import { afterEach, describe, expect, test } from 'bun:test';
@@ -45,7 +45,7 @@ describe('the painted set and what a stored picture draws (ISC-70, ISC-120)', ()
     expect(taskPicture(null, 'Something nobody named')).toBe('any');
   });
 
-  test('ISC-120: a stored picture not en painted set draws the painted fallback, whatever the name says', () => {
+  test('ISC-120: a stored picture not in the painted set draws the painted fallback, whatever the name says', () => {
     expect(taskPicture('🦄', 'Feed the dogs')).toBe('any');
     expect(taskPicture('dog', 'Feed the dogs')).toBe('any');
     expect(taskPicture('<b>', 'Make your bed')).toBe('any');
@@ -200,7 +200,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
-    expect(full).toContain('<span class="tasks-flame" aria-label="hábito, racha viva">streak</span>');
+    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
     const pin = renderToStaticMarkup(createElement(TaskPin, { person: { id: 'p-cora', name: 'Cora', glyph: '🦊' }, onOpened: noop, onBack: noop }));
     expect(pin).not.toContain('🦊');
     expect(pin).toContain('<span class="tasks-person-mark" data-person="p-cora" data-size="96" role="img" aria-label="Cora"><i>C</i></span>');
