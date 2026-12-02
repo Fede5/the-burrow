@@ -31,24 +31,24 @@ export function VerseCard({
   const text = useRef<HTMLParagraphElement>(null);
   useFitText(text, VERSE_SIZES, verse?.text ?? '', breadLayoutKey(bread));
   return (
-    <section className="wall-card wall-verse" data-wall-card="verse" data-bread={bread ? 'true' : 'false'} aria-label="This week">
-      <h2 className="wall-label">This week {verse?.reference ? <em>{verse.reference}</em> : null}</h2>
+    <section className="wall-card wall-verse" data-wall-card="verse" data-bread={bread ? 'true' : 'false'} aria-label="Esta semana">
+      <h2 className="wall-label">Esta semana {verse?.reference ? <em>{verse.reference}</em> : null}</h2>
       {verse
         ? <p ref={text} className="wall-v">{verse.text}</p>
         // The house sends null when no verse is set; a block the wall does not hold is not that.
-        : <p ref={text} className="wall-v wall-v-none">{verse === null ? 'No verse set for this week' : 'The verse is not on the wall'}</p>}
+        : <p ref={text} className="wall-v wall-v-none">{verse === null ? 'No hay versículo para esta semana' : 'El versículo no está en la pared'}</p>}
       {bread ? (
-        <div className="wall-bread" aria-label="Today's Bread" data-paused={bread.paused ? 'true' : 'false'}>
+        <div className="wall-bread" aria-label="El pan de hoy" data-paused={bread.paused ? 'true' : 'false'}>
           {/* Its name and the day's reading on one line of their own, the reading whole (never cut to
               "Acts 1…"); a page that has stopped turning must not read as a page nobody has read (ISC-514). */}
-          <p className="wall-bread-head"><b>Today&apos;s Bread</b>{bread.paused
-            ? <span>Paused<span className="wall-hidden">: the Keeper will turn the page again</span></span>
+          <p className="wall-bread-head"><b>El pan de hoy</b>{bread.paused
+            ? <span>En pausa<span className="wall-hidden">: el Guardián va a dar vuelta la página de nuevo</span></span>
             : bread.display ? <span>{bread.display}</span> : null}</p>
           {/* A paused page has no day's reading to have read, so it marks nobody, read or not. */}
           {bread.paused ? null : (
             <div className="wall-faces">
               {bread.faces.map((face) => (
-                <span key={face.id} className="wall-face" data-bread-face={face.id} data-read={face.read ? 'true' : 'false'}><span className="wall-face-mark" aria-hidden="true">{face.read ? TICK : (Array.from(face.name.trim())[0] ?? '?').toUpperCase()}</span><span className="wall-face-name">{face.name}</span><span className="wall-hidden">{face.read ? 'has read today' : 'has not read yet'}</span></span>
+                <span key={face.id} className="wall-face" data-bread-face={face.id} data-read={face.read ? 'true' : 'false'}><span className="wall-face-mark" aria-hidden="true">{face.read ? TICK : (Array.from(face.name.trim())[0] ?? '?').toUpperCase()}</span><span className="wall-face-name">{face.name}</span><span className="wall-hidden">{face.read ? 'ya leyó hoy' : 'todavía no leyó'}</span></span>
               ))}
             </div>
           )}
