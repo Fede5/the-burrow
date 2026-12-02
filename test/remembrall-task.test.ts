@@ -157,7 +157,7 @@ describe('ISC-77 · tapping the task opens the Remembrall', () => {
     const html = renderToStaticMarkup(createElement(TasksListView, { today, actions: { onMark: noop, onHear: noop } }));
     // Up next: one link to the Remembrall, never a Done button that would tick it.
     expect(html).toContain('<a class="btn tasks-main" href="/remembrall">Abrir Remembrall</a>');
-    expect(html).not.toContain('Hecho ✓');
+    expect(html).not.toContain('Listo ✓');
     const row = renderToStaticMarkup(createElement(TaskRow, { item, readAloud: true, actions: { onMark: noop, onHear: noop } }));
     expect(row).toContain('href="/remembrall"');
     expect(row).toContain('aria-label="Abrir Remembrall · todavía no está hecho · se tilda sola"');
