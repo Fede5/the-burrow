@@ -68,7 +68,7 @@ export function GuidedPassage({ task }: { task: GuidedTask }) {
       const letter = position === 'first-letter' ? [...token.text][0] : null;
       if (task.kind === 'supported' && letter) return letter;
       return <span key={index} className="guided-blank" role="img"
-        aria-label={letter ? `Missing word, first letter ${letter}` : 'Missing word'}>{letter ?? '\u00a0\u00a0\u00a0\u00a0'}</span>;
+        aria-label={letter ? `Palabra que falta, primera letra ${letter}` : 'Palabra que falta'}>{letter ?? '\u00a0\u00a0\u00a0\u00a0'}</span>;
     }
     return target && token.word !== null && token.word >= target.start && token.word < target.end
       ? <span key={index} className="guided-answer-word">{token.text}</span> : token.text;
