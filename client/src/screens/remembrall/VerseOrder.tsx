@@ -91,7 +91,7 @@ export function VerseOrderView(p: VerseOrderViewProps) {
             const first = Math.floor(start / Math.max(perDay, 1)) + 1;
             const lastDay = Math.floor((start + v.cards - 1) / Math.max(perDay, 1)) + 1;
             start += v.cards;
-            const days = v.cards === 0 || perDay === 0 ? null : first === lastDay ? `day ${first}` : `days ${first}–${lastDay}`;
+            const days = v.cards === 0 || perDay === 0 ? null : first === lastDay ? `día ${first}` : `días ${first}–${lastDay}`;
             return (
               <li key={v.id} className={`ak-row vo-row${p.last?.verse === v.id ? ' is-moved' : ''}`}>
                 <span className="ak-pos">{i + 1}</span>

@@ -79,7 +79,7 @@ function Week({ girl, days, from, to, title, picked, onPick }: { girl: Girl; day
         <b>{title}</b>: <span className="nw">{studied.length} de {span.length} días</span> · <span className="nw">{cards} tarjetas</span> ·{' '}
         <span className="nw">{minutes} min</span> · <span className="nw">Otra vez {cards ? Math.round((100 * again) / cards) : 0}%</span>
       </p>
-      <ol className="fam-strip" aria-label={`${dayName(days[from]!)} to ${dayName(days[to]!)}`}>
+      <ol className="fam-strip" aria-label={`${dayName(days[from]!)} a ${dayName(days[to]!)}`}>
         {span.map((d, k) => {
           const i = from + k;
           const p = parts(d.day);
