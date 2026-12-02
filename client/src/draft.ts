@@ -107,7 +107,7 @@ export function saveLanded(saves: Saves): void {
 /** The answer to a read still overtaken by saves after three sends (as `call` gives up on a read a write keeps
  *  overtaking): the screen says it could not open and keeps what it shows. */
 export class OvertakenReadError extends Error {
-  constructor() { super('That page changed while it was opening. Try again.'); }
+  constructor() { super('Esa página cambió mientras se abría. Probá de nuevo.'); }
 }
 
 /** Runs `read`, and runs it again while a save succeeded during it, so its caller only ever gets an answer to a read
