@@ -330,7 +330,7 @@ describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind he
     expect(html).toContain('aria-label="Tablero de tareas"');
     expect(html).toContain('Abrir la lista de Nora con un PIN');
     expect(html).toContain('Abrir la lista de Eli con un PIN');
-    expect(html).toContain('Tap your face, then your PIN, to tick your list.');
+    expect(html).toContain('Tocá tu cara y después tu PIN para tildar tu lista.');
     expect(html).toContain('aria-label="The Remembrall"');
     expect(html).toContain('3 <small>due</small>');
     expect(html).toContain('5 · 4 min');
@@ -562,11 +562,11 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
     const wall = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD, hosted: true }));
     expect(wall).toMatch(/aria-label="Tablero de tareas" data-wall-fit=""/);
     // Before a measure has run, nothing is hidden yet: the button reads as it always has.
-    expect(wall).toContain('Tap my face to open ›');
+    expect(wall).toContain('Tocá mi cara para abrir ›');
     const desk = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD }));
     expect(desk).not.toContain('data-wall-fit');
     expect(desk).toMatch(/class="tasks-board-items" tabindex="0"/);
-    expect(desk).toContain('Tap my face to open ›');
+    expect(desk).toContain('tocá mi cara ›');
   });
 
   test('on the wall no card and no open list scrolls, and the hidden rows really go', () => {
