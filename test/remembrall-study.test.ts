@@ -309,8 +309,8 @@ describe('the study screen (client half)', () => {
     s.view().props.onGrade(4);
     await s.settle();
     const html = s.html();
-    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('Congratulations! You have finished this deck for now.');
-    expect(textOf(html)).toBe('Decks Family Verses Congratulations! You have finished this deck for now. Undo');
+    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('¡Felicitaciones! Terminaste este mazo por ahora.');
+    expect(textOf(html)).toBe('Mazos Family Verses ¡Felicitaciones! Terminaste este mazo por ahora. Deshacer');
   });
 
   test('the study screen holds only the allowed text and controls', async () => {
@@ -318,7 +318,7 @@ describe('the study screen (client half)', () => {
     // Maya may not edit a shared card: her screen has no Edit.
     h.signIn(MAYA);
     let s = await h.study(fv.slug);
-    expect(textOf(s.html())).toBe('Family Verses 3 New 0 Learn 0 Due Front 1 Show Answer Undo More');
+    expect(textOf(s.html())).toBe('Family Verses 3 Nuevas 0 Aprender 0 Para hoy Front 1 Mostrar la respuesta Deshacer Más');
     expect(controlsOf(s.html())).toEqual(['button:Show Answer', 'button:Undo', 'button:More']);
     s.view().props.onReveal();
     await s.settle();

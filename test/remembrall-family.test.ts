@@ -223,7 +223,7 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
     try {
       const s = screen(() => FamilyStats({ me: { id: MAYA, name: 'Maya', role: 'member' } as Person, go: () => {} }));
       await s.settle();
-      expect(textOf(s.html())).toBe('This page is for Daddy and Mommy. Your own decks are on the deck list. Back to my decks');
+      expect(textOf(s.html())).toBe('Esta página es para Papá y Mamá. Tus propios mazos están en la lista de mazos. Volver a mis mazos');
       expect(h.sent).toEqual([]);
     } finally {
       h.restore();
