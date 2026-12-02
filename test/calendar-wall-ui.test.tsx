@@ -213,10 +213,10 @@ describe('the screens', () => {
 
   test('the parents\' section is on, reads its state in words, and has the switch and Check now once read', () => {
     expect(SECTION_READY).toBe(true);
-    expect(renderToStaticMarkup(createElement(CalendarSection, { me: { id: 'u', role: 'admin' } as never, go: () => {} }))).toContain('Adding events at the wall');
+    expect(renderToStaticMarkup(createElement(CalendarSection, { me: { id: 'u', role: 'admin' } as never, go: () => {} }))).toContain('Agregar eventos desde la pared');
     expect(Object.values(WRITER_WORDS).every((words) => words.endsWith('.'))).toBe(true);
     const source = readFileSync(join(ROOT, 'client/src/screens/wall-settings/CalendarSection.tsx'), 'utf8');
-    for (const words of ['Check now', 'Turn it on', 'Turn it off', "The wall's Google account", 'The wall may add events']) expect(source).toContain(words);
+    for (const words of ['Revisar ahora', 'Activarlo', 'Desactivarlo', 'La cuenta de Google de la pared', 'La pared puede agregar eventos']) expect(source).toContain(words);
   });
 
   test('the client sends through the app\'s one call, never a bare fetch, and holds the wall while open', () => {

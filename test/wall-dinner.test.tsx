@@ -347,38 +347,38 @@ describe('ISC-91: the parents\' Dinner page on a signed-in phone', () => {
   test('set: eight days, tonight marked in words, nothing yet in words, a line said to Pat says so', () => {
     const page = view();
     expect(page.match(/data-dinner-day=/g)).toHaveLength(8);
-    expect(page).toContain('<span class="dinner-tonight">Tonight</span><b>Chicken tacos</b>');
-    expect(page.match(/Nothing yet/g)).toHaveLength(6);
-    expect(page).toContain('<b>Thanksgiving dinner</b><span class="dinner-pat"><i aria-hidden="true"></i>said to Pat</span>');
-    expect(page).toContain('aria-label="Tonight: Chicken tacos. Change it"');
-    expect(page).toContain('aria-label="Monday 23: nothing yet. Change it"');
+    expect(page).toContain('<span class="dinner-tonight">Esta noche</span><b>Chicken tacos</b>');
+    expect(page.match(/Todavía nada/g)).toHaveLength(6);
+    expect(page).toContain('<b>Thanksgiving dinner</b><span class="dinner-pat"><i aria-hidden="true"></i>dicho a Pat</span>');
+    expect(page).toContain('aria-label="Esta noche: Chicken tacos. Cambiarla"');
+    expect(page).toContain('aria-label="lunes 23: todavía nada. Cambiarla"');
     expect(page).not.toContain('<input');
   });
 
   test('set: an open day takes a typed line or one had before, and Done waits for words', () => {
     const empty = view({ editing: TOMORROW, draft: '  ' });
-    expect(empty).toContain('Dinner for Monday 23');
+    expect(empty).toContain('Cena para el lunes 23');
     expect(empty).toContain('maxLength="60"');
     expect(empty).toContain('<button type="button" class="dinner-chip">Spaghetti</button>');
-    expect(empty).toMatch(/<button type="submit" class="dinner-chip dinner-done" disabled="">Done<\/button>/);
-    expect(empty).not.toContain('>Clear<');
+    expect(empty).toMatch(/<button type="submit" class="dinner-chip dinner-done" disabled="">Listo<\/button>/);
+    expect(empty).not.toContain('>Borrar<');
     const set = view({ editing: DAY, draft: 'Chicken tacos' });
-    expect(set).toContain('Dinner tonight');
-    expect(set).toContain('>Clear<');
-    expect(set).toMatch(/<button type="submit" class="dinner-chip dinner-done">Done<\/button>/);
-    expect(view({ editing: DAY, draft: 'Tacos', busy: true })).toContain('Saving…');
+    expect(set).toContain('Cena de esta noche');
+    expect(set).toContain('>Borrar<');
+    expect(set).toMatch(/<button type="submit" class="dinner-chip dinner-done">Listo<\/button>/);
+    expect(view({ editing: DAY, draft: 'Tacos', busy: true })).toContain('Guardando…');
   });
 
   test('set: a refusal reads in words; before the first answer the page says it is reading', () => {
     expect(view({ problem: 'that day has gone by' })).toContain('<p class="dinner-problem" role="alert">that day has gone by</p>');
-    expect(view({ page: null })).toContain('Reading the days ahead…');
+    expect(view({ page: null })).toContain('Leyendo los días que vienen…');
     expect(view({ page: null, problem: 'The Burrow did not answer. Try again.' })).not.toContain('Reading');
   });
 
   test('set: the small rules the page reads days and lines by', () => {
-    expect(dayTile('2026-11-26')).toEqual({ weekday: 'Thu', date: 26, long: 'Thursday' });
-    expect(dayName(DAY, DAY)).toBe('Tonight');
-    expect(dayName('2026-11-24', DAY)).toBe('Tuesday 24');
+    expect(dayTile('2026-11-26')).toEqual({ weekday: 'jue', date: 26, long: 'jueves' });
+    expect(dayName(DAY, DAY)).toBe('Esta noche');
+    expect(dayName('2026-11-24', DAY)).toBe('martes 24');
     expect(typedDish('  Breakfast   for dinner ')).toBe('Breakfast for dinner');
   });
 });

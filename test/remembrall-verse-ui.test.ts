@@ -94,7 +94,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
     }
     // It reads the passage whole, says the reference, and asks nothing.
     expect(html).toContain('Hebrews 1:3-4');
-    expect(html).toContain('read it out loud');
+    expect(html).toContain('leelo en voz alta');
     expect(html).toContain('Being made so much better than the angels');
 
     // `shown` cannot change a rung that asks nothing — there is nothing to

@@ -120,7 +120,7 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
 }) {
   const chosen = page.library.find((face) => face.id === person.photo) ?? null;
   return (
-    <section className="wsf" aria-label={`${person.name}'s face`}>
+    <section className="wsf" aria-label={`La cara de ${person.name}`}>
       <div className="wsf-bar">
         <BackButton label="Volver a Caras" onBack={onBack} />
         <div className="wsf-title"><h1>La cara de {person.name}</h1><p>de la biblioteca de fotos</p></div>
