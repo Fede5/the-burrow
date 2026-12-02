@@ -422,3 +422,11 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 }
 @keyframes wall-turn { to { transform: rotate(360deg); } }
 @keyframes wall-shine { 50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--line) 12%, transparent); } }
+
+/* es-ar fork: the grocery list sits in the verse's slot (GroceryCard.tsx). */
+.wall-grocery-list { flex: 1; min-height: 0; margin: 8px 0 0; padding: 0; list-style: none; overflow: hidden; font-size: 26px; line-height: 1.3; }
+.wall-grocery-list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall-grocery-list li::before { content: '· '; color: var(--ink-2); }
+.wall-grocery-list li span { color: var(--ink-2); font-size: 22px; }
+.wall-grocery-list .wall-grocery-more { color: var(--ink-2); font-style: italic; }
+.wall-grocery-list .wall-grocery-more::before { content: ''; }

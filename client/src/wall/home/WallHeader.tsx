@@ -69,7 +69,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
       {weatherOn ? <div className="wall-place" data-place="weather"><HeaderWeather weather={weather} now={now} /></div> : null}
       <div className="wall-when">
         {dateUnder ? null : <div className="wall-date">{timers ? houseShortDate(now) : clock.date}</div>}
-        <div className="wall-clock">{clock.time}<span>{clock.half}</span></div>
+        <div className="wall-clock">{clock.time}{clock.half ? <span>{clock.half}</span> : null}</div>
       </div>
     </header>
   );
