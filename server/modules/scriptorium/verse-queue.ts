@@ -576,7 +576,7 @@ export function writeVerseState(db: DB, state: VerseState): void {
 function candidateFor(db: DB, userId: string, noteId: string): Candidate {
   ensureVerseStates(db, userId);
   const found = verseCandidatesFor(db, userId).find((c) => c.note_id === noteId);
-  if (!found) throw notFound('that verse is not on your shelf');
+  if (!found) throw notFound('ese versículo no está en tu estante');
   return found;
 }
 
@@ -603,7 +603,7 @@ export function gradeVerse(
   const candidate = candidateFor(db, userId, noteId);
   const level = Math.max(0, Math.min(candidate.level, candidate.max_level));
   const rung = candidate.rungs[level];
-  if (!rung) throw badRequest('that verse has no ladder yet');
+  if (!rung) throw badRequest('ese versículo todavía no tiene escalera');
   if (rating === 0 && level !== 0) {
     throw badRequest('a read-through is only the first time you meet a verse');
   }
@@ -618,7 +618,7 @@ export function gradeVerse(
     candidate.session_day === dayKey(at) &&
     candidate.shows >= MAX_SHOWS_PER_DAY
   ) {
-    throw badRequest('that verse is done for today');
+    throw badRequest('ese versículo ya está hecho por hoy');
   }
 
   const cardId = cardForRung(candidate.rungs, rung);

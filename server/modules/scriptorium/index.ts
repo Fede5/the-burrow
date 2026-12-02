@@ -501,7 +501,7 @@ export function upsertDeck(db: DB, name: string, description = '', createdBy?: s
 export function createDeck(db: DB, name: string, description = '', createdBy?: string | null): string {
   name = singleLine(name, 'name');
   const held = deckHolding(db, deckIdentity(name).id);
-  if (held) throw conflict(`There's already a deck called ${held.name}.`);
+  if (held) throw conflict(`Ya hay un mazo llamado ${held.name}.`);
   return upsertDeck(db, name, description, createdBy);
 }
 
@@ -540,13 +540,13 @@ function deckBySlug(db: DB, slug: string): DeckRow {
   const deck = db
     .query<DeckRow, [string]>('SELECT id, slug, name, description FROM decks WHERE slug = ?')
     .get(slug);
-  if (!deck) throw notFound('no such deck');
+  if (!deck) throw notFound('no existe ese mazo');
   return deck;
 }
 
 function noteById(db: DB, id: string): NoteRow & { deck_id: string; created_by: string | null } {
   const note = db.query<NoteRow & { deck_id: string; created_by: string | null }, [string]>('SELECT * FROM notes WHERE id = ?').get(id);
-  if (!note) throw notFound('no such note');
+  if (!note) throw notFound('no existe esa nota');
   return note;
 }
 
@@ -567,22 +567,22 @@ function safeMedia(raw: string | null | undefined): NoteMedia | null {
  * otherwise save silently as a note nobody can ever study.
  */
 function validateNote(b: Partial<NoteInput> | null): NoteInput & { kind: NoteKind } {
-  if (!b) throw badRequest('nothing to save');
+  if (!b) throw badRequest('no hay nada para guardar');
   assertNoteHeadingLines(b);
   assertTags(b.tags);
   const kind: NoteKind = isNoteKind(b.kind) ? b.kind : 'basic';
   const text = (b.text ?? '').trim();
   const prompt = (b.prompt ?? '')?.toString().trim() || null;
 
-  if (!text) throw badRequest(kind === 'cloze' ? 'the cloze text is empty' : 'the back of the card is empty');
+  if (!text) throw badRequest(kind === 'cloze' ? 'the cloze text is empty' : 'el dorso de la tarjeta está vacío');
   if ((kind === 'basic' || kind === 'basic_reversed') && !prompt) {
-    throw badRequest('the front of the card is empty');
+    throw badRequest('el frente de la tarjeta está vacío');
   }
   if (kind === 'cloze' && clozeOrdinals(text).length === 0) {
     throw badRequest('a cloze card needs at least one {{c1::blank}}');
   }
   if (kind === 'verse' && !b.reference?.trim()) {
-    throw badRequest('a verse needs a reference');
+    throw badRequest('un versículo necesita una referencia');
   }
 
   return {
@@ -617,19 +617,19 @@ function targetUserId(ctx: Ctx): string {
   if (ctx.actor.kind === 'user') {
     const me = ctx.actor.user.id;
     if (!asked) return me;
-    if (asked !== me && !isAdmin(ctx.actor)) throw forbidden("that's not your shelf");
+    if (asked !== me && !isAdmin(ctx.actor)) throw forbidden("ese no es tu estante");
     return asked;
   }
   if (ctx.actor.kind === 'agent') {
     const bound = ctx.actor.user_id;
-    if (!bound) throw forbidden('this token is not bound to a person');
+    if (!bound) throw forbidden('este token no está asociado a ninguna persona');
     // A Keeper's agent reaches the whole family, exactly as a Keeper does.
     if (asked && asked !== bound && !boundIsKeeper(ctx)) {
-      throw forbidden('a bound token acts only as its own person');
+      throw forbidden('un token asociado actúa solo como su propia persona');
     }
     return asked ?? bound;
   }
-  throw forbidden('sign in first');
+  throw forbidden('primero iniciá sesión');
 }
 
 /** Is this agent's bound person an enabled Keeper, RIGHT NOW? */
@@ -924,7 +924,7 @@ function draftById(db: DB, id: string): DraftRow {
   const row = db
     .query<DraftRow, [string]>('SELECT * FROM draft_sets WHERE id = ?')
     .get(id);
-  if (!row) throw notFound('no such draft');
+  if (!row) throw notFound('no existe ese borrador');
   return row;
 }
 
@@ -1180,7 +1180,7 @@ export const scriptorium: BurrowModule = {
   // family's live database and the ALTER TABLEs kill the process at boot. A
   // fresh clone hides this because all three apply legitimately.
   id: 'scriptorium',
-  title: 'The Remembrall',
+  title: 'Remembrall',
   nav: { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
 
   // FROZEN FOREVER: this id and the migration name strings below must
@@ -1400,7 +1400,7 @@ export const scriptorium: BurrowModule = {
         const passage = draftPassage(row);
         const body = await ctx.body<Record<string, unknown>>();
         if (!body || typeof body !== 'object' || Array.isArray(body)) {
-          throw badRequest('say what should change');
+          throw badRequest('decí qué querés cambiar');
         }
         if (
           body.action !== undefined &&
@@ -1483,7 +1483,7 @@ export const scriptorium: BurrowModule = {
           const index = previous.components.findIndex(
             (component) => component.id === body.component_id,
           );
-          if (index < 0) throw notFound('no such draft component');
+          if (index < 0) throw notFound('no existe ese componente del borrador');
           const component = previous.components[index]!;
           let changed = component;
           if (body.set_aside !== undefined) {
@@ -1525,7 +1525,7 @@ export const scriptorium: BurrowModule = {
               edited: true,
             };
           }
-          if (changed === component) throw badRequest('say what should change');
+          if (changed === component) throw badRequest('decí qué querés cambiar');
           const components = [...previous.components];
           components[index] = changed;
           next = { ...previous, components };
@@ -1537,7 +1537,7 @@ export const scriptorium: BurrowModule = {
           const learnerIndex = previous.learners.findIndex(
             (learner) => learner.id === body.user_id,
           );
-          if (learnerIndex < 0) throw notFound('no such learner in this draft');
+          if (learnerIndex < 0) throw notFound('no existe ese alumno en este borrador');
           const deck = deckBySlug(ctx.db, 'family-verses');
           if (!isDeckMember(ctx.db, deck.id, body.user_id)) {
             throw badRequest(
@@ -1553,7 +1553,7 @@ export const scriptorium: BurrowModule = {
           next = { ...previous, learners };
           action = 'learner';
         } else {
-          throw badRequest('say what should change');
+          throw badRequest('decí qué querés cambiar');
         }
 
         let saved: DraftRow;
@@ -2243,7 +2243,7 @@ export const scriptorium: BurrowModule = {
       scope: 'scriptorium:write',
       handler: async (ctx) => {
         const b = await ctx.body<{ name: string; description?: string }>();
-        if (!b?.name?.trim()) throw badRequest('a deck needs a name');
+        if (!b?.name?.trim()) throw badRequest('un mazo necesita un nombre');
         // 2026-09-06: an agent makes the deck AS its bound person, so the deck
         // has an owner and that person is studying it — the person lane's promise.
         const me = actorPerson(ctx.actor);
@@ -2344,7 +2344,7 @@ export const scriptorium: BurrowModule = {
       path: '/notes/:id',
       scope: 'scriptorium:write',
       handler: async (ctx) => {
-        if (!canChangeNotes(ctx.actor, ctx.db)) throw forbidden('only a parent can edit a card');
+        if (!canChangeNotes(ctx.actor, ctx.db)) throw forbidden('solo un adulto puede editar una tarjeta');
         const note = noteById(ctx.db, ctx.params.id!);
         const b = await ctx.body<Partial<NoteInput>>();
         // Merge onto what exists, then re-derive the cards. Fields left out are
@@ -2370,13 +2370,13 @@ export const scriptorium: BurrowModule = {
       path: '/notes/:id',
       scope: 'scriptorium:write',
       handler: (ctx) => {
-        if (!anyoneInAnki(ctx.db) && !canChangeNotes(ctx.actor, ctx.db)) throw forbidden('only a parent can delete a card');
+        if (!anyoneInAnki(ctx.db) && !canChangeNotes(ctx.actor, ctx.db)) throw forbidden('solo un adulto puede borrar una tarjeta');
         const note = noteById(ctx.db, ctx.params.id!);
         if (note.kind === 'verse' && anyoneInAnki(ctx.db)) {
           deleteAnkiVerse(ctx.db, ctx.actor, note.id);
           return { ok: true };
         }
-        if (!canChangeNotes(ctx.actor, ctx.db)) throw forbidden('only a parent can delete a card');
+        if (!canChangeNotes(ctx.actor, ctx.db)) throw forbidden('solo un adulto puede borrar una tarjeta');
         deleteNote(ctx.db, note.id);
         audit(ctx.db, ctx.actor, 'scriptorium.note.delete', note.id, { deck: note.deck_id });
         return { ok: true };
@@ -2414,7 +2414,7 @@ export const scriptorium: BurrowModule = {
       preflight: ctx => { targetUser(ctx); },
       handler: (ctx) => {
         targetUser(ctx);
-        if (!isAdmin(ctx.actor) && !boundIsKeeper(ctx)) throw forbidden('that one is for grown-ups');
+        if (!isAdmin(ctx.actor) && !boundIsKeeper(ctx)) throw forbidden('eso es para los grandes');
         const at = new Date();
         return familyProgress(ctx.db, at, actorPerson(ctx.actor)).map((person) => {
           const stats = statsFor(ctx.db, person.id, at);
@@ -2462,7 +2462,7 @@ export const scriptorium: BurrowModule = {
         }
         const user = b.user.trim();
         requireOldScheduler(ctx.db, user);
-        if (!getUser(ctx.db, user)) throw notFound('no such person');
+        if (!getUser(ctx.db, user)) throw notFound('no existe esa persona');
         if (typeof b.action !== 'string' || !allowed.includes(b.action as BulkAction)) {
           throw badRequest(`action must be one of ${allowed.join(', ')}`);
         }

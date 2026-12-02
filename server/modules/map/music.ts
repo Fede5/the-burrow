@@ -44,11 +44,11 @@ function topology(client: HomeAssistantClient | undefined, ids: string[]): strin
 }
 export function musicStatus(client: HomeAssistantClient | undefined, devices: Device[]) {
   const c = config(); const speakers = eligible(devices);
-  const message = !c.entry || !c.provider ? 'Music library is not connected yet.'
-    : !c.resolverUrl || !c.resolverToken ? 'Music library item resolution is not connected yet.'
-    : !c.verified ? 'Independent speaker playback is awaiting its house test.'
-    : !client?.getSync().fresh ? 'The house connection is not current.'
-    : !speakers.some(id => available(client.getState(id))) ? 'The mapped speakers are unavailable.' : null;
+  const message = !c.entry || !c.provider ? 'La biblioteca de música todavía no está conectada.'
+    : !c.resolverUrl || !c.resolverToken ? 'La búsqueda de ítems de la biblioteca todavía no está conectada.'
+    : !c.verified ? 'La reproducción por parlante separado espera su prueba en la casa.'
+    : !client?.getSync().fresh ? 'La conexión con la casa no está al día.'
+    : !speakers.some(id => available(client.getState(id))) ? 'Los parlantes del mapa no están disponibles.' : null;
   return { available: message === null, message, speakers, topology: topology(client, speakers) };
 }
 
@@ -64,19 +64,19 @@ async function spotifyUri(raw: Record<string, any>, c: Config, signal: AbortSign
   const cacheKey = `${bind(c)}:${uri}`;
   const cached = resolved.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.uri;
-  if (!c.resolverUrl || !c.resolverToken) throw unavailable('The music library still needs its Spotify item resolver.');
+  if (!c.resolverUrl || !c.resolverToken) throw unavailable('A la biblioteca de música todavía le falta el buscador de ítems de Spotify.');
   let authority: URL;
-  try { authority = new URL(c.resolverUrl); } catch { throw unavailable('The music item resolver is not configured.'); }
-  if (!['http:', 'https:'].includes(authority.protocol) || authority.username || authority.password || authority.search || authority.hash) throw unavailable('The music item resolver is not configured.');
+  try { authority = new URL(c.resolverUrl); } catch { throw unavailable('El buscador de ítems de música no está configurado.'); }
+  if (!['http:', 'https:'].includes(authority.protocol) || authority.username || authority.password || authority.search || authority.hash) throw unavailable('El buscador de ítems de música no está configurado.');
   const response = await (c.fetch ?? fetch)(new URL('/api', authority.origin), {
     method: 'POST', redirect: 'error', headers: { authorization: `Bearer ${c.resolverToken}`, 'content-type': 'application/json' },
     body: JSON.stringify({ message_id: randomUUID(), command: 'music/item_by_uri', args: { uri, allow_update_metadata: false } }), signal: AbortSignal.any([signal, AbortSignal.timeout(5_000)]),
   });
-  if (!response.ok) throw unavailable('The music item resolver is unavailable.');
+  if (!response.ok) throw unavailable('El buscador de ítems de música no está disponible.');
   // MA's HTTP /api handler returns the item directly; WS and HA service
   // envelopes are different. Verified against webserver/controller.py.
   const detail = record(JSON.parse(new TextDecoder().decode(await boundedHABytes(response, 256 * 1024))));
-  if (detail.media_type !== type || detail.uri !== uri || !Array.isArray(detail.provider_mappings)) throw unavailable('The music item resolver returned an unrecognized item.');
+  if (detail.media_type !== type || detail.uri !== uri || !Array.isArray(detail.provider_mappings)) throw unavailable('El buscador de ítems de música devolvió algo que no reconoce.');
   const mappings = detail.provider_mappings.filter((m: any) => m?.provider_domain === 'spotify' && m?.provider_instance === c.provider && m.available !== false && /^[A-Za-z0-9]{22}$/.test(m.item_id));
   const ids = [...new Set(mappings.map((m: any) => m.item_id))];
   const answer = ids.length === 1 ? `spotify:${type}:${ids[0]}` : null;
@@ -94,13 +94,13 @@ export async function musicBrowse(client: HomeAssistantClient, actor: string, ur
   const signal = cancel ? AbortSignal.any([cancel, AbortSignal.timeout(7_000)]) : AbortSignal.timeout(7_000);
   signal.throwIfAborted();
   const c = config();
-  if (!c.entry || !c.provider) throw unavailable('Music library is not connected yet.');
+  if (!c.entry || !c.provider) throw unavailable('La biblioteca de música todavía no está conectada.');
   const offset = offsetValue(url.searchParams.get('offset'));
   const query = url.searchParams.get('q')?.trim() ?? '';
   if (search && (!query || query.length > 120 || /[\x00-\x1f]/.test(query))) throw badRequest('search needs 1 to 120 characters');
   if (search && offset >= 200) throw badRequest('search page is out of range');
   const times = (browseTimes.get(actor) ?? []).filter(t => t > Date.now() - 10_000);
-  if (times.length >= 12 || browsing >= 8) throw tooMany('Give the music library a moment.');
+  if (times.length >= 12 || browsing >= 8) throw tooMany('Dale un momento a la biblioteca de música.');
   if (browseTimes.size >= 128 && !browseTimes.has(actor)) browseTimes.delete(browseTimes.keys().next().value!);
   browseTimes.set(actor, [...times, Date.now()]); browsing++;
   try {
@@ -117,9 +117,9 @@ export async function musicBrowse(client: HomeAssistantClient, actor: string, ur
         ? { config_entry_id: c.entry, name: query, media_type: ['track', 'playlist'], limit: 20, library_only: false }
         : { config_entry_id: c.entry, media_type: 'playlist', limit: 20, offset, order_by: 'name' }, signal));
       const result = record(response.service_response);
-      if (search && (!Array.isArray(result.tracks) || !Array.isArray(result.playlists))) throw unavailable('Music search returned an unrecognized response.');
+      if (search && (!Array.isArray(result.tracks) || !Array.isArray(result.playlists))) throw unavailable('La búsqueda de música devolvió una respuesta que no reconoce.');
       const upstream = search ? [...(Array.isArray(result.tracks) ? result.tracks : []), ...(Array.isArray(result.playlists) ? result.playlists : [])] : result.items;
-      if (!Array.isArray(upstream) || upstream.length > (search ? 200 : 20)) throw unavailable('Music library returned an unrecognized response.');
+      if (!Array.isArray(upstream) || upstream.length > (search ? 200 : 20)) throw unavailable('La biblioteca de música devolvió una respuesta que no reconoce.');
       raw = upstream.map(value => { const item = record(value); return { uri: typeof item.uri === 'string' ? item.uri.slice(0, 250) : '', media_type: item.media_type,
         name: boundedText(item.name), artists: Array.isArray(item.artists) ? item.artists.slice(0, 4).map(a => ({ name: boundedText(record(a).name) })) : [] }; });
       if (search) {
@@ -153,7 +153,7 @@ export async function musicBrowse(client: HomeAssistantClient, actor: string, ur
       return publicItem;
     });
     return { ok: true as const, items: result, next_offset: next };
-  } catch (e) { if (e instanceof HttpError) throw e; throw unavailable('Music library is unavailable.'); }
+  } catch (e) { if (e instanceof HttpError) throw e; throw unavailable('La biblioteca de música no está disponible.'); }
   finally { browsing--; }
 }
 
@@ -162,7 +162,7 @@ function queueItems(value: unknown, id: string): unknown[] {
   const queue = response[id];
   // HA's entity service returns {entity_id: native_result}; Sonos result is a list.
   const items = queue;
-  if (!Array.isArray(items)) throw unavailable('Speaker queue could not be verified.');
+  if (!Array.isArray(items)) throw unavailable('No se pudo verificar la cola del parlante.');
   return items;
 }
 const content = (s: HAState | undefined) => s?.attributes.media_content_id ?? null;
@@ -182,37 +182,37 @@ export async function musicCommand(client: HomeAssistantClient, actor: string, d
   const signal = cancel ? AbortSignal.any([cancel, AbortSignal.timeout(8_500)]) : AbortSignal.timeout(8_500);
   const body = record(raw); const c = config(); const status = musicStatus(client, devices);
   if (!status.available) throw unavailable(status.message!);
-  if (typeof body.entity_id !== 'string' || !status.speakers.includes(body.entity_id)) throw badRequest('That speaker is not on the family map.');
-  if (body.topology !== status.topology) throw conflict('Speaker groups changed. Refresh before trying again.');
-  if (play ? !['room', 'all'].includes(body.target) : !['play', 'pause'].includes(body.action)) throw badRequest('That music action is not available.');
+  if (typeof body.entity_id !== 'string' || !status.speakers.includes(body.entity_id)) throw badRequest('Ese parlante no está en el mapa de la familia.');
+  if (body.topology !== status.topology) throw conflict('Cambiaron los grupos de parlantes. Actualizá antes de probar de nuevo.');
+  if (play ? !['room', 'all'].includes(body.target) : !['play', 'pause'].includes(body.action)) throw badRequest('Esa acción de música no está disponible.');
   if (body.include_tv !== undefined && typeof body.include_tv !== 'boolean') throw badRequest('include_tv must be true or false');
   const selection = play && typeof body.selection === 'string' ? selections.get(body.selection) : undefined;
-  if (play && (!selection || selection.actor !== actor || selection.expires <= Date.now() || selection.binding !== bind(c))) throw conflict('Choose the music again; that selection has expired.');
-  if (busy) throw conflict('Another speaker command is still being checked.');
+  if (play && (!selection || selection.actor !== actor || selection.expires <= Date.now() || selection.binding !== bind(c))) throw conflict('Elegí la música de nuevo: esa selección venció.');
+  if (busy) throw conflict('Todavía se está revisando otro comando de parlante.');
   busy = true;
   const affected = new Set<string>();
   try {
     const ids = status.speakers;
     const live = await client.observeEntities(ids, signal);
-    if (!live || topology(client, ids) !== body.topology) throw conflict('Speaker state changed. Refresh before trying again.');
+    if (!live || topology(client, ids) !== body.topology) throw conflict('Cambió el estado del parlante. Actualizá antes de probar de nuevo.');
     const before = new Map(live.map(s => [s.entity_id, s]));
     const targetId = body.entity_id as string;
     const all = play && body.target === 'all';
     const unavailableIds = ids.filter(id => !available(before.get(id)));
     let targets = all ? ids.filter(id => available(before.get(id)) && (body.include_tv === true || !sonosTvAudio(before.get(id)))) : [targetId];
-    if (!available(before.get(targetId))) throw unavailable('That speaker is unavailable.');
-    if (sonosTvAudio(before.get(targetId)) && body.include_tv !== true) throw conflict('That speaker is playing TV audio. Choose explicitly whether to replace it.');
+    if (!available(before.get(targetId))) throw unavailable('Ese parlante no está disponible.');
+    if (sonosTvAudio(before.get(targetId)) && body.include_tv !== true) throw conflict('Ese parlante está pasando el audio de la tele. Elegí a propósito si querés reemplazarlo.');
     if (!targets.includes(targetId)) targets = [targetId, ...targets];
     for (const id of targets) {
       const members = sonosMembers(before.get(id));
-      if (!members || members.some(member => !ids.includes(member) || !available(before.get(member)))) throw conflict('This group includes an unmapped or unavailable speaker. Separate it in the house first.');
+      if (!members || members.some(member => !ids.includes(member) || !available(before.get(member)))) throw conflict('Este grupo incluye un parlante sin mapear o no disponible. Primero separalo en la casa.');
     }
     const protectedIds = ids.filter(id => !targets.includes(id) && available(before.get(id)));
     const beforeQueues = await queues(client, [...new Set([...targets, ...protectedIds])], signal);
     signal.throwIfAborted();
     // Queue reads are asynchronous. Refuse a destination that became busy or
     // regrouped while those reads were in flight, before issuing any command.
-    if (!await client.observeEntities(ids, signal) || topology(client, ids) !== body.topology) throw conflict('Speaker state changed. Refresh before trying again.');
+    if (!await client.observeEntities(ids, signal) || topology(client, ids) !== body.topology) throw conflict('Cambió el estado del parlante. Actualizá antes de probar de nuevo.');
     const commandTargets = [...new Set(targets.flatMap(id => sonosMembers(before.get(id)) ?? [id]))];
     authorize?.(commandTargets);
     const refusal = client.reserveCommands(limiterActor, commandTargets);
@@ -269,11 +269,11 @@ export async function musicCommand(client: HomeAssistantClient, actor: string, d
     const excludedTv = all ? ids.filter(id => !targets.includes(id) && sonosTvAudio(before.get(id))) : [];
     const partial = all && unavailableIds.length > 0;
     return { ok: true, outcome: partial ? 'partial' : confirmed ? 'confirmed' : 'unknown', affected: [...affected],
-      message: partial ? 'Available rooms were addressed; some speakers are unavailable.' : excludedTv.length ? 'TV audio was left playing. Check the selected rooms.'
-        : confirmed ? undefined : 'The command was sent; the requested playback could not yet be confirmed.' };
+      message: partial ? 'Se mandó a los cuartos disponibles; algunos parlantes no están disponibles.' : excludedTv.length ? 'Quedó sonando el audio de la tele. Revisá los cuartos elegidos.'
+        : confirmed ? undefined : 'Se mandó el comando, pero todavía no se pudo confirmar la reproducción.' };
   } catch (e) {
-    if (affected.size) return { ok: true, outcome: 'partial', affected: [...affected], message: 'The operation stopped after an incomplete change. Refresh and check the rooms before trying again.' };
+    if (affected.size) return { ok: true, outcome: 'partial', affected: [...affected], message: 'La operación se cortó con un cambio a medias. Actualizá y revisá los cuartos antes de probar de nuevo.' };
     if (e instanceof HttpError) throw e;
-    throw unavailable('Speaker state or queue could not be verified. No command was sent.');
+    throw unavailable('No se pudo verificar el estado o la cola del parlante. No se mandó ningún comando.');
   } finally { busy = false; }
 }

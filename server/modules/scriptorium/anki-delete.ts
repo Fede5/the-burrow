@@ -38,7 +38,7 @@ export function deleteAnkiVerse(db: DB, actor: Actor, noteId: string): void {
   db.transaction(() => {
     if (!isAnkiOwner(db, actor)) throw forbidden('only the signed-in Anki owner can delete a verse');
     const note = db.query<{ kind: string; reference: string | null; deck_id: string }, [string]>('SELECT kind,reference,deck_id FROM notes WHERE id=?').get(noteId);
-    if (!note) throw notFound('no such note');
+    if (!note) throw notFound('no existe esa nota');
     if (note.kind !== 'verse' || !anyoneInAnki(db)) throw forbidden('this exception is only for a switched verse');
     const scopes = new Map<string, string>();
     const deletes = [

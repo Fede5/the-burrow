@@ -92,15 +92,15 @@ export function calledWord(db: DB, personId: string | null, viewerId: string | n
 /** Normalise a desk value: trimmed, one line, at most CALLED_MAX; blank is null. */
 export function calledValue(value: unknown): string | null {
   if (value === null || value === undefined) return null;
-  if (typeof value !== 'string') throw badRequest('called must be text');
+  if (typeof value !== 'string') throw badRequest('"called" tiene que ser texto');
   const word = value.trim();
   if (!word) return null;
-  if (/[\r\n\u2028\u2029]/.test(word)) throw badRequest('called must be one line');
-  if ([...word].length > CALLED_MAX) throw badRequest(`called must be at most ${CALLED_MAX} characters`);
+  if (/[\r\n\u2028\u2029]/.test(word)) throw badRequest('"called" tiene que ir en una sola línea');
+  if ([...word].length > CALLED_MAX) throw badRequest(`"called" tiene como máximo ${CALLED_MAX} caracteres`);
   return word;
 }
 
 export function pronounValue(value: unknown): Pronoun {
-  if (value !== 'her' && value !== 'him') throw badRequest('pronoun must be her or him');
+  if (value !== 'her' && value !== 'him') throw badRequest('el pronombre tiene que ser her o him');
   return value;
 }

@@ -69,7 +69,7 @@ export function sundayOf(day: string): string {
 export function wallWeekFrom(value: string | null, today: string): string {
   if (value === null || value === '') return sundayOf(today);
   const day = validDay(value, 'from');
-  if (day > LAST_FROM) throw badRequest('from is too late for a whole week');
+  if (day > LAST_FROM) throw badRequest('el día de inicio es muy tarde para una semana entera');
   return day;
 }
 

@@ -50,7 +50,7 @@ export function phoneParent(ctx: Pick<Ctx, 'actor' | 'req' | 'db'>): string {
   if (ctx.actor.via) throw forbidden('stop viewing as someone else first');
   if (koinVia(ctx) !== 'phone') throw forbidden('Burrow Koin is set by a parent signed in on a phone');
   const live = getUser(ctx.db, ctx.actor.user.id);
-  if (!live || live.disabled_at || live.role !== 'admin') throw forbidden('that one is for grown-ups');
+  if (!live || live.disabled_at || live.role !== 'admin') throw forbidden('eso es para los grandes');
   return live.id;
 }
 

@@ -78,10 +78,10 @@ describe('the voice door (ISC-142)', () => {
     const id = wallIdFor(keyOf(1));
     expect(body).toMatchObject({ state: 'saved', id: `family:${id}`, event: { title: 'Pancake picnic', added_by: { name: 'Someone' } } });
     // The wall names a guest account "Someone" (the one name seam); the wall's Undo card says Pat by itself.
-    expect(body.say).toStartWith('Added Pancake picnic ');
-    expect(body.say).toContain('at 9 AM');
+    expect(body.say).toStartWith('Listo, agregué Pancake picnic ');
+    expect(body.say).toContain('a las 9');
     // The wall offers this add's Undo at once, so Pat names it.
-    expect(body.say).toEndWith("It's on the wall, and you can tap Undo there.");
+    expect(body.say).toEndWith('Está en la pared, y ahí podés tocar Deshacer.');
     expect(h.wallRows()).toEqual([{ google_id: id, added_by: h.pat, via: 'voice', state: 'saved' }]);
     expect(h.mirror(id)).toEqual({ title: 'Pancake picnic' });
     expect(h.google.inserts()).toHaveLength(1);
@@ -130,8 +130,8 @@ describe('the voice door (ISC-142)', () => {
     const res = await h.say(spoken());
     expect(res.status).toBe(409);
     const body = await res.json();
-    expect(body.say).toStartWith("I couldn't add that.");
-    expect(body.say).toContain('A parent has not turned on adding');
+    expect(body.say).toStartWith('No pude agregarlo.');
+    expect(body.say).toContain('Un adulto no activó agregar');
     expect(h.google.calls).toEqual([]);
   });
 
@@ -151,8 +151,8 @@ describe('the voice door (ISC-142)', () => {
     const res = await h.say(spoken(61, { start: '23:59', title: 'Late reminder' }));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ state: 'saved', event: { title: 'Late reminder', start_label: '11:59 PM' } });
-    expect(body.say).toContain('at 11:59 PM');
+    expect(body).toMatchObject({ state: 'saved', event: { title: 'Late reminder', start_label: '23:59' } });
+    expect(body.say).toContain('a las 23:59');
   });
 });
 
@@ -162,7 +162,7 @@ describe('Google refusing or not answering (ISC-68)', () => {
     h.google.answer = (call) => (call.method === 'POST' && call.url === EVENTS ? Response.json({ error: { code: 403 } }, { status: 403 }) : undefined);
     const body = await (await h.say(spoken())).json();
     expect(body.state).toBe('not_saved');
-    expect(body.say).toStartWith("I couldn't add that.");
+    expect(body.say).toStartWith('No pude agregarlo.');
     expect(body).not.toHaveProperty('event');
     expect(h.wallRows()).toEqual([]);
     expect(h.mirror(wallIdFor(keyOf(1)))).toBeNull();
@@ -176,7 +176,7 @@ describe('Google refusing or not answering (ISC-68)', () => {
     expect(res.status).toBe(202);
     const body = await res.json();
     expect(body.state).toBe('not_sure');
-    expect(body.say).toContain('not sure');
+    expect(body.say).toContain('No estoy segura');
     expect(h.mirror(wallIdFor(keyOf(1)))).toBeNull();
     expect((await h.panel()).voice_add).toBeNull();
   });
@@ -248,7 +248,7 @@ describe('Undo on the wall (ISC-63)', () => {
     const before = h.google.calls.length;
     const res = await h.undo(id);
     expect(res.status).toBe(409);
-    expect((await res.json()).words).toContain('Undo has closed');
+    expect((await res.json()).words).toContain('Ya pasó el tiempo para deshacer');
     expect(h.google.calls.length).toBe(before);
     expect(h.mirror(id.slice('family:'.length))).toEqual({ title: 'Pancake picnic' });
     expect((await h.panel()).voice_add).toBeNull();
@@ -321,7 +321,7 @@ describe('one key, one request (review M1, T2)', () => {
     expect(other.status).toBe(409);
     const body = await other.json();
     expect(body.state).toBe('not_saved');
-    expect(body.say).toStartWith("I couldn't add that");
+    expect(body.say).toStartWith('No pude agregarlo');
     expect(body.say).not.toContain('Second thing');
     expect(body.say).not.toContain('Added');
     expect(body).not.toHaveProperty('event');
@@ -333,7 +333,7 @@ describe('one key, one request (review M1, T2)', () => {
     expect(again.status).toBe(200);
     const retried = await again.json();
     expect(retried).toMatchObject({ state: 'saved', event: { title: 'Pancake picnic' } });
-    expect(retried.say).toStartWith('Added Pancake picnic ');
+    expect(retried.say).toStartWith('Listo, agregué Pancake picnic ');
     expect(h.google.inserts()).toHaveLength(1);
     // The reused key wrote nothing: no audit row beyond the first add's.
     expect(h.actors().map((r) => r.action)).toEqual(['calendar.wall.add']);
@@ -349,10 +349,10 @@ describe('one key, one request (review M1, T2)', () => {
     h.app.db.query('UPDATE calendar_wall_writes SET started_at = 0').run();
     const other = await h.say(spoken(8, { start: '10:00' }));
     expect(other.status).toBe(409);
-    expect((await other.json()).say).toStartWith("I couldn't add that");
+    expect((await other.json()).say).toStartWith('No pude agregarlo');
     const same = await (await h.say(spoken(8))).json();
     expect(same).toMatchObject({ state: 'saved', event: { title: 'Pancake picnic' } });
-    expect(same.say).toStartWith('Added Pancake picnic ');
+    expect(same.say).toStartWith('Listo, agregué Pancake picnic ');
     // An all-day add is compared on its days, as Google keeps them (the end day is the day after).
     const allDay = { key: keyOf(9), title: 'Picnic week', day: dayAhead(), all_day: true, days: 2 };
     await h.say(allDay);
@@ -370,7 +370,7 @@ describe('one key, one request (review M1, T2)', () => {
     const res = await h.say(spoken(10, { title: 'Brand new title' }));
     const body = await res.json();
     expect(body.state).toBe('saved');
-    expect(body.say).toBe('That one is already on the calendar.');
+    expect(body.say).toBe('Ese ya está en el calendario.');
     expect(JSON.stringify(body)).not.toContain('Brand new title');
     expect(h.google.inserts()).toHaveLength(1);
   });
@@ -381,13 +381,13 @@ describe('one key, one request (review M1, T2)', () => {
     const flying = h.say(spoken(11));
     const during = await h.say(spoken(11, { title: 'Second thing' }));
     expect(during.status).toBe(409);
-    expect((await during.json()).say).toStartWith("I couldn't add that");
+    expect((await during.json()).say).toStartWith('No pude agregarlo');
     expect((await (await flying).json()).state).toBe('not_sure');
     const after = await h.say(spoken(11, { title: 'Second thing' }));
     expect(after.status).toBe(409);
     const body = await after.json();
     expect(body.state).toBe('not_saved');
-    expect(body.say).toStartWith("I couldn't add that");
+    expect(body.say).toStartWith('No pude agregarlo');
     expect(h.google.inserts()).toHaveLength(1);
   });
 });
@@ -402,7 +402,7 @@ describe("the reader's second look at the voice fix (2026-11-23)", () => {
     // In this process: the add's own fingerprint decides.
     const sameProcess = await h.say(spoken(13, { end: '10:30' }));
     expect(sameProcess.status).toBe(409);
-    expect(await sameProcess.json()).toMatchObject({ state: 'not_saved', words: 'Not saved. That key was already used for another event.' });
+    expect(await sameProcess.json()).toMatchObject({ state: 'not_saved', words: 'No se guardó. Esa clave ya se usó para otro evento.' });
     // After a restart with the write rows gone: the mirror decides, on the end as on everything else.
     await h.say(spoken(14, { end: '10:00' }));
     h.app.db.query('DELETE FROM calendar_wall_writes').run();
@@ -444,15 +444,15 @@ describe("the reader's second look at the voice fix (2026-11-23)", () => {
     await h.shown(id);
     setSystemTime(new Date(t0 + 5_000));
     const inside = await (await h.say(spoken(16))).json();
-    expect(inside.say).toEndWith('you can tap Undo there.');
+    expect(inside.say).toEndWith('ahí podés tocar Deshacer.');
     setSystemTime(new Date(t0 + UNDO_SHOWN_MS + 1));
     expect((await h.panel()).voice_add).toBeNull();
     const after = await h.say(spoken(16));
     expect(after.status).toBe(200);
     const body = await after.json();
     expect(body.state).toBe('saved');
-    expect(body.say).toStartWith('Added Pancake picnic ');
-    expect(body.say).toEndWith("It's on the wall.");
+    expect(body.say).toStartWith('Listo, agregué Pancake picnic ');
+    expect(body.say).toEndWith('Está en la pared.');
     expect(body.say).not.toContain('Undo');
     expect(h.google.inserts()).toHaveLength(1);
   });
@@ -478,13 +478,13 @@ describe("the reader's second look at the voice fix (2026-11-23)", () => {
     // Home Assistant retries the same request: saved, and no Undo promised, since the wall will not draw one.
     const retried = await (await h.say(spoken(17))).json();
     expect(retried.state).toBe('saved');
-    expect(retried.say).toEndWith("It's on the wall.");
+    expect(retried.say).toEndWith('Está en la pared.');
     expect(retried.say).not.toContain('Undo');
     // Two fresh adds: the newer is the one the wall offers, so a retry of the older no longer names Undo.
     const older = await (await h.say(spoken(18, { title: 'Second picnic' }))).json();
-    expect(older.say).toEndWith('you can tap Undo there.');
+    expect(older.say).toEndWith('ahí podés tocar Deshacer.');
     const newer = await (await h.say(spoken(19, { title: 'Third picnic' }))).json();
-    expect(newer.say).toEndWith('you can tap Undo there.');
+    expect(newer.say).toEndWith('ahí podés tocar Deshacer.');
     expect((await h.panel()).voice_add).toMatchObject({ id: newer.id });
     expect((await (await h.say(spoken(18, { title: 'Second picnic' }))).json()).say).not.toContain('Undo');
   });
@@ -529,7 +529,7 @@ describe('the door reads an empty time as no time, and the cap counts voice (rev
     expect((await (await h.say(spoken(200))).json()).state).toBe('saved');
     const capped = await h.say(spoken(201));
     expect(capped.status).toBe(429);
-    expect((await capped.json()).say).toStartWith("I couldn't add that. The wall has added 10 events this hour.");
+    expect((await capped.json()).say).toStartWith('No pude agregarlo. La pared agregó 10 eventos esta hora.');
     expect((await h.add(picnic(110), { session: h.pin('Nora') })).status).toBe(429);
     expect(h.google.inserts()).toHaveLength(10);
   });
@@ -625,14 +625,14 @@ describe('Undo, the rest of the review (S1, S4, T3, T5, T6, T9, T10)', () => {
     const phone = await (await h.say(spoken(41))).json();
     const off = await (await h.say(spoken(42))).json();
     h.google.answer = (call) => (call.method === 'GET' && call.url.endsWith(encodeURIComponent(raw(down.id))) ? 'lost' : undefined);
-    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google did not answer, so nothing changed. Try again in a minute.' });
+    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google no respondió, así que no cambió nada. Probá de nuevo en un minuto.' });
     h.google.answer = (call) => (call.method === 'DELETE' ? Response.json({ error: { code: 412 } }, { status: 412 }) : undefined);
-    expect(await (await h.undo(phone.id)).json()).toMatchObject({ state: 'not_removed', words: 'It changed on a phone. Look again.' });
+    expect(await (await h.undo(phone.id)).json()).toMatchObject({ state: 'not_removed', words: 'Se cambió desde un celular. Mirá de nuevo.' });
     h.google.answer = () => undefined;
     h.app.db.query('UPDATE calendar_wall_setting SET allow_adds = 0').run();
     const res = await h.undo(off.id);
     expect(res.status).toBe(409);
-    expect((await res.json()).words).toBe('A parent has not turned on adding events at the wall.');
+    expect((await res.json()).words).toBe('Un adulto no activó agregar eventos desde la pared.');
     for (const id of [down.id, phone.id, off.id]) expect(h.mirror(raw(id))).not.toBeNull();
     expect(h.deletes()).toHaveLength(1);
     const undos = h.actors().filter((r) => r.action === 'calendar.wall.undo').map((r) => JSON.parse(r.meta));

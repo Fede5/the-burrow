@@ -222,7 +222,7 @@ export function restoreWallEvents(db: DB, files: readonly ExportFile[], people: 
     db.query(
       `INSERT OR IGNORE INTO calendar_feeds
          (id, person_id, label, account_email, state, last_synced_at, last_error, paused_at, attempts, next_attempt_at, updated_at)
-       VALUES ('family', NULL, 'Family', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
+       VALUES ('family', NULL, 'Familia', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?),
               ('work', NULL, 'Work', NULL, 'not_connected', NULL, NULL, NULL, 0, NULL, ?)`,
     ).run(stamp, stamp);
     const insertEvent = db.query(

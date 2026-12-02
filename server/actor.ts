@@ -52,9 +52,9 @@ export function agentPerson(
   asked: string | null,
   opts: { keeperMayName?: boolean } = {},
 ): string {
-  if (actor.kind !== 'agent') throw forbidden('sign in first');
+  if (actor.kind !== 'agent') throw forbidden('primero iniciá sesión');
   const bound = actor.user_id;
-  if (!bound) throw forbidden('this token is not bound to a person');
+  if (!bound) throw forbidden('este token no está asociado a ninguna persona');
   // `?user=` with nothing after it arrives as the EMPTY STRING, not null. Left
   // as-is it was falsy enough to skip the identity check and truthy enough to
   // survive `??`, so the request proceeded as person '' — a person who owns
@@ -62,7 +62,7 @@ export function agentPerson(
   // Normalised here so there is exactly one shape for "did not name anybody".
   const named = asked === null || asked === '' ? null : asked;
   if (named && named !== bound && !(opts.keeperMayName && boundKeeper(db, actor))) {
-    throw forbidden('a bound token acts only as its own person');
+    throw forbidden('un token asociado actúa solo como su propia persona');
   }
   return named ?? bound;
 }
@@ -91,13 +91,13 @@ export function agentPerson(
  */
 export function keeperPerson(db: DB, actor: Actor): string {
   if (actor.kind === 'user') {
-    if (actor.user.role !== 'admin') throw forbidden('that one is for grown-ups');
+    if (actor.user.role !== 'admin') throw forbidden('eso es para los grandes');
     return actor.user.id;
   }
   if (actor.kind === 'agent' && actor.user_id && boundKeeper(db, actor)) {
     return actor.user_id;
   }
-  throw forbidden('that one is for grown-ups');
+  throw forbidden('eso es para los grandes');
 }
 
 /**

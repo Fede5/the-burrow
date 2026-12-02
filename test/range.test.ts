@@ -140,7 +140,7 @@ describe('rangeResponse (brief B1016-ISC-58)', () => {
     }
     expect(caught).toBeInstanceOf(HttpError);
     expect(caught).toMatchObject({
-      status: 404, code: 'not_found', message: 'that file is missing from disk',
+      status: 404, code: 'not_found', message: 'ese archivo no está en el disco',
     });
   });
 

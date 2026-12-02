@@ -26,10 +26,10 @@ export function wallIdFor(key: string): string {
 /** `family:<id>` as every payload names an event; anything else is refused before Google is asked. */
 export function rawWallId(payloadId: unknown): string {
   if (typeof payloadId !== 'string' || !payloadId.startsWith('family:')) {
-    throw forbidden('the wall changes only events it added to the family calendar');
+    throw forbidden('la pared solo cambia eventos que ella agregó al calendario familiar');
   }
   const id = payloadId.slice('family:'.length);
-  if (!isWallId(id)) throw forbidden('the wall changes only events it added');
+  if (!isWallId(id)) throw forbidden('la pared solo cambia eventos que ella agregó');
   return id;
 }
 

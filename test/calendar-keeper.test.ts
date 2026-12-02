@@ -144,7 +144,7 @@ describe("the Keeper's three switches", () => {
     const feed = await res.json();
     expect(feed).toMatchObject({
       id: 'work',
-      label: 'Dad · work',
+      label: 'Dad · trabajo',
       state: 'connected',
       account_email: 'alex@example.com',
       last_error: null,

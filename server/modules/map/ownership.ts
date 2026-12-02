@@ -75,7 +75,7 @@ function parseClientId(value: unknown): string {
 
 function parseToken(value: unknown): string {
   if (typeof value !== 'string' || !CONTROL_TOKEN.test(value)) {
-    throw conflict('That device control has expired. Open it again.');
+    throw conflict('Ese control del dispositivo venció. Abrilo de nuevo.');
   }
   return value;
 }
@@ -116,7 +116,7 @@ function boundLease(
   const token = parseToken(controlToken);
   const lease = state.byToken.get(token);
   if (!lease || lease.personId !== personId || lease.clientId !== client) {
-    throw conflict('That device control has expired. Open it again.');
+    throw conflict('Ese control del dispositivo venció. Abrilo de nuevo.');
   }
   return lease;
 }
@@ -143,13 +143,13 @@ export function claimDevices(
     : boundLease(state, person.id, clientId, input.control_token);
 
   if (!existing && state.byClient.has(clientKey(person.id, clientId))) {
-    throw conflict('This tab already controls a device. Reopen its controls.');
+    throw conflict('Esta pestaña ya controla un dispositivo. Reabrí sus controles.');
   }
   for (const id of deviceIds) {
     const holder = state.byDevice.get(id);
     if (holder && holder !== existing?.token) {
       const lease = state.byToken.get(holder)!;
-      throw conflict(`${nameFor(db, lease.personId, lease.personName, person.id)} is using that device.`);
+      throw conflict(`${nameFor(db, lease.personId, lease.personName, person.id)} está usando ese dispositivo.`);
     }
   }
 
@@ -204,14 +204,14 @@ export function authorizeDeviceCommand(
   if (suppliedToken) {
     const lease = boundLease(state, identity.personId, identity.clientId, identity.controlToken);
     if (deviceIds.some(id => !lease.deviceIds.includes(id))) {
-      throw conflict('Open controls for every affected device before trying again.');
+      throw conflict('Abrí los controles de cada dispositivo afectado antes de probar de nuevo.');
     }
     return;
   }
   for (const id of deviceIds) {
     const token = state.byDevice.get(id);
     const lease = token ? state.byToken.get(token)! : null;
-    if (lease) throw conflict(`${nameFor(db, lease.personId, lease.personName, identity.personId)} is using that device.`);
+    if (lease) throw conflict(`${nameFor(db, lease.personId, lease.personName, identity.personId)} está usando ese dispositivo.`);
   }
 }
 
@@ -228,7 +228,7 @@ export function authorizeUnknownDeviceCommand(
   }
   if (suppliedToken) boundLease(state, identity.personId, identity.clientId, identity.controlToken);
   if (state.byToken.size > 0) {
-    throw conflict('A device is in use. Wait for its controls to close before casting that spell.');
+    throw conflict('Hay un dispositivo en uso. Esperá a que se cierren sus controles antes de lanzar ese hechizo.');
   }
 }
 

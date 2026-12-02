@@ -96,7 +96,7 @@ describe('guest exclusion from every family-facing surface', () => {
     const keeper = sessionFor(app, userId('Alex'));
     claimOwl(app.db, userId('Alex'), 1, 'Hedwig');
     expect(() => claimOwl(app.db, guest.id, 2, 'Guest owl')).toThrow(
-      'choose somebody who lives here',
+      'elegí a alguien que viva acá',
     );
     // Simulate an owl retained when an existing member becomes a guest.
     app.db.query(
@@ -116,7 +116,7 @@ describe('guest exclusion from every family-facing surface', () => {
       body: { audience: guest.id, body_text: 'Welcome.' },
     }));
     expect(addressGuest.status).toBe(400);
-    expect(await addressGuest.text()).toContain('choose somebody who lives here');
+    expect(await addressGuest.text()).toContain('elegí a alguien que viva acá');
 
     const progressResponse = await app.fetch(request('/api/m/scriptorium/progress', {
       cookie: keeper,

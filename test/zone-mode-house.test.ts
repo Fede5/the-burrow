@@ -50,12 +50,12 @@ test('C19: the spoken lines carry the right names: finisher, who still has what,
   for (const id of maya.slice(1)) await h.check('Maya', id);
   await h.advance(T0 + 31 * MIN);
   const said = (cue: string) => h.cues().filter(c => c.variables.cue === cue).map(c => c.variables.message);
-  expect(said('finished')).toEqual(['Nora finished their zones!', 'Eli finished their zones!']);
-  const open = 'Maya still has Kitchen. Leo still has Living Room and Study.';
-  expect(said('fifteen')).toEqual([`15 minutes left. ${open}`]);
-  expect(said('five')).toEqual([`Five minutes left. ${open}`]);
-  expect(said('one')).toEqual([`Last call! One minute left. ${open}`]);
-  expect(said('buzzer')).toEqual([`Time's up! Zone mode is over. Nora and Eli finished. ${open}`]);
+  expect(said('finished')).toEqual(['¡Nora terminó sus zonas!', '¡Eli terminó sus zonas!']);
+  const open = 'A Maya todavía le falta: Kitchen. A Leo todavía le falta: Living Room y Study.';
+  expect(said('fifteen')).toEqual([`Faltan 15 minutos. ${open}`]);
+  expect(said('five')).toEqual([`Faltan cinco minutos. ${open}`]);
+  expect(said('one')).toEqual([`¡Última llamada! Falta un minuto. ${open}`]);
+  expect(said('buzzer')).toEqual([`¡Se acabó el tiempo! Terminó el modo zonas. Ya terminaron Nora y Eli. ${open}`]);
   // A finished girl is never named as still having a zone.
   for (const line of [...said('fifteen'), ...said('five'), ...said('one')]) for (const n of ['Nora', 'Eli']) expect(line).not.toContain(n);
 });

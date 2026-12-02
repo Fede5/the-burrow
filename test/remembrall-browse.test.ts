@@ -147,7 +147,7 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types', () =
     const h = house();
     const add = (slug: string, kind: string, fields: unknown) => h.call(LEO, 'POST', `/study/decks/${slug}/notes`, { kind, fields });
     expect((await add('catechism', 'verse', { front: 'x' })).status).toBe(400);
-    expect((await add('catechism', 'basic', { front: '  ', back: 'x' })).body.message).toBe('Front is empty');
+    expect((await add('catechism', 'basic', { front: '  ', back: 'x' })).body.message).toBe('el frente está vacío');
     expect((await add('catechism', 'cloze', { text: 'no blank here' })).body.message).toBe('a Cloze card needs at least one {{c1::...}} blank in Text');
     expect((await add('catechism', 'basic', { front: '{{c1::x}}', back: '' })).status).toBe(400);
     expect((await add('catechism', 'basic', { front: 'x', back: 'y', extra: 'z' })).status).toBe(400);

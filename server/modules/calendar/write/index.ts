@@ -154,7 +154,7 @@ export async function writePanelApi(ctx: PanelApiCtx): Promise<Response | null> 
   const read = WALL_READ_ROUTES.find((route) => route.method === ctx.method && route.path === ctx.subPath);
   const write = WALL_WRITE_ROUTES.find((route) => route.method === ctx.method && matchPath(route.path, ctx.subPath));
   if (!read && !write) return null;
-  if (!wallNetsOnly(ctx.ip)) throw notFound('no such panel route');
+  if (!wallNetsOnly(ctx.ip)) throw notFound('no existe esa ruta del panel');
   if (read?.path === '/wall/people') return json({ people: wallPeople(ctx.db) });
   if (read) return json({ events: wallAdded(ctx.db, Date.now()) });
   if (NO_PIN.has(write!.path)) {
@@ -170,9 +170,9 @@ export async function writePanelApi(ctx: PanelApiCtx): Promise<Response | null> 
     const answer = await undoVoiceAdd(ctx.db, payloadId, Date.now());
     return json(answer.body, { status: answer.status });
   }
-  if (!hasTasks(ctx.db)) throw new HttpError(409, 'adding needs the family PINs', 'conflict');
+  if (!hasTasks(ctx.db)) throw new HttpError(409, 'para agregar hacen falta los PIN de la familia', 'conflict');
   const wall = wallActor(ctx.db, ctx.req);
-  if (wall.actor.kind !== 'user') throw notFound('no such panel route');
+  if (wall.actor.kind !== 'user') throw notFound('no existe esa ruta del panel');
   const editor = { actor: wall.actor, userId: wall.actor.user.id, parent: wall.parent };
   const params = matchPath(write!.path, ctx.subPath)!;
   if (ctx.method === 'POST') {

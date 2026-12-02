@@ -326,7 +326,7 @@ describe('Zero-Key Demo Mode & Sample Data (ISC-14..20)', () => {
       };
       expect(panelBody.blocks.pensieve.front?.weather).toEqual({
         temp: 72,
-        summary: 'Clear skies',
+        summary: 'Cielo despejado',
         high: 75,
         low: 54,
       });

@@ -209,7 +209,7 @@ describe('the auth door', () => {
       expect(refused.status).toBe(421);
       expect(await responseJson<{ error: string; message: string }>(refused)).toEqual({
         error: 'misdirected_request',
-        message: 'that host is not allowed',
+        message: 'ese host no está permitido',
       });
 
       const allowed = await app.fetch(req('/api/session', { host: 'burrow.local:7780' }));
@@ -250,7 +250,7 @@ describe('the auth door', () => {
 
     await expect(setSecret(app.db, userId('Nora'), '1234567')).rejects.toMatchObject({
       status: 400,
-      message: 'a password needs at least 8 characters',
+      message: 'la clave necesita al menos 8 caracteres',
     });
     await setSecret(app.db, userId('Nora'), '12345678');
 
@@ -263,7 +263,7 @@ describe('the auth door', () => {
     );
     expect(shortCreate.status).toBe(400);
     expect(await responseJson<{ message: string }>(shortCreate)).toMatchObject({
-      message: 'a password needs at least 8 characters',
+      message: 'la clave necesita al menos 8 caracteres',
     });
     expect(
       app.db
@@ -292,7 +292,7 @@ describe('the auth door', () => {
     );
     expect(shortReset.status).toBe(400);
     expect(await responseJson<{ message: string }>(shortReset)).toMatchObject({
-      message: 'a password needs at least 8 characters',
+      message: 'la clave necesita al menos 8 caracteres',
     });
     expect(
       app.db
@@ -323,7 +323,7 @@ describe('the auth door', () => {
     );
     expect(invalidCreate.status).toBe(400);
     expect(await responseJson<{ message: string }>(invalidCreate)).toMatchObject({
-      message: 'username must look like first.last',
+      message: 'el usuario tiene que ser del estilo nombre.apellido',
     });
 
     const duplicateCreate = await app.fetch(
@@ -335,7 +335,7 @@ describe('the auth door', () => {
     );
     expect(duplicateCreate.status).toBe(400);
     expect(await responseJson<{ message: string }>(duplicateCreate)).toMatchObject({
-      message: 'the username "alex" is already taken',
+      message: 'el usuario "alex" ya está en uso',
     });
 
     const created = await app.fetch(
@@ -369,7 +369,7 @@ describe('the auth door', () => {
     );
     expect(duplicatePatch.status).toBe(400);
     expect(await responseJson<{ message: string }>(duplicatePatch)).toMatchObject({
-      message: 'the username "sam" is already taken',
+      message: 'el usuario "sam" ya está en uso',
     });
 
     const patched = await app.fetch(

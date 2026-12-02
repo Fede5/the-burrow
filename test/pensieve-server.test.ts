@@ -167,7 +167,7 @@ describe('F0 · registry and family-only (C1, C2, C3)', () => {
     const scopes = await h.json('/api/admin/scopes', 'Alex');
     expect(scopes.status).toBe(200);
     const option = scopes.body.find((o: { scope: string }) => o.scope === 'pensieve:keeper');
-    expect(option).toEqual({ scope: 'pensieve:keeper', label: 'Pensieve · who is who in the photos (acts for a Keeper)', family_only: true });
+    expect(option).toEqual({ scope: 'pensieve:keeper', label: 'Pensieve · quién es quién en las fotos (actúa por un Keeper)', family_only: true });
     expect(mintToken(h.db, 'Pensieve keeper agent', ['pensieve:read', 'pensieve:write', 'pensieve:keeper'], h.ids.Alex).token).toBeString();
   });
 });
@@ -331,9 +331,9 @@ describe('F1 · on this day (C12, C13, C14, C15)', () => {
     expect(ranked).toHaveLength(12);
     expect(ranked.filter((i) => i.kind === 'video').map((i) => i.durationSec)).toEqual([4]);
     expect(rankYear(images)).toHaveLength(12);
-    expect(agoWords(1)).toBe('last year');
-    expect(agoWords(7)).toBe('seven years ago');
-    expect(agoWords(21)).toBe('21 years ago');
+    expect(agoWords(1)).toBe('el año pasado');
+    expect(agoWords(7)).toBe('hace siete años');
+    expect(agoWords(21)).toBe('hace 21 años');
   });
 
   test('C13: the poll interval defaults to 15 minutes, never under 5, and only the start hook syncs', async () => {

@@ -488,7 +488,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(desk.status).toBe(403);
     expect((await json<{ message: string }>(desk)).message).toBe(
-      "the keeper's desk is for grown-ups",
+      "el escritorio del Keeper es para los grandes",
     );
 
     const ended = await app.fetch(
@@ -509,7 +509,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(endedAgain.status).toBe(403);
     expect((await json<{ message: string }>(endedAgain)).message).toBe(
-      "the keeper's desk is for grown-ups",
+      "el escritorio del Keeper es para los grandes",
     );
 
     const restored = await app.fetch(
@@ -589,7 +589,7 @@ describe('impersonation routes and payloads', () => {
     );
     expect(adminTarget.status).toBe(403);
     expect((await json<{ message: string }>(adminTarget)).message).toBe(
-      'you can only see the Burrow as a member or a guest',
+      'solo podés ver La Madriguera como integrante o invitado',
     );
 
     app.db
@@ -626,7 +626,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(response.status).toBe(403);
       expect((await json<{ message: string }>(response)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del Keeper es para los grandes",
       );
     }
   });
@@ -681,7 +681,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(response.status).toBe(403);
       expect((await json<{ message: string }>(response)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del Keeper es para los grandes",
       );
       expect(actingAs(app, alex.id)).toBe(userId('Nora'));
     }
@@ -715,7 +715,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(start.status).toBe(403);
       expect((await json<{ message: string }>(start)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del Keeper es para los grandes",
       );
       expect(actingAs(app, alex.id)).toBeNull();
 
@@ -731,7 +731,7 @@ describe('impersonation routes and payloads', () => {
       );
       expect(end.status).toBe(403);
       expect((await json<{ message: string }>(end)).message).toBe(
-        "the keeper's desk is for grown-ups",
+        "el escritorio del Keeper es para los grandes",
       );
       expect(actingAs(app, alex.id)).toBe(userId('Nora'));
 

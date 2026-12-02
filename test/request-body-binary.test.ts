@@ -26,7 +26,7 @@ test('real HTTP binary reader refuses short and over-length chunks, and preserve
     for (const cap of [4, 6]) {
       const response = await fetch(new URL(`/?bytes=${cap}`, server.url), { method: 'POST', body: bytes });
       expect(response.status).toBe(400);
-      expect(await response.text()).toMatch(cap === 4 ? /larger/ : /whole/);
+      expect(await response.text()).toMatch(cap === 4 ? /más grande/ : /completo/);
       expect(accepted).toBe(0);
     }
     const exact = await fetch(new URL('/?bytes=5', server.url), { method: 'POST', body: bytes });

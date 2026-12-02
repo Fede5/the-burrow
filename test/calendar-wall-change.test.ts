@@ -94,7 +94,7 @@ describe('behind the adder\'s PIN or a parent\'s (ISC-64)', () => {
     });
     for (const [method, body] of [['PATCH', change], ['DELETE', undefined]] as const) {
       const answer = await (await h.wall(method, path(), { session: h.pin('Nora'), body })).json();
-      expect(answer.words).toBe('It changed on a phone. Look again.');
+      expect(answer.words).toBe('Se cambió desde un celular. Mirá de nuevo.');
     }
     expect(ifMatch).toEqual(['"1"', '"phone-1"']);
     expect(state(h)).toBe('saved');
@@ -105,11 +105,11 @@ describe('removing (ISC-146, the wall half of ISC-68 and ISC-141)', () => {
   test('a removal sends DELETE with If-Match; the row becomes a tombstone, the mirror forgets it, a replay says already removed', async () => {
     const h = await added();
     const body = await (await h.wall('DELETE', path(), { session: h.pin('Nora') })).json();
-    expect(body).toMatchObject({ state: 'removed', words: 'Removed from the family calendar.' });
+    expect(body).toMatchObject({ state: 'removed', words: 'Borrado del calendario familiar.' });
     expect(writes(h).map((c) => c.method)).toEqual(['DELETE']);
     expect([state(h), mirror(h)]).toEqual(['removed', []]);
     const again = await (await h.wall('DELETE', path(), { session: h.pin('Nora') })).json();
-    expect(again).toMatchObject({ state: 'removed', words: 'Already removed.' });
+    expect(again).toMatchObject({ state: 'removed', words: 'Ya estaba borrado.' });
     expect(writes(h)).toHaveLength(1);
     expect(h.audits().filter((a) => a.action === 'calendar.wall.remove').map((a) => a.meta)).toEqual(['{"via":"wall","outcome":"removed"}']);
   });
@@ -133,7 +133,7 @@ describe('removing (ISC-146, the wall half of ISC-68 and ISC-141)', () => {
         h.google.events.set(ID, { ...h.google.events.get(ID)!, ...extra });
         const res = await h.wall(method, path(), { session: h.pin('Nora'), body: method === 'PATCH' ? change : undefined });
         expect(res.status).toBe(409);
-        expect((await res.json()).words).toBe('It became a repeating event or has guests. Change it on a phone.');
+        expect((await res.json()).words).toBe('Pasó a ser un evento repetido o tiene invitados. Cambialo desde el celular.');
         expect(writes(h)).toEqual([]);
         cleanupWall();
       }
@@ -149,7 +149,7 @@ describe('removing (ISC-146, the wall half of ISC-68 and ISC-141)', () => {
     there.google.answer = (call) => (call.method === 'DELETE' ? 'lost' : undefined);
     const res = await there.wall('DELETE', path(), { session: there.pin('Nora') });
     expect(res.status).toBe(202);
-    expect(await res.json()).toMatchObject({ state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' });
+    expect(await res.json()).toMatchObject({ state: 'not_sure', words: 'No se sabe si se borró. Mirá de nuevo en un minuto.' });
     expect(state(there)).toBe('saved');
   });
 

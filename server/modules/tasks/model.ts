@@ -71,7 +71,7 @@ export function family(db: DB) {
 }
 export function person(db: DB, id: unknown): string {
   if (typeof id !== 'string' || !family(db).some(p => p.id === id))
-    throw badRequest('choose someone in the family');
+    throw badRequest('elegí a alguien de la familia');
   return id;
 }
 export function unpack(row: Row): Task { return { ...row, rule: JSON.parse(row.rule), who: JSON.parse(row.who), steps: JSON.parse(row.steps), habit: !!row.habit }; }
@@ -82,7 +82,7 @@ export function taskById(db: DB, id: string): Task {
     string
   ]>('SELECT * FROM tasks_tasks WHERE id = ?').get(id);
   if (!row)
-    throw notFound('no such task');
+    throw notFound('no existe esa tarea');
   return unpack(row);
 }
 export function definitionOn(db: DB, task: Task, day: string): Task | null {
@@ -145,7 +145,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   let steps = old?.steps ?? [];
   if (b.steps !== undefined) {
     if (!Array.isArray(b.steps) || b.steps.length > 30)
-      throw badRequest('choose up to 30 steps');
+      throw badRequest('elegí hasta 30 pasos');
     steps = b.steps.map(s => {
       if (typeof s === 'string') {
         const name = text(s, 'step', 120);
@@ -165,7 +165,7 @@ export function editedTask(db: DB, b: Record<string, unknown>, old?: Task): Task
   // What a task pays is whole Burrow Koin, 0 to 500 (ISC-76). An older fraction already stored is kept as
   // it is until a parent sets it again; it pays nothing meanwhile (koin-pay.ts).
   if (b.worth !== undefined && b.worth !== null && !validPay(b.worth))
-    throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
+    throw badRequest('lo que paga una tarea es un número entero de Koin de 0 a 500');
   const worth: number | null = b.worth === undefined ? old?.worth ?? null : b.worth === 0 || b.worth === null ? null : b.worth;
   // A write stores a key of the painted set, never a glyph (wall beats ISC-71, ISC-120): an old glyph becomes its key,
   // anything else the keyword pick of the name. A task that keeps its old picture keeps it as stored.

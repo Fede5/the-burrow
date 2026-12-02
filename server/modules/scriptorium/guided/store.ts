@@ -432,7 +432,7 @@ export type GuidedResult = {
 
 function enabled(db: DB, user: string) {
   if (!prefsFor(db, user).guided_learning) {
-    throw new HttpError(409, 'guided learning is off', 'guided_off');
+    throw new HttpError(409, 'el aprendizaje guiado está apagado', 'guided_off');
   }
 }
 
@@ -560,7 +560,7 @@ export function guidedAnswer(
         // invalidate the task. No answer, receipt or elapsed time is accepted.
         reviewId = db.transaction(() => {
           const out = gradeVerse(db, user, effect.passageId, effect.rating, event.spentMs, at, effect.kind === 'recall');
-          if (out.duplicate) throw new HttpError(409, 'that verse was just answered', 'recent_review');
+          if (out.duplicate) throw new HttpError(409, 'ese versículo se acaba de responder', 'recent_review');
           return db.query<{ id: number }, []>('SELECT last_insert_rowid() AS id').get()!.id;
         })();
       } catch (error) {

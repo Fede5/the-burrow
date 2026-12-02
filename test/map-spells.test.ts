@@ -379,7 +379,7 @@ describe("Marauder's Map spells registry", () => {
     const html = renderToStaticMarkup(createElement(KeeperSpellsManager, {
       spells,
       zones: [
-        { id: 'downstairs', label: 'Downstairs', kind: 'area' },
+        { id: 'downstairs', label: 'Planta baja', kind: 'area' },
         { id: 'kitchen', label: 'Kitchen', kind: 'room' },
       ] satisfies MapSpellZone[],
       candidates,
@@ -816,7 +816,7 @@ describe("Marauder's Map spells registry", () => {
     const state = await (await mapRequest(app, alex, '/state')).json();
     expect(state.spellZones).toHaveLength(22);
     expect(state.spellZones[0]).toEqual(
-      { id: 'downstairs', label: 'Downstairs', kind: 'area' },
+      { id: 'downstairs', label: 'Planta baja', kind: 'area' },
     );
     expect(
       state.spellZones.filter((zone: MapSpellZone) => zone.kind === 'area')
@@ -833,7 +833,7 @@ describe("Marauder's Map spells registry", () => {
 
   test('groupMapSpells pins the whole house first, follows the registry order, and never hides a spell', () => {
     const zones: MapSpellZone[] = [
-      { id: 'downstairs', label: 'Downstairs', kind: 'area' },
+      { id: 'downstairs', label: 'Planta baja', kind: 'area' },
       { id: 'kitchen', label: 'Kitchen', kind: 'room' },
       { id: 'master', label: 'Master Bedroom', kind: 'room' },
     ];

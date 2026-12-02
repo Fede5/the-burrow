@@ -66,9 +66,9 @@ export const NAME_MAX = 40;
 
 /** The time left in words (ISC-37). */
 export function countdownWords(daysLeft: number): string {
-  if (daysLeft <= 0) return 'Today!';
-  if (daysLeft === 1) return 'Tomorrow';
-  return `${daysLeft} days`;
+  if (daysLeft <= 0) return '¡Hoy!';
+  if (daysLeft === 1) return 'Mañana';
+  return `${daysLeft} días`;
 }
 
 /** Whole house days from `today` to `date`, both YYYY-MM-DD: 0 is today (ISC-39). */
@@ -85,13 +85,13 @@ const fold = (text: string) => text.normalize('NFC').toLocaleLowerCase('en-US');
 const squash = (text: string) => text.normalize('NFC').replace(/\s+/g, ' ').trim();
 
 /** "birthday", "birthdays", "bday", "b-day" or "b day", as a whole word in any case (ISC-34). */
-const BIRTHDAY_WORD = /(?<![\p{L}\p{M}\p{N}])(?:birthdays?|b-?days?|b days?)(?![\p{L}\p{M}\p{N}])/iu;
+const BIRTHDAY_WORD = /(?<![\p{L}\p{M}\p{N}])(?:birthdays?|b-?days?|b days?|cumple(?:a[nñ]os)?)(?![\p{L}\p{M}\p{N}])/iu;
 
 export function isBirthdayTitle(title: string): boolean {
   return BIRTHDAY_WORD.test(title);
 }
 
-const birthdayOf = (name: string) => `${name}'s birthday`;
+const birthdayOf = (name: string) => `Cumple de ${name}`;
 
 const NUMBER_WORDS = [
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
@@ -116,7 +116,7 @@ const AGE_TOKEN = new RegExp(
  */
 export function withoutAge(title: string): string {
   const out = squash(title.replace(AGE_TOKEN, ' ').replace(/\(\s*\)/g, ' ').replace(/\s+([,.!?:;'’])/g, '$1'));
-  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || 'A birthday';
+  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || 'Un cumpleaños';
 }
 
 /** No emoji on the wall: the Pi has no font to draw one. */
@@ -124,12 +124,12 @@ const PICTOGRAPH = /\p{Extended_Pictographic}/u;
 
 /** A name a parent typed or Pat heard: one line, trimmed, 1 to 40 letters, no emoji. Throws a 400 saying which rule it broke. */
 export function cleanName(raw: unknown): string {
-  if (typeof raw !== 'string') throw badRequest('Send a name for the countdown.');
-  if (hasLineBreak(raw)) throw badRequest('A countdown name is one line.');
+  if (typeof raw !== 'string') throw badRequest('Mandá un nombre para la cuenta regresiva.');
+  if (hasLineBreak(raw)) throw badRequest('El nombre de una cuenta regresiva va en una sola línea.');
   const name = squash(raw);
-  if (!name) throw badRequest('Send a name for the countdown.');
-  if (name.length > NAME_MAX) throw badRequest(`A countdown name is at most ${NAME_MAX} letters.`);
-  if (PICTOGRAPH.test(name)) throw badRequest('A countdown name is words only: the wall cannot draw pictures in it.');
+  if (!name) throw badRequest('Mandá un nombre para la cuenta regresiva.');
+  if (name.length > NAME_MAX) throw badRequest(`El nombre de una cuenta regresiva tiene como máximo ${NAME_MAX} letras.`);
+  if (PICTOGRAPH.test(name)) throw badRequest('El nombre de una cuenta regresiva va solo en palabras: la pared no puede dibujar imágenes.');
   return name;
 }
 
@@ -207,7 +207,7 @@ function autoItems(db: DB, today: string, people: readonly Member[]): Item[] {
     out.push({ id, label, date, source, person, added_by: null, via: null, event: null });
   };
   const christmas = nextYearly(today, '12-25');
-  auto('christmas', christmasId(christmas), 'Christmas', christmas, null);
+  auto('christmas', christmasId(christmas), 'Navidad', christmas, null);
   for (const member of people) {
     if (!member.birthday || !isDay(member.birthday)) continue;
     const date = nextYearly(today, member.birthday.slice(5));
@@ -245,7 +245,7 @@ function eventById(db: DB, id: string) {
 
 /** How an event reads on a countdown: a family member's birthday by their name, any other birthday with no age, else its title. */
 function eventLabel(title: string, people: readonly Member[]): string {
-  if (!isBirthdayTitle(title)) return squash(title) || 'An event';
+  if (!isBirthdayTitle(title)) return squash(title) || 'Un evento';
   const named = peopleInTitle(title, people)[0];
   const member = named ? people.find((entry) => entry.id === named) : undefined;
   return member ? birthdayOf(member.name) : withoutAge(title);
@@ -258,7 +258,7 @@ function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
     return [
       {
         id: 'demo-cd-roadtrip',
-        label: 'Summer Road Trip',
+        label: 'Viaje de verano',
         date: shiftDay(today, 14),
         source: 'date',
         person: null,
@@ -289,7 +289,8 @@ function arrange(items: readonly Item[]): Item[] {
   const seen = new Set<string>();
   const kept: Item[] = [];
   for (const item of items) {
-    const key = `${fold(item.label)}|${item.date}`;
+    const name = fold(item.label);
+    const key = `${name === 'christmas' ? 'navidad' : name}|${item.date}`;
     if (seen.has(key)) continue;
     seen.add(key);
     kept.push(item);
@@ -428,11 +429,11 @@ function objectBody(raw: unknown, keys: string[][], message: string): Record<str
 
 /** A coming event in the mirror, by its id, and the first of its days still to come. */
 function comingEvent(db: DB, raw: unknown, today: string): { id: string; day: string } {
-  if (typeof raw !== 'string') throw badRequest('Send the event to count down to.');
+  if (typeof raw !== 'string') throw badRequest('Mandá el evento para el que querés contar los días.');
   const event = eventById(db, raw);
   const day = event?.days.find((d) => d >= today);
-  if (!event || !day) throw notFound('That event is not coming on the calendar.');
-  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Pick an event within ${MAX_DAYS_AHEAD} days.`);
+  if (!event || !day) throw notFound('Ese evento no está próximo en el calendario.');
+  if (daysLeft(today, day) > MAX_DAYS_AHEAD) throw badRequest(`Elegí un evento dentro de los próximos ${MAX_DAYS_AHEAD} días.`);
   return { id: event.id, day };
 }
 
@@ -440,7 +441,7 @@ function comingEvent(db: DB, raw: unknown, today: string): { id: string; day: st
 function autoTarget(db: DB, id: string, at: number): Item {
   const today = houseDay(at);
   const item = autoItems(db, today, family(db, at)).find((entry) => entry.id === id);
-  if (!item) throw notFound('No countdown that comes by itself has that id.');
+  if (!item) throw notFound('Ninguna cuenta regresiva automática tiene ese id.');
   return item;
 }
 
@@ -464,8 +465,8 @@ function means(said: string, title: string): boolean {
 
 /** What Pat says back: what she counts down to and the time left. Never stored. */
 export function saidBack(label: string, left: number, added: boolean): string {
-  const when = left <= 0 ? "it's today!" : left === 1 ? "it's tomorrow." : `${left} days to go.`;
-  return `${added ? 'Counting down to' : 'Already counting down to'} ${label}, ${when}`;
+  const when = left <= 0 ? "¡es hoy!" : left === 1 ? "es mañana." : `faltan ${left} días.`;
+  return `${added ? 'Contando los días para' : 'Ya estamos contando los días para'} ${label}: ${when}`;
 }
 
 function exact(said: string, title: string): boolean {
@@ -483,30 +484,31 @@ function exact(said: string, title: string): boolean {
 function voicePlan(db: DB, name: string, day: unknown, at: number): { write: What } | { id: string } {
   const today = houseDay(at);
   if (day !== undefined) return { write: { name, day: comingDay(day, today) } };
+  const said = plain(name) === 'christmas' || plain(name) === 'christmas day' ? 'Navidad' : name;
   const visible = coming(db, at).list.filter(({ hidden }) => !hidden);
   const upcoming = eventsBetween(db, today, shiftDay(today, AUTO_HORIZON_DAYS))
     .map((event) => ({ event, first: event.days.find((d) => d >= today) }))
     .filter((entry): entry is { event: typeof entry.event; first: string } => entry.first !== undefined);
 
-  const exactShown = visible.find(({ item }) => exact(name, item.label));
+  const exactShown = visible.find(({ item }) => exact(said, item.label));
   if (exactShown) return { id: exactShown.item.id };
-  const exactEvent = upcoming.find(({ event }) => exact(name, event.title));
+  const exactEvent = upcoming.find(({ event }) => exact(said, event.title));
   if (exactEvent) return { write: { event: exactEvent.event.id, day: exactEvent.first } };
 
-  const partialShown = visible.find(({ item }) => means(name, item.label));
+  const partialShown = visible.find(({ item }) => means(said, item.label));
   if (partialShown) return { id: partialShown.item.id };
-  const partialEvent = upcoming.find(({ event }) => means(name, event.title));
+  const partialEvent = upcoming.find(({ event }) => means(said, event.title));
   if (partialEvent) return { write: { event: partialEvent.event.id, day: partialEvent.first } };
 
-  if (plain(name) === 'christmas' || plain(name) === 'christmas day') return { write: { name: 'Christmas', day: nextYearly(today, '12-25') } };
-  throw new HttpError(404, `I couldn't find ${name} on the calendar. Say the day too, or add it on a phone.`, 'not_found');
+  if (plain(name) === 'christmas' || plain(name) === 'christmas day' || plain(name) === 'navidad') return { write: { name: 'Navidad', day: nextYearly(today, '12-25') } };
+  throw new HttpError(404, `No encontré ${name} en el calendario. Decime también el día, o agregalo desde el celular.`, 'not_found');
 }
 
 /** Pat's answer: look up by exact id before label+date deduplication, and build the words she says back. */
 function voiceAnswer(db: DB, id: string, added: boolean, name: string, at: number) {
   const { today, items } = rawItems(db, at);
   const found = items.find((item) => item.id === id);
-  if (!found) throw notFound(`I couldn't find ${name} coming up.`);
+  if (!found) throw notFound(`No encontré ${name} entre los próximos.`);
   const countdown = toCountdown(found, today);
   return { countdown, added, said: saidBack(countdown.label, countdown.days_left, added) };
 }
@@ -521,7 +523,7 @@ export const ROUTES: Route[] = [
     handler: async (ctx) => {
       const parent = keeperPerson(ctx.db, ctx.actor);
       const today = houseDay(Date.now());
-      const body = objectBody(await ctx.body<unknown>(), [['event'], ['name', 'day']], 'Send { event } for something on the calendar, or { name, day }.');
+      const body = objectBody(await ctx.body<unknown>(), [['event'], ['name', 'day']], 'Mandá { event } para algo del calendario, o { name, day }.');
       const what = body.event !== undefined
         ? (({ id, day }) => ({ event: id, day }))(comingEvent(ctx.db, body.event, today))
         : { name: cleanName(body.name), day: comingDay(body.day, today) };
@@ -538,7 +540,7 @@ export const ROUTES: Route[] = [
       const parent = keeperPerson(ctx.db, ctx.actor);
       ctx.db.transaction(() => {
         const gone = ctx.db.query('DELETE FROM calendar_countdowns WHERE id = ?').run(ctx.params.id ?? '').changes;
-        if (!gone) throw notFound('No countdown a parent or Pat added has that id.');
+        if (!gone) throw notFound('Ninguna cuenta regresiva agregada por un adulto o por Pat tiene ese id.');
         audit(ctx.db, ctx.actor, 'calendar.countdown.remove', ctx.params.id ?? null, {});
       }).immediate();
       return countdownsPage(ctx.db, parent);
@@ -580,7 +582,7 @@ export const ROUTES: Route[] = [
     handler: async (ctx) => {
       const by = patDoor(ctx);
       const at = Date.now();
-      const body = objectBody(await ctx.body<unknown>(), [['name'], ['name', 'day']], 'Send { name } and, when a day was said, { day }.');
+      const body = objectBody(await ctx.body<unknown>(), [['name'], ['name', 'day']], 'Mandá { name } y, si se dijo un día, { day }.');
       const name = cleanName(body.name);
       const plan = voicePlan(ctx.db, name, body.day, at);
       if (!('write' in plan)) return voiceAnswer(ctx.db, plan.id, false, name, at);

@@ -116,7 +116,7 @@ for (const [name, corrupt] of Object.entries({
   'duplicate note placement': (data: any) => { data.notes.push(data.notes[0]); return data; },
   'reserved note id': (data: any) => { data.notes[0].id = 'retired_note_invalid'; return data; },
   'missing note': (data: any) => { data.notes.pop(); return data; },
-  'unresolved note': (data: any) => { data.notes[0].reference = 'no such note'; return data; },
+  'unresolved note': (data: any) => { data.notes[0].reference = 'no existe esa nota'; return data; },
   'guided note conflict': (data: any) => { data.notes[1].id = 'note_conflicting'; return data; },
   'duplicate review id': (data: any) => { data.reviews[1].id = data.reviews[0].id; return data; },
   'invalid review id': (data: any) => { data.reviews[0].id = -1; return data; },

@@ -35,7 +35,7 @@ import {
 import { eventsBetween, dayView } from '../server/modules/calendar/view.ts';
 import { seedUsers } from '../server/seed.ts';
 
-const NOW = Date.parse('2026-08-29T19:00:00Z'); // Saturday, 2:00 PM CDT
+const NOW = Date.parse('2026-08-29T19:00:00Z'); // Saturday, 14:00 CDT
 const TODAY = '2026-08-29';
 
 const ENV = [
@@ -112,7 +112,7 @@ const standup: Item = {
   status: 'confirmed',
   summary: 'Morning standup',
   updated: '2026-08-28T09:00:00.000Z',
-  // 1:30–2:30 PM CDT, so it covers NOW and the pill has something to say.
+  // 1:30–14:30 CDT, so it covers NOW and the pill has something to say.
   start: { dateTime: '2026-08-29T13:30:00-05:00', timeZone: 'America/Chicago' },
   end: { dateTime: '2026-08-29T14:30:00-05:00', timeZone: 'America/Chicago' },
 };
@@ -283,12 +283,12 @@ describe('a sync replaces one feed\'s window, atomically', () => {
     const today = eventsBetween(db, TODAY, TODAY);
     expect(today.map(({ id, title }) => [id, title])).toEqual([
       ['family:evt_camp', 'Church camp'], // all-day banners first
-      ['family:evt_soccer', 'Soccer practice'], // 1:00 PM
-      ['work:evt_standup', 'Morning standup'], // 1:30 PM
+      ['family:evt_soccer', 'Soccer practice'], // 13:00
+      ['work:evt_standup', 'Morning standup'], // 13:30
     ]);
-    expect(today[1]!.start_label).toBe('1:00 PM');
-    expect(today[1]!.end_label).toBe('2:30 PM');
-    expect(today[2]!.start_label).toBe('1:30 PM');
+    expect(today[1]!.start_label).toBe('13:00');
+    expect(today[1]!.end_label).toBe('14:30');
+    expect(today[2]!.start_label).toBe('13:30');
     expect(today[0]!.days).toEqual(['2026-08-29', '2026-08-30', '2026-08-31']);
 
     // A weekly recurrence is one row per instance, each on its own day.

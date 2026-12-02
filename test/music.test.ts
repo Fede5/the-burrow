@@ -107,9 +107,9 @@ test('a queue without a current item accepts index minus one, exposes the next s
     expect((await call(`/queue?room=${room}`)).queue).toMatchObject({ items: 1, next_item: queued, current_index: -1, current_item: null });
     expect((await call('/play', { room, item })).outcome).toBe('confirmed');
     f.queue.current_index = -2; f.queue.current_item = null;
-    await expect(readQueue(f.client, room)).rejects.toThrow('Up next could not be read');
+    await expect(readQueue(f.client, room)).rejects.toThrow('No se pudo leer lo que sigue');
     f.queue.current_index = -1; f.queue.current_item = queued;
-    await expect(readQueue(f.client, room)).rejects.toThrow('Up next could not be read');
+    await expect(readQueue(f.client, room)).rejects.toThrow('No se pudo leer lo que sigue');
   } finally { app.db.close(); f.client.stop(); }
 });
 
@@ -177,7 +177,7 @@ test('takeover names the owner, first confirm survives autofill, own/paused/idle
     expect((await call('/play', play)).outcome).toBe('confirmed'); f.tick();
     const count = f.calls.filter(c => c.path.endsWith('/play_media')).length;
     const prompt = await call('/play', play, 'leo');
-    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ room: 'Kitchen', name: 'Nora', title: 'Fixture song', tv: false }] } });
+    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ room: 'Cocina', name: 'Nora', title: 'Fixture song', tv: false }] } });
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(count);
     // Cancel is local: ignoring the confirmation produces no command.
     f.queue.items++;
@@ -195,8 +195,8 @@ test('grouped takeover checks every member, names all rooms, and enqueue updates
     const group = [f.sonos[0]!, f.sonos[4]!]; for (const id of group) f.states.get(id)!.attributes.group_members = group;
     f.states.get(f.sonos[4]!)!.state = 'playing'; f.states.get(f.sonos[4]!)!.attributes.media_title = 'Outside track';
     const prompt = await call('/play', { room: group[0], item });
-    expect(prompt.question.rooms).toEqual(['Kitchen', 'Playroom']);
-    expect(prompt.question.people[0].name).toBe('someone');
+    expect(prompt.question.rooms).toEqual(['Cocina', 'Sala de juegos']);
+    expect(prompt.question.people[0].name).toBe('alguien');
     expect((await call('/play', { room: group[0], item, confirmation: prompt.confirmation })).outcome).toBe('confirmed');
     for (const enqueue of ['next', 'add']) { f.tick(); expect((await call('/play', { room: group[0], item, enqueue })).outcome).toBe('confirmed'); }
     f.tick(); expect((await call('/play', { room: group[0], item })).outcome).toBe('confirmed');
@@ -215,7 +215,7 @@ test('unchanged queues cannot confirm a collection; unknown playback never gains
     expect((await call('/play', { room: f.sonos[0], item: { ...item, type: 'album', id: 'spotify:album:1234567890123456789012', title: 'Different collection title' } })).outcome).toBe('unknown');
     expect((await call('/browse')).recents).toEqual([]);
     f.states.get(f.sonos[0]!)!.state = 'playing'; f.tick();
-    expect((await call('/play', { room: f.sonos[0], item })).question.people[0].name).toBe('someone');
+    expect((await call('/play', { room: f.sonos[0], item })).question.people[0].name).toBe('alguien');
   } finally { app.db.close(); f.client.stop(); }
 });
 
@@ -229,7 +229,7 @@ test('collection ownership survives automatic forward movement but a replaced cu
     expect((await call('/play', play)).outcome).toBe('confirmed'); f.tick();
     f.queue.items++;
     f.queue.current_item.queue_item_id = 'outside-collection-replacement';
-    expect((await call('/play', play)).question.people[0].name).toBe('someone');
+    expect((await call('/play', play)).question.people[0].name).toBe('alguien');
   } finally { app.db.close(); f.client.stop(); }
 });
 
@@ -253,7 +253,7 @@ test('all eight rooms are honest, a parent sets the home speaker, last room wins
   const { app, call } = musicApp(); const second = musicApp();
   try {
     const rooms = await call('/rooms');
-    expect(rooms.rooms.map((r: any) => r.name)).toEqual(['Kitchen', 'Dining Room', 'Living Room', 'Study', 'Playroom', 'Primary Bedroom', 'Kids Room 1', 'Kids Room 2']);
+    expect(rooms.rooms.map((r: any) => r.name)).toEqual(['Cocina', 'Comedor', 'Living', 'Estudio', 'Sala de juegos', 'Dormitorio principal', 'Cuarto de los chicos 1', 'Cuarto de los chicos 2']);
     expect(rooms.rooms[6]).toMatchObject({ state: 'Offline', playable: false, player: null });
     await call('/home-speaker', { user_id: userId('nora'), room: f.sonos[0] }, 'nora', 403);
     await call('/home-speaker', { user_id: userId('nora'), room: f.sonos[0] }, 'alex');

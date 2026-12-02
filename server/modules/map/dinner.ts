@@ -9,8 +9,8 @@ export type DinnerResult =
   | { ok: true; result: 'called' | 'just_called'; message: string }
   | { ok: false; result: 'not_set_up' | 'failed' | 'entity_cooldown' | 'actor_budget' | 'not_allowed'; message: string };
 
-const NOT_SET_UP = { ok: false, result: 'not_set_up', message: 'Dinner call is not set up.' } as const;
-const JUST_CALLED = { ok: true, result: 'just_called', message: 'Dinner was just called.' } as const;
+const NOT_SET_UP = { ok: false, result: 'not_set_up', message: 'El aviso de cena no está configurado.' } as const;
+const JUST_CALLED = { ok: true, result: 'just_called', message: 'Ya se avisó que está la cena.' } as const;
 const calls = new WeakMap<DB, { lastCalled?: number; pending?: Promise<DinnerResult> }>();
 
 /** Read on each request, so configuring the house does not require a restart. */
@@ -55,10 +55,10 @@ async function callDinner(db: DB, actor: string): Promise<DinnerResult> {
           case 'entity_cooldown':
           case 'actor_budget':
           case 'not_allowed':
-            return { ok: false, result: command.reason, message: "The house didn't answer." };
+            return { ok: false, result: command.reason, message: "La casa no respondió." };
         }
       }
-      return { ok: true, result: 'called', message: 'Dinner called.' };
+      return { ok: true, result: 'called', message: 'Se avisó que está la cena.' };
     })();
     try {
       const result = await recent.pending;
@@ -69,7 +69,7 @@ async function callDinner(db: DB, actor: string): Promise<DinnerResult> {
     }
   } catch {
     // Never pass an upstream error, URL, token or response body to a caller or log.
-    return { ok: false, result: 'failed', message: "The house didn't answer." };
+    return { ok: false, result: 'failed', message: "La casa no respondió." };
   }
 }
 
@@ -83,7 +83,7 @@ export const dinnerRoute: Route = {
     const parent = getUser(ctx.db, person);
     if (!parent || parent.disabled_at || parent.role !== 'admin'
       || (ctx.actor.kind === 'agent' && !ctx.actor.scopes.includes('map:keeper'))) {
-      throw forbidden('that one is for grown-ups');
+      throw forbidden('eso es para los grandes');
     }
     const result = await callDinner(ctx.db, actorRef(ctx.actor));
     audit(ctx.db, ctx.actor, 'map.dinner', null, { result: result.result });

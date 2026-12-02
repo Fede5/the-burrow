@@ -60,10 +60,10 @@ test('state: every room with its state in words, unavailable ones not playable, 
     expect(state.rooms).toHaveLength(8);
     expect(state.lists.map((l: any) => l.id)).toEqual([playlist(1).id, album(2).id]);
     expect(state.lists[0]).toEqual({ id: playlist(1).id, type: 'playlist', title: 'Playlist 1', subtitle: 'Fixture' });
-    const kids_1 = state.rooms.find((r: any) => r.name === 'Kids Room 1');
+    const kids_1 = state.rooms.find((r: any) => r.name === 'Cuarto de los chicos 1');
     expect(kids_1).toMatchObject({ state: 'Offline', playable: false });
     expect(kids_1.reason).toBeTruthy();
-    expect(state.rooms.find((r: any) => r.name === 'Kitchen')).toMatchObject({ playable: true, state: 'Idle' });
+    expect(state.rooms.find((r: any) => r.name === 'Cocina')).toMatchObject({ playable: true, state: 'Idle' });
     expect(JSON.stringify(state)).not.toContain('nora');
   } finally { s.done(); }
 });
@@ -158,7 +158,7 @@ test('takeover: a list tapped over a family member\'s music names her and plays 
     expect((await s.call('/play', { room: s.f.sonos[0], item: { id: 'spotify:track:1234567890123456789012', type: 'track', title: 'Fixture song', subtitle: 'Fixture artist', art: null } }, 'nora')).outcome).toBe('confirmed'); s.f.tick();
     const count = s.plays().length;
     const prompt = await s.wall('/play', { id: playlist(1).id });
-    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ room: 'Kitchen', name: 'Nora' }], requested: 'Playlist 1' } });
+    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ room: 'Cocina', name: 'Nora' }], requested: 'Playlist 1' } });
     expect(s.plays()).toHaveLength(count);
     s.f.queue.items++;
     expect((await s.wall('/play', { id: playlist(1).id, confirmation: prompt.confirmation })).outcome).toBe('confirmed');

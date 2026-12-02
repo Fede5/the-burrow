@@ -120,7 +120,7 @@ describe('the lane is on, through the seams the foundation cut', () => {
     expect(Object.keys(RESERVED_MIGRATIONS)).toContain('calendar/003_countdowns.sql');
     expect(calendar.migrations.map((m) => m.name)).toContain('calendar/003_countdowns.sql');
     const res = await h.app.fetch(new Request('http://burrow.local/api/panel'), '192.0.2.42');
-    expect((await res.json()).blocks.calendar.countdowns).toContainEqual({ id: 'christmas:2026-12-25', label: 'Christmas', date: '2026-12-25', days_left: 33, words: '33 days', auto: true });
+    expect((await res.json()).blocks.calendar.countdowns).toContainEqual({ id: 'christmas:2026-12-25', label: 'Navidad', date: '2026-12-25', days_left: 33, words: '33 días', auto: true });
   });
 });
 
@@ -128,7 +128,7 @@ describe('countdowns that come by themselves (ISC-34)', () => {
   test('Christmas Day, a stored birthday and a birthday title count down by themselves', () => {
     const h = house();
     h.event('e1', "Dell's bday", '2026-12-05');
-    expect(labels(h.panel())).toEqual(["Cora's birthday · 9 days", "Dell's birthday · 13 days", 'Christmas · 33 days']);
+    expect(labels(h.panel())).toEqual(["Cumple de Cora · 9 días", "Cumple de Dell · 13 días", 'Navidad · 33 días']);
     expect(h.panel().every(({ auto }) => auto)).toBe(true);
   });
 
@@ -138,19 +138,19 @@ describe('countdowns that come by themselves (ISC-34)', () => {
     for (const title of counts) {
       const h = house();
       h.event('t', title, '2026-12-10');
-      expect(labels(h.panel()), title).toContain("Dell's birthday · 18 days");
+      expect(labels(h.panel()), title).toContain("Cumple de Dell · 18 días");
     }
     for (const title of none) {
       const h = house();
       h.event('t', title, '2026-12-10');
-      expect(labels(h.panel()).filter((line) => line.startsWith('Dell')), title).toEqual([]);
+      expect(labels(h.panel()).filter((line) => line.startsWith('Cumple de Dell')), title).toEqual([]);
     }
   });
 
   test('a stored birthday and a title on the same day are one countdown; outside 60 days, none', () => {
     const h = house();
     h.event('cora', "Cora's 12th birthday", '2026-12-01');
-    expect(labels(h.panel()).filter((line) => line.startsWith('Cora'))).toEqual(["Cora's birthday · 9 days"]);
+    expect(labels(h.panel()).filter((line) => line.startsWith('Cumple de Cora'))).toEqual(["Cumple de Cora · 9 días"]);
     const far = house(Date.parse('2026-09-01T17:00:00Z'));
     expect(far.panel().map(({ id }) => id)).not.toContain('christmas:2026-12-25');
     expect(countdowns.AUTO_HORIZON_DAYS).toBe(60);
@@ -164,16 +164,16 @@ describe('countdowns that come by themselves (ISC-34)', () => {
        VALUES ('family:bday2d', 'family', ?, NULL, 1, NULL, NULL, '2026-12-04', '2026-12-06', ?)`,
     ).run("Dell's birthday weekend", new Date(NOON).toISOString());
     const thursday = h.panelAt(Date.parse('2026-12-03T18:00:00Z'));
-    const dell = thursday.find((c) => c.label === "Dell's birthday")!;
+    const dell = thursday.find((c) => c.label === "Cumple de Dell")!;
     expect(dell).toMatchObject({ id: `birthday:${h.ids.Dell}:2026-12-04`, date: '2026-12-04' });
 
     // Hide Friday's birthday.
     const ada = { cookie: h.cookie('Ada') };
     setSystemTime(new Date(Date.parse('2026-12-04T18:00:00Z')));
     expect((await h.call(`${M}/countdowns/hidden/${encodeURIComponent(dell.id)}`, ada, { method: 'PUT' })).status).toBe(200);
-    expect(h.panelAt(Date.parse('2026-12-04T18:00:00Z')).some((c) => c.label === "Dell's birthday")).toBe(false);
+    expect(h.panelAt(Date.parse('2026-12-04T18:00:00Z')).some((c) => c.label === "Cumple de Dell")).toBe(false);
     // On Saturday 2026-12-05, it must NOT reappear under a Saturday date/id.
-    expect(h.panelAt(Date.parse('2026-12-05T18:00:00Z')).some((c) => c.label === "Dell's birthday")).toBe(false);
+    expect(h.panelAt(Date.parse('2026-12-05T18:00:00Z')).some((c) => c.label === "Cumple de Dell")).toBe(false);
   });
 
   test('a birthday on 29 February comes on the 28th in other years', () => {
@@ -182,7 +182,7 @@ describe('countdowns that come by themselves (ISC-34)', () => {
     expect(countdowns.nextYearly('2026-12-25', '12-25')).toBe('2026-12-25');
     expect(countdowns.nextYearly('2026-12-26', '12-25')).toBe('2027-12-25');
     const h = house(Date.parse('2027-02-01T18:00:00Z'));
-    expect(labels(h.panel())).toContain("Fenna's birthday · 27 days");
+    expect(labels(h.panel())).toContain("Cumple de Fenna · 27 días");
   });
 });
 
@@ -193,7 +193,7 @@ describe('family only (ISC-107)', () => {
     h.event('g2', "Grandma's 80th birthday", '2026-12-06');
     h.event('g3', 'Birthday party', '2026-12-07');
     const list = h.panel();
-    expect(labels(list)).toEqual(["Cora's birthday · 9 days", 'Christmas · 33 days']);
+    expect(labels(list)).toEqual(["Cumple de Cora · 9 días", 'Navidad · 33 días']);
     expect(JSON.stringify(list)).not.toContain('Gus');
     // Gus's stored birthday (12-03) is inside the window, and still nothing.
     expect(list.some(({ date }) => date === '2026-12-03')).toBe(false);
@@ -202,7 +202,7 @@ describe('family only (ISC-107)', () => {
   test('a disabled family member counts down no longer', () => {
     const h = house();
     h.db.query('UPDATE users SET disabled_at = ? WHERE id = ?').run(new Date(NOON).toISOString(), h.ids.Cora!);
-    expect(labels(h.panel())).toEqual(['Christmas · 33 days']);
+    expect(labels(h.panel())).toEqual(['Navidad · 33 días']);
   });
 });
 
@@ -211,8 +211,8 @@ describe('a birthday shows no age or year (ISC-106)', () => {
     for (const title of ["Dell's 8th birthday", 'Dell turns 9: birthday!', "Dell's birthday 2026", "Dell's ninth birthday", 'Dell 10 bday', "Dell's twenty-first birthday"]) {
       const h = house();
       h.event('t', title, '2026-12-10');
-      const dell = h.panel().find(({ label }) => label.startsWith('Dell'));
-      expect(dell?.label, title).toBe("Dell's birthday");
+      const dell = h.panel().find(({ label }) => label.startsWith('Cumple de Dell'));
+      expect(dell?.label, title).toBe("Cumple de Dell");
       // The only number on it is the time left.
       expect(`${dell!.label} ${dell!.words}`.match(/\d+/g), title).toEqual([String(dell!.days_left)]);
     }
@@ -224,16 +224,16 @@ describe('a birthday shows no age or year (ISC-106)', () => {
     dateRow(h, "Grandma's 80th birthday", '2026-12-11');
     dateRow(h, 'Week 3 of school', '2026-12-12');
     const shown = labels(h.panel());
-    expect(shown).toContain("Dell's birthday · 18 days");
-    expect(shown).toContain("Grandma's birthday · 19 days");
-    expect(shown, 'a name that is no birthday keeps its numbers').toContain('Week 3 of school · 20 days');
+    expect(shown).toContain("Cumple de Dell · 18 días");
+    expect(shown).toContain("Grandma's birthday · 19 días");
+    expect(shown, 'a name that is no birthday keeps its numbers').toContain('Week 3 of school · 20 días');
     expect(shown.join(' ')).not.toMatch(/8th|80th/);
   });
 
   test('a stored birthday shows the days left and never the year it was', () => {
     const h = house();
-    const cora = h.panel().find(({ label }) => label.startsWith('Cora'))!;
-    expect(cora).toMatchObject({ label: "Cora's birthday", words: '9 days', date: '2026-12-01' });
+    const cora = h.panel().find(({ label }) => label.startsWith('Cumple de Cora'))!;
+    expect(cora).toMatchObject({ label: "Cumple de Cora", words: '9 días', date: '2026-12-01' });
     expect(JSON.stringify(h.panel())).not.toContain('2014');
   });
 
@@ -242,13 +242,13 @@ describe('a birthday shows no age or year (ISC-106)', () => {
     expect(countdowns.withoutAge('Uncle Rob turns sixty-five birthday party')).toBe('Uncle Rob birthday party');
     expect(countdowns.withoutAge("Nana's birthday (90)")).toBe("Nana's birthday");
     expect(countdowns.withoutAge('Birthday 2027')).toBe('Birthday');
-    expect(countdowns.withoutAge('21')).toBe('A birthday');
+    expect(countdowns.withoutAge('21')).toBe('Un cumpleaños');
   });
 });
 
 describe('the words (ISC-37)', () => {
   test('N days, Tomorrow and Today!', () => {
-    expect([0, 1, 2, 4, 33, 366].map(countdowns.countdownWords)).toEqual(['Today!', 'Tomorrow', '2 days', '4 days', '33 days', '366 days']);
+    expect([0, 1, 2, 4, 33, 366].map(countdowns.countdownWords)).toEqual(['¡Hoy!', 'Mañana', '2 días', '4 días', '33 días', '366 días']);
   });
 
   test('the panel holds every countdown coming, nearest first, the same name on the same day once', () => {
@@ -256,7 +256,7 @@ describe('the words (ISC-37)', () => {
     dateRow(h, 'Lake trip', '2026-11-23');
     dateRow(h, 'Christmas', '2026-12-25');
     dateRow(h, 'Ice skating', '2026-11-22');
-    expect(labels(h.panel())).toEqual(['Ice skating · Today!', 'Lake trip · Tomorrow', "Cora's birthday · 9 days", 'Christmas · 33 days']);
+    expect(labels(h.panel())).toEqual(['Ice skating · ¡Hoy!', 'Lake trip · Mañana', "Cumple de Cora · 9 días", 'Christmas · 33 días']);
     // The parent's Christmas stands in for the one that came by itself.
     expect(h.panel().find(({ label }) => label === 'Christmas')!.auto).toBe(false);
   });
@@ -267,7 +267,7 @@ describe('gone after its date (ISC-38)', () => {
     const h = house();
     dateRow(h, 'Lake trip', '2026-11-25');
     const day = (iso: string) => labels(h.panelAt(Date.parse(iso))).filter((line) => line.startsWith('Lake'));
-    expect(day('2026-11-26T05:59:00Z')).toEqual(['Lake trip · Today!']); // 23:59 on the 25th
+    expect(day('2026-11-26T05:59:00Z')).toEqual(['Lake trip · ¡Hoy!']); // 23:59 on the 25th
     expect(day('2026-11-26T06:01:00Z')).toEqual([]); // 00:01 on the 26th
   });
 
@@ -285,9 +285,9 @@ describe('gone after its date (ISC-38)', () => {
     const h = house();
     const id = h.event('trip', 'Pancake picnic', '2026-11-28');
     h.db.query("INSERT INTO calendar_countdowns (id, kind, event_id, name, day, added_by, via) VALUES (?, 'event', ?, NULL, '2026-11-28', ?, 'phone')").run(rid('cd'), id, h.ids.Ada!);
-    expect(labels(h.panel())).toContain('Pancake picnic · 6 days');
+    expect(labels(h.panel())).toContain('Pancake picnic · 6 días');
     h.db.query("UPDATE calendar_events SET start_date = '2026-11-29', end_date = '2026-11-30' WHERE id = ?").run(id);
-    expect(labels(h.panel())).toContain('Pancake picnic · 7 days');
+    expect(labels(h.panel())).toContain('Pancake picnic · 7 días');
     h.db.query('DELETE FROM calendar_events WHERE id = ?').run(id);
     expect(labels(h.panel()).some((line) => line.startsWith('Pancake'))).toBe(false);
   });
@@ -298,30 +298,30 @@ describe('the count turns at the house\'s midnight (ISC-39)', () => {
 
   test('23:59 and 00:01 America/Chicago', () => {
     const h = house();
-    expect(at(h, '2026-12-24T05:59:00Z', 'Christmas')).toBe('Christmas · 2 days'); // 23:59 on the 23rd
-    expect(at(h, '2026-12-24T06:01:00Z', 'Christmas')).toBe('Christmas · Tomorrow'); // 00:01 on the 24th
-    expect(at(h, '2026-12-25T05:59:00Z', 'Christmas')).toBe('Christmas · Tomorrow');
-    expect(at(h, '2026-12-25T06:01:00Z', 'Christmas')).toBe('Christmas · Today!');
+    expect(at(h, '2026-12-24T05:59:00Z', 'Navidad')).toBe('Navidad · 2 días'); // 23:59 on the 23rd
+    expect(at(h, '2026-12-24T06:01:00Z', 'Navidad')).toBe('Navidad · Mañana'); // 00:01 on the 24th
+    expect(at(h, '2026-12-25T05:59:00Z', 'Navidad')).toBe('Navidad · Mañana');
+    expect(at(h, '2026-12-25T06:01:00Z', 'Navidad')).toBe('Navidad · ¡Hoy!');
     // Not UTC's midnight: at 18:01 house time on the 24th it is still the 24th.
-    expect(at(h, '2026-12-25T00:01:00Z', 'Christmas')).toBe('Christmas · Tomorrow');
+    expect(at(h, '2026-12-25T00:01:00Z', 'Navidad')).toBe('Navidad · Mañana');
   });
 
   test('across the spring clock change of 2027 (14 March, 02:00 CST to 03:00 CDT)', () => {
     const h = house();
     dateRow(h, 'Spring day', '2027-03-15');
-    expect(at(h, '2027-03-14T05:59:00Z', 'Spring')).toBe('Spring day · 2 days'); // 23:59 CST on the 13th
-    expect(at(h, '2027-03-14T06:01:00Z', 'Spring')).toBe('Spring day · Tomorrow'); // 00:01 CST on the 14th
-    expect(at(h, '2027-03-15T04:59:00Z', 'Spring')).toBe('Spring day · Tomorrow'); // 23:59 CDT on the 14th
-    expect(at(h, '2027-03-15T05:01:00Z', 'Spring')).toBe('Spring day · Today!'); // 00:01 CDT on the 15th
+    expect(at(h, '2027-03-14T05:59:00Z', 'Spring')).toBe('Spring day · 2 días'); // 23:59 CST on the 13th
+    expect(at(h, '2027-03-14T06:01:00Z', 'Spring')).toBe('Spring day · Mañana'); // 00:01 CST on the 14th
+    expect(at(h, '2027-03-15T04:59:00Z', 'Spring')).toBe('Spring day · Mañana'); // 23:59 CDT on the 14th
+    expect(at(h, '2027-03-15T05:01:00Z', 'Spring')).toBe('Spring day · ¡Hoy!'); // 00:01 CDT on the 15th
   });
 
   test('across the autumn clock change of 2027 (7 November, 02:00 CDT to 01:00 CST)', () => {
     const h = house();
     dateRow(h, 'Fall day', '2027-11-08');
-    expect(at(h, '2027-11-07T04:59:00Z', 'Fall')).toBe('Fall day · 2 days'); // 23:59 CDT on the 6th
-    expect(at(h, '2027-11-07T05:01:00Z', 'Fall')).toBe('Fall day · Tomorrow'); // 00:01 CDT on the 7th
-    expect(at(h, '2027-11-08T05:59:00Z', 'Fall')).toBe('Fall day · Tomorrow'); // 23:59 CST on the 7th
-    expect(at(h, '2027-11-08T06:01:00Z', 'Fall')).toBe('Fall day · Today!'); // 00:01 CST on the 8th
+    expect(at(h, '2027-11-07T04:59:00Z', 'Fall')).toBe('Fall day · 2 días'); // 23:59 CDT on the 6th
+    expect(at(h, '2027-11-07T05:01:00Z', 'Fall')).toBe('Fall day · Mañana'); // 00:01 CDT on the 7th
+    expect(at(h, '2027-11-08T05:59:00Z', 'Fall')).toBe('Fall day · Mañana'); // 23:59 CST on the 7th
+    expect(at(h, '2027-11-08T06:01:00Z', 'Fall')).toBe('Fall day · ¡Hoy!'); // 00:01 CST on the 8th
   });
 });
 
@@ -338,10 +338,10 @@ describe('a parent picks on a phone (ISC-35)', () => {
 
     res = await h.call(`${M}/countdowns`, ada, { method: 'POST', body: { name: 'Lake trip', day: '2026-12-12' } });
     expect(res.status).toBe(200);
-    expect(res.body.countdowns.find((row: any) => row.label === 'Lake trip')).toMatchObject({ words: '20 days', auto: false, hidden: false, added_by: 'Ada Testkin', via: 'phone' });
+    expect(res.body.countdowns.find((row: any) => row.label === 'Lake trip')).toMatchObject({ words: '20 días', auto: false, hidden: false, added_by: 'Ada Testkin', via: 'phone' });
 
     res = await h.call(`${M}/countdowns`, ada, { method: 'POST', body: { event: picnic } });
-    expect(res.body.countdowns.find((row: any) => row.label === 'Pancake picnic')).toMatchObject({ words: '6 days', auto: false });
+    expect(res.body.countdowns.find((row: any) => row.label === 'Pancake picnic')).toMatchObject({ words: '6 días', auto: false });
     expect(res.body.events).toEqual([]);
     // The event countdown holds the event's id and never its title.
     expect(JSON.stringify(h.db.query('SELECT * FROM calendar_countdowns').all())).not.toContain('Pancake');
@@ -354,11 +354,11 @@ describe('a parent picks on a phone (ISC-35)', () => {
     expect(res.body.countdowns.some((row: any) => row.label === 'Lake trip')).toBe(false);
 
     res = await h.call(`${M}/countdowns/hidden/${encodeURIComponent('christmas:2026-12-25')}`, ada, { method: 'PUT' });
-    expect(res.body.countdowns.find((row: any) => row.label === 'Christmas')).toMatchObject({ hidden: true, auto: true, added_by: null });
-    expect(labels(h.panel())).toEqual(['Pancake picnic · 6 days', "Cora's birthday · 9 days"]);
+    expect(res.body.countdowns.find((row: any) => row.label === 'Navidad')).toMatchObject({ hidden: true, auto: true, added_by: null });
+    expect(labels(h.panel())).toEqual(['Pancake picnic · 6 días', "Cumple de Cora · 9 días"]);
     res = await h.call(`${M}/countdowns/hidden/${encodeURIComponent('christmas:2026-12-25')}`, ada, { method: 'DELETE' });
-    expect(res.body.countdowns.find((row: any) => row.label === 'Christmas').hidden).toBe(false);
-    expect(labels(h.panel())).toContain('Christmas · 33 days');
+    expect(res.body.countdowns.find((row: any) => row.label === 'Navidad').hidden).toBe(false);
+    expect(labels(h.panel())).toContain('Navidad · 33 días');
 
     // Every change is audited, naming no title, name or day.
     const rows = h.db.query<{ action: string; target: string | null; meta: string | null }, []>("SELECT action, target, meta FROM audit_log WHERE action LIKE 'calendar.countdown.%' ORDER BY id").all();
@@ -372,7 +372,7 @@ describe('a parent picks on a phone (ISC-35)', () => {
     const id = `birthday:${h.ids.Cora}:2026-12-01`;
     let res = await h.call(`${M}/countdowns/hidden/${encodeURIComponent(id)}`, ada, { method: 'PUT' });
     expect(res.status).toBe(200);
-    expect(labels(h.panel())).toEqual(['Christmas · 33 days']);
+    expect(labels(h.panel())).toEqual(['Navidad · 33 días']);
     expect((await h.call(`${M}/countdowns/${encodeURIComponent(id)}`, ada, { method: 'DELETE' })).status).toBe(404);
     expect((await h.call(`${M}/countdowns/hidden/${encodeURIComponent(`birthday:${h.ids.Gus}:2026-12-03`)}`, ada, { method: 'PUT' })).status).toBe(404);
     expect((await h.call(`${M}/countdowns/hidden/christmas%3A2027-12-25`, ada, { method: 'PUT' })).status).toBe(404);
@@ -434,9 +434,9 @@ describe("Pat's door (ISC-36)", () => {
     const h = withPat();
     let res = await h.say({ name: 'Lake trip', day: '2026-12-12' });
     expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ added: true, said: 'Counting down to Lake trip, 20 days to go.', countdown: { label: 'Lake trip', words: '20 days', auto: false } });
+    expect(res.body).toMatchObject({ added: true, said: 'Contando los días para Lake trip: faltan 20 días.', countdown: { label: 'Lake trip', words: '20 días', auto: false } });
     res = await h.say({ name: 'lake trip', day: '2026-12-12' });
-    expect(res.body).toMatchObject({ added: false, said: 'Already counting down to Lake trip, 20 days to go.' });
+    expect(res.body).toMatchObject({ added: false, said: 'Ya estamos contando los días para Lake trip: faltan 20 días.' });
     expect(h.db.query("SELECT via, added_by FROM calendar_countdowns").all()).toEqual([{ via: 'voice', added_by: h.ids.Pat }]);
     const audits = h.db.query<{ action: string; meta: string }, []>("SELECT action, meta FROM audit_log WHERE action = 'calendar.countdown.voice'").all();
     expect(audits).toEqual([{ action: 'calendar.countdown.voice', meta: '{"kind":"date"}' }]);
@@ -446,23 +446,23 @@ describe("Pat's door (ISC-36)", () => {
     const h = withPat();
     h.event('recital', 'Piano recital', '2026-12-19');
     let res = await h.say({ name: 'the piano recital' });
-    expect(res.body).toMatchObject({ added: true, said: 'Counting down to Piano recital, 27 days to go.' });
+    expect(res.body).toMatchObject({ added: true, said: 'Contando los días para Piano recital: faltan 27 días.' });
     expect(h.db.query('SELECT kind, name FROM calendar_countdowns').all()).toEqual([{ kind: 'event', name: null }]);
-    res = await h.say({ name: "Cora's birthday" });
-    expect(res.body).toMatchObject({ added: false, said: "Already counting down to Cora's birthday, 9 days to go." });
+    res = await h.say({ name: "cumple de Cora" });
+    expect(res.body).toMatchObject({ added: false, said: "Ya estamos contando los días para Cumple de Cora: faltan 9 días." });
     res = await h.say({ name: 'Christmas' });
-    expect(res.body).toMatchObject({ added: false, said: 'Already counting down to Christmas, 33 days to go.' });
+    expect(res.body).toMatchObject({ added: false, said: 'Ya estamos contando los días para Navidad: faltan 33 días.' });
     res = await h.say({ name: 'Moon landing' });
     expect(res.status).toBe(404);
-    expect(res.body.message).toContain("I couldn't find Moon landing on the calendar");
+    expect(res.body.message).toContain("No encontré Moon landing en el calendario");
     expect(h.db.query('SELECT COUNT(*) AS n FROM calendar_countdowns').get()).toEqual({ n: 1 });
   });
 
   test("Christmas beyond the window, today and tomorrow, in Pat's words", async () => {
     const h = withPat(Date.parse('2026-09-01T17:00:00Z'));
-    expect((await h.say({ name: 'christmas day' })).body).toMatchObject({ added: true, said: 'Counting down to Christmas, 115 days to go.' });
-    expect((await h.say({ name: 'Bake day', day: '2026-09-01' })).body.said).toBe("Counting down to Bake day, it's today!");
-    expect((await h.say({ name: 'Swim day', day: '2026-09-02' })).body.said).toBe("Counting down to Swim day, it's tomorrow.");
+    expect((await h.say({ name: 'christmas day' })).body).toMatchObject({ added: true, said: 'Contando los días para Navidad: faltan 115 días.' });
+    expect((await h.say({ name: 'Bake day', day: '2026-09-01' })).body.said).toBe("Contando los días para Bake day: ¡es hoy!");
+    expect((await h.say({ name: 'Swim day', day: '2026-09-02' })).body.said).toBe("Contando los días para Swim day: es mañana.");
   });
 
   test('only Pat\'s own named house token: closed while unset, and never the public door, a parent, or another token', async () => {
@@ -500,7 +500,7 @@ describe("Pat's door (ISC-36)", () => {
     // Pat adds "Dell's birthday" on 2026-12-10 (same rendered label+date, different raw name -> inserts new row).
     const dup = await h.say({ name: "Dell's birthday", day: '2026-12-10' });
     expect(dup.status).toBe(200);
-    expect(dup.body).toMatchObject({ added: true, countdown: { label: "Dell's birthday", date: '2026-12-10' } });
+    expect(dup.body).toMatchObject({ added: true, countdown: { label: "Cumple de Dell", date: '2026-12-10' } });
 
     // 2. Earlier event "School play rehearsal" (11-28) and later exact event "School play" (12-05).
     h.event('rehearsal', 'School play rehearsal', '2026-11-28');

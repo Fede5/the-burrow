@@ -115,13 +115,13 @@ afterAll(() => {
 });
 
 const EXPECTED_ROOMS = ([
-  ['kitchen', 'Kitchen', 1], ['living', 'Living Room', 1], ['dining', 'Dining Room', 1],
-  ['entry', 'Entry', 1], ['study', 'Study', 1], ['pantry', 'Pantry', 1],
-  ['guest-bath', 'Guest Bath', 1], ['porch', 'Front Porch', 1], ['garage', 'Garage', 1],
-  ['stairs1', 'Stairs', 1],
-  ['hallway', 'Upstairs Hall', 2], ['master', 'Primary Bedroom', 2], ['master-bath', 'Primary Bath', 2],
-  ['kids-1', 'Kids Room 1', 2], ['kids-2', 'Kids Room 2', 2], ['bath', 'Family Bath', 2],
-  ['laundry', 'Laundry', 2], ['playroom', 'Playroom', 2], ['stairs2', 'Stairs', 2],
+  ['kitchen', 'Cocina', 1], ['living', 'Living', 1], ['dining', 'Comedor', 1],
+  ['entry', 'Entrada', 1], ['study', 'Estudio', 1], ['pantry', 'Despensa', 1],
+  ['guest-bath', 'Baño visitas', 1], ['porch', 'Galería', 1], ['garage', 'Garage', 1],
+  ['stairs1', 'Escalera', 1],
+  ['hallway', 'Pasillo', 2], ['master', 'Dormitorio', 2], ['master-bath', 'Baño suite', 2],
+  ['kids-1', 'Chicos 1', 2], ['kids-2', 'Chicos 2', 2], ['bath', 'Baño', 2],
+  ['laundry', 'Lavadero', 2], ['playroom', 'Juegos', 2], ['stairs2', 'Escalera', 2],
 ] as const).map(([id, label, floor]) => ({ id, label, floor,
   cx: MAP_PLAN.rooms[id].center.x / MAP_PLAN.canvas.width * 100,
   cy: MAP_PLAN.rooms[id].center.y / MAP_PLAN.canvas.height * 100 }));
@@ -138,9 +138,9 @@ describe("Marauder's Map registry contract", () => {
     const registered = MODULES.find((module) => module.id === 'map');
     expect(registered).toBe(map);
     expect(map.id).toBe('map');
-    expect(map.title).toBe("The Marauder's Map");
+    expect(map.title).toBe('Mapa');
     expect(map.nav).toEqual({
-      label: "Marauder's Map",
+      label: 'Mapa',
       glyph: '🗺',
       href: '/map',
       order: 60,

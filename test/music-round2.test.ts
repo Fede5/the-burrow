@@ -95,10 +95,10 @@ for (const change of ['current', 'next', 'reset', 'regroup', 'outside'] as const
     if (change === 'reset') f.queue.current_index = 0;
     if (change === 'regroup') f.states.get(tv)!.attributes.group_members = [tv, f.sonos[4]!];
     if (change === 'outside') Object.assign(f.states.get(f.ma[1]!)!.attributes, { app_id: 'Spotify', active_queue: null });
-    expect((await call('/play', body, 'nora')).question.people.find((p: { room: string }) => p.room === 'Dining Room').name).toBe('someone');
+    expect((await call('/play', body, 'nora')).question.people.find((p: { room: string }) => p.room === 'Comedor').name).toBe('alguien');
     Object.assign(f.queue, oldQueue); f.states.get(tv)!.attributes.group_members = oldMembers;
     Object.assign(f.states.get(f.ma[1]!)!.attributes, { app_id: 'music_assistant', active_queue: 'RINCON_FIXTURE' });
-    expect((await call('/play', body, 'nora')).question.people[0].name).toBe('someone');
+    expect((await call('/play', body, 'nora')).question.people[0].name).toBe('alguien');
   } finally { app.db.close(); f.client.stop(); }
 });
 
@@ -121,7 +121,7 @@ test('an upgraded record without queue anchors is someone until a new play confi
     f.queue.items = 1; f.queue.current_item = { queue_item_id: 'legacy-current', name: 'Fixture song' };
     app.db.query('INSERT INTO music_play_records(room,user_id,queue_count,queue_index,members) VALUES(?,?,?,?,?)').run(room, userId('leo'), 1, 0, JSON.stringify([room]));
     const prompt = await call('/play', body, 'nora');
-    expect(prompt.question.people[0].name).toBe('someone');
+    expect(prompt.question.people[0].name).toBe('alguien');
     expect((await call('/play', { ...body, confirmation: prompt.confirmation }, 'nora')).outcome).toBe('confirmed');
     expect((await call('/play', body, 'leo')).question.people[0].name).toBe('Nora');
   } finally { app.db.close(); f.client.stop(); }

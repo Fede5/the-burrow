@@ -52,7 +52,7 @@ export function moveVerse(
   return db.transaction((): Moved => {
     const verses = listVerses(db, input.deck.id);
     const from = verses.findIndex((v) => v.id === verseId);
-    if (from < 0) throw notFound(`no such verse in ${input.deck.name}`);
+    if (from < 0) throw notFound(`no existe ese versículo in ${input.deck.name}`);
     if (typeof to !== 'number' || !Number.isInteger(to) || to < 0 || to >= verses.length) {
       throw badRequest(`to is a place from 0 to ${verses.length - 1}`);
     }

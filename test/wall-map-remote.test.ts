@@ -141,11 +141,11 @@ describe('the wall TV remote route', () => {
 
     const adults = await press(app, { entity_id: TV, command: 'up' });
     expect(adults.status).toBe(403);
-    expect(await adults.text()).toContain('that remote is for grown-ups');
+    expect(await adults.text()).toContain('ese control remoto es para los grandes');
     expect((await press(app, { entity_id: HIDDEN, command: 'up' })).status).toBe(404);
     const bare = await press(app, { entity_id: BARE, command: 'up' });
     expect(bare.status).toBe(400);
-    expect(await bare.text()).toContain('that screen has no remote');
+    expect(await bare.text()).toContain('esa pantalla no tiene control remoto');
     expect((await press(app, { entity_id: TV, command: 'turn_off' })).status).toBe(400);
 
     expect(house.sent).toEqual([]);

@@ -304,7 +304,7 @@ describe('grocery intake lane', () => {
     expect(repeated.status).toBe(404);
     expect(await json<{ error: string; message: string }>(repeated)).toEqual({
       error: 'not_found',
-      message: 'no such active grocery item',
+      message: 'no existe ese ítem activo de la lista',
     });
     expect(app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_items').get()!.n)
       .toBe(1);
@@ -325,7 +325,7 @@ describe('grocery intake lane', () => {
       body: { name: 'Must not land' },
     });
     expect(refused.status).toBe(403);
-    expect((await json<{ message: string }>(refused)).message).toContain('bound to a person');
+    expect((await json<{ message: string }>(refused)).message).toContain('asociado a ninguna persona');
     expect(
       app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_items').get()!.n,
     ).toBe(0);

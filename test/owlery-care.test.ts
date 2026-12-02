@@ -217,10 +217,10 @@ describe('owl care pure state', () => {
 
   test('trinkets returns every earned rung plus the exact next rung and need', () => {
     expect(TRINKET_LADDER).toEqual([
-      { key: 'ribbon', label: 'a ribbon', glyph: '🎀', at: 5 },
-      { key: 'feather', label: 'a feather', glyph: '🪶', at: 10 },
-      { key: 'bell', label: 'a little bell', glyph: '🔔', at: 25 },
-      { key: 'golden-feather', label: 'a golden feather', glyph: '✨', at: 50 },
+      { key: 'ribbon', label: 'un moño', glyph: '🎀', at: 5 },
+      { key: 'feather', label: 'una pluma', glyph: '🪶', at: 10 },
+      { key: 'bell', label: 'una campanita', glyph: '🔔', at: 25 },
+      { key: 'golden-feather', label: 'una pluma dorada', glyph: '✨', at: 50 },
     ]);
 
     const cases = [
@@ -246,19 +246,19 @@ describe('owl care pure state', () => {
 
   test('careWords names all five family-card states exactly', () => {
     expect(careWords({ resting: true, hungry: false, ruffled: false }, 'Athena')).toBe(
-      'Athena is resting',
+      'Athena está descansando',
     );
     expect(careWords({ resting: false, hungry: true, ruffled: true }, 'Athena')).toBe(
-      'Athena came home hungry and ruffled',
+      'Athena volvió con hambre y despeinada',
     );
     expect(careWords({ resting: false, hungry: true, ruffled: false }, 'Athena')).toBe(
-      'Athena came home hungry',
+      'Athena volvió con hambre',
     );
     expect(careWords({ resting: false, hungry: false, ruffled: true }, 'Athena')).toBe(
-      'Athena is ruffled',
+      'Athena está despeinada',
     );
     expect(careWords({ resting: false, hungry: false, ruffled: false }, 'Athena')).toBe(
-      'Athena is content',
+      'Athena está contenta',
     );
   });
 });
@@ -656,7 +656,7 @@ describe('owl care queries and writes', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(HttpError);
         expect((error as HttpError).status).toBe(400);
-        expect((error as HttpError).message).toBe('claim an owl first');
+        expect((error as HttpError).message).toBe('primero elegí una lechuza');
       }
     }
   });
@@ -880,7 +880,7 @@ describe('owl care routes', () => {
     });
     expect(forged.status).toBe(403);
     expect(((await forged.json()) as { message: string }).message).toBe(
-      'a bound token acts only as its own person',
+      'un token asociado actúa solo como su propia persona',
     );
     expect(careRow(app.db, maya)).toBeNull();
 
@@ -889,7 +889,7 @@ describe('owl care routes', () => {
       cookie: cookies.Nora,
     });
     expect(noOwl.status).toBe(400);
-    expect(((await noOwl.json()) as { message: string }).message).toBe('claim an owl first');
+    expect(((await noOwl.json()) as { message: string }).message).toBe('primero elegí una lechuza');
 
     const eli = userId('Eli');
     updateUser(app.db, eli, { role: 'guest' });
@@ -899,7 +899,7 @@ describe('owl care routes', () => {
       cookie: cookies.Eli,
     });
     expect(guest.status).toBe(400);
-    expect(((await guest.json()) as { message: string }).message).toBe('claim an owl first');
+    expect(((await guest.json()) as { message: string }).message).toBe('primero elegí una lechuza');
 
     const response = await call(app, '/owls', { cookie: cookies.Leo });
     expect(response.status).toBe(200);

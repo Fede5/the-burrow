@@ -90,14 +90,14 @@ export async function storeMedia(
   file: File,
   uploadedBy: string | null,
 ): Promise<MediaRow> {
-  if (file.size > MAX_BYTES) throw badRequest('that file is too big — 20 MB is the limit');
+  if (file.size > MAX_BYTES) throw badRequest('ese archivo es demasiado grande: el límite es 20 MB');
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength === 0) throw badRequest('that file is empty');
+  if (bytes.byteLength === 0) throw badRequest('ese archivo está vacío');
 
   // The bytes decide, not the upload's claim about itself.
   const spec = classifyMedia(bytes);
-  if (!spec) throw badRequest("that isn't a picture or a sound I recognise");
+  if (!spec) throw badRequest("eso no es una imagen ni un sonido que reconozca");
 
   const id = new Bun.CryptoHasher('sha256').update(bytes).digest('hex');
   const row: MediaRow = {
@@ -128,9 +128,9 @@ export function getMedia(db: DB, id: string): { row: MediaRow; bytes: Buffer } {
   // Look the id up in the database rather than trusting it as a path fragment —
   // an id that is not a row never reaches the filesystem at all.
   const row = db.query<MediaRow, [string]>('SELECT * FROM media WHERE id = ?').get(id);
-  if (!row) throw notFound('no such file');
+  if (!row) throw notFound('no existe ese archivo');
   const path = mediaPath(row);
-  if (!existsSync(path)) throw notFound('that file is missing from disk');
+  if (!existsSync(path)) throw notFound('ese archivo no está en el disco');
   return { row, bytes: readFileSync(path) };
 }
 

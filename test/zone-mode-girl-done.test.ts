@@ -52,7 +52,7 @@ test('C47: running, a parent marks Eli done: every open zone ticked by the paren
   for (const e of marks) expect(e).toMatchObject({ kind: 'mark', done: 1, part: 'morning', by_person: userId('Sam'), actor: `user:${userId('Sam')}` });
   // Her finish moment, once, in Pat's line.
   const finished = h.cues().filter(c => c.variables.cue === 'finished');
-  expect(finished.map(c => c.variables.message)).toEqual(['Eli finished their zones!']);
+  expect(finished.map(c => c.variables.message)).toEqual(['¡Eli terminó sus zonas!']);
   expect(h.moments(id).filter(m => m.key === `finish:${userId('Eli')}`).map(m => m.result)).toEqual(['ok']);
   // A second tap answers ok and changes nothing: no mark, no second announcement.
   const again = await markDone(h, 'Eli');
@@ -76,7 +76,7 @@ test('C47: a girl already finished by her own ticks: Done answers ok, no change,
   await start(h);
   await h.finish('Eli');
   const before = events(h, 'Eli').length;
-  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).toEqual(['Eli finished their zones!']);
+  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).toEqual(['¡Eli terminó sus zonas!']);
   const res = await markDone(h, 'Eli', 'Alex');
   expect((await res.json() as any).ok).toBe(true);
   expect(events(h, 'Eli').length).toBe(before);
@@ -99,8 +99,8 @@ test('C47: the last girl marked done by a parent sweeps the running session, her
   expect(body.view.active).toBe(false);
   expect(body.view.last).toMatchObject({ id, outcome: 'swept', ended_at: new Date(T0 + 14 * MIN).toISOString() });
   expect(said(h).at(-1)).toBe('sweep');
-  expect(h.cues().at(-1)!.variables.message).toBe('Eli finished their zones! Every zone is done. Zone mode is over!');
-  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).not.toContain('Eli finished their zones!');
+  expect(h.cues().at(-1)!.variables.message).toBe('¡Eli terminó sus zonas! ¡Todas las zonas están listas! Se terminó el modo zonas.');
+  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).not.toContain('¡Eli terminó sus zonas!');
   expect(h.moments(id).find(m => m.key === `finish:${userId('Eli')}`)!.result).toBe('folded');
   expect(said(h).filter(c => c === 'sweep').length).toBe(1);
 });
@@ -136,7 +136,7 @@ test('C47: after a buzzer, Done on each girl still open lifts the lock with all_
   // The buzzer's roll call is untouched: neither finished inside the session.
   expect(eli.view.last.girls.filter((g: any) => !g.finished_at).map((g: any) => g.name)).toEqual(['Maya', 'Eli']);
   // Nothing is running or locked now: a further Done is refused, and nothing is sent.
-  expect(await (await markDone(h, 'Eli')).json()).toEqual({ ok: false, result: 'not_running', message: 'Zone mode is not running.' });
+  expect(await (await markDone(h, 'Eli')).json()).toEqual({ ok: false, result: 'not_running', message: 'El modo zonas no está en marcha.' });
   expect(lockCues(h)).toEqual(['lock', 'unlock']);
 });
 
@@ -166,7 +166,7 @@ test('C47: only a parent: a girl, a girl\'s wall session, no wall session, a mem
 
 test('C47: 400 for someone not in the session or not in the family; not_running when nothing runs or is locked; only via is accepted', async () => {
   const h = zoneHouse();
-  expect(await (await markDone(h, 'Eli')).json()).toEqual({ ok: false, result: 'not_running', message: 'Zone mode is not running.' });
+  expect(await (await markDone(h, 'Eli')).json()).toEqual({ ok: false, result: 'not_running', message: 'El modo zonas no está en marcha.' });
   await start(h);
   const notInIt = await markDone(h, 'Alex', 'Sam');
   expect(notInIt.status).toBe(400);
@@ -197,7 +197,7 @@ test('C47: a parent wall session and Pat (tasks:keeper) mark done too, recorded 
   expect(voiced.status).toBe(200);
   expect(girlOf((await voiced.json() as any).view, 'Eli').finished_at).not.toBeNull();
   for (const e of events(h, 'Eli')) expect(e).toMatchObject({ kind: 'mark', done: 1, by_person: userId('Alex') });
-  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).toEqual(['Maya finished their zones!', 'Eli finished their zones!']);
+  expect(h.cues().filter(c => c.variables.cue === 'finished').map(c => c.variables.message)).toEqual(['¡Maya terminó sus zonas!', '¡Eli terminó sus zonas!']);
   expect(doneAudit(h).map(a => ({ via: a.via, label: a.label, for: a.for, result: a.result, target: a.target }))).toEqual([
     { via: 'wall', label: 'Sam', for: userId('Maya'), result: 'ok', target: id },
     { via: 'voice', label: 'Pat (voice)', for: userId('Eli'), result: 'ok', target: id },

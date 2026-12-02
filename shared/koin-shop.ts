@@ -11,12 +11,12 @@
  * kit's KitPicture (client/src/wall/kit), from `shop/<key>`.
  */
 export const SHOP_PICTURES = [
-  { key: 'dice', words: 'Game' },
-  { key: 'moon', words: 'Stay up late' },
-  { key: 'ice-cream', words: 'Ice cream' },
-  { key: 'popcorn', words: 'Movie' },
-  { key: 'cupcake', words: 'Treat' },
-  { key: 'paint', words: 'Paint' },
+  { key: 'dice', words: 'Juego' },
+  { key: 'moon', words: 'Quedarse despierto hasta tarde' },
+  { key: 'ice-cream', words: 'Helado' },
+  { key: 'popcorn', words: 'Película' },
+  { key: 'cupcake', words: 'Golosina' },
+  { key: 'paint', words: 'Pintura' },
   { key: 'pizza', words: 'Pizza' },
   { key: 'fort', words: 'Fort' },
   { key: 'campfire', words: 'Campfire' },

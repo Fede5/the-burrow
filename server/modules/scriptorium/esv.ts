@@ -272,13 +272,13 @@ export type ReferenceParts = {
 
 export function referenceParts(input: unknown): ReferenceParts | ReferenceFailure {
   if (typeof input !== 'string') {
-    return failure('invalid_reference', 'Enter a reference like Philippians 4:6-7.');
+    return failure('invalid_reference', 'Escribí una referencia como Filipenses 4:6-7.');
   }
   if (input.length > MAX_REFERENCE_LENGTH) {
-    return failure('reference_too_long', 'That reference is too long.');
+    return failure('reference_too_long', 'Esa referencia es demasiado larga.');
   }
   if (!input.trim()) {
-    return failure('invalid_reference', 'Enter a reference like Philippians 4:6-7.');
+    return failure('invalid_reference', 'Escribí una referencia como Filipenses 4:6-7.');
   }
 
   const raw = input.trim();
@@ -286,18 +286,18 @@ export function referenceParts(input: unknown): ReferenceParts | ReferenceFailur
     /^(.*?)\s+(\d+)(?:\s*:\s*(\d+)(?:\s*[-–]\s*(?:(\d+)\s*:\s*)?(\d+))?)?\s*$/u,
   );
   if (!match) {
-    return failure('invalid_reference', 'Enter a reference like Philippians 4:6-7.');
+    return failure('invalid_reference', 'Escribí una referencia como Filipenses 4:6-7.');
   }
 
   const writtenBook = match[1]!.trim().replace(/\s+/g, ' ');
   const book = bookAliases().get(normalizedBookName(writtenBook));
   if (!book) {
-    return failure('unknown_book', `I do not recognize the book "${writtenBook}".`);
+    return failure('unknown_book', `No reconozco el libro "${writtenBook}".`);
   }
 
   const chapter = Number(match[2]);
   if (!loadEsvCorpus()[book]?.[String(chapter)]) {
-    return failure('unknown_chapter', `${book} has no chapter ${chapter}.`);
+    return failure('unknown_chapter', `${book} no tiene el capítulo ${chapter}.`);
   }
 
   return {
@@ -338,11 +338,11 @@ export function parseReference(input: unknown): ParseReferenceResult {
 
   const firstVerse = firstWrittenVerse;
   if (!chapterData[String(firstVerse)]) {
-    return failure('unknown_verse', `${book} ${chapter} has no verse ${firstVerse}.`);
+    return failure('unknown_verse', `${book} ${chapter} no tiene el versículo ${firstVerse}.`);
   }
 
   if (parts.endChapter !== null && parts.endChapter !== chapter) {
-    return failure('cross_chapter', 'Choose verses from one chapter at a time.');
+    return failure('cross_chapter', 'Elegí versículos de un solo capítulo por vez.');
   }
 
   const lastVerse = parts.lastVerse === null ? firstVerse : parts.lastVerse;
@@ -353,7 +353,7 @@ export function parseReference(input: unknown): ParseReferenceResult {
     );
   }
   if (!chapterData[String(lastVerse)]) {
-    return failure('unknown_verse', `${book} ${chapter} has no verse ${lastVerse}.`);
+    return failure('unknown_verse', `${book} ${chapter} no tiene el versículo ${lastVerse}.`);
   }
 
   const verses = Array.from(
@@ -362,7 +362,7 @@ export function parseReference(input: unknown): ParseReferenceResult {
   );
   const missing = verses.find((verse) => !chapterData[String(verse)]);
   if (missing !== undefined) {
-    return failure('unknown_verse', `${book} ${chapter} has no verse ${missing}.`);
+    return failure('unknown_verse', `${book} ${chapter} no tiene el versículo ${missing}.`);
   }
 
   return {

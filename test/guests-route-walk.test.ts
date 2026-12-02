@@ -84,7 +84,7 @@ test('ISC-377: registry GET route walk hides an active guest from family people 
         app.db.query('INSERT INTO module_grants(user_id,module_id,created_at) VALUES(?,?,?)').run(guest.id, 'music', at);
         const musicWrites = moduleRoutes().filter(route => route.group === 'music' && !route.admin && route.method !== 'GET');
         expect(musicWrites.length).toBe(5);
-        for (const route of musicWrites) expect(await call(guest.id, route.path, {}, route.method, 403)).toEqual({ error: 'forbidden', message: 'this needs the music:write scope' });
+        for (const route of musicWrites) expect(await call(guest.id, route.path, {}, route.method, 403)).toEqual({ error: 'forbidden', message: 'esto necesita el permiso music:write' });
         for (const route of moduleRoutes().filter(route => route.group === 'music' && route.method === 'GET')) await call(guest.id, route.path, undefined, 'GET', 403);
       },
       scriptorium: async () => {
@@ -301,7 +301,7 @@ test('ISC-377: registry GET route walk hides an active guest from family people 
     for (const route of pensieveRoutes) {
       const path = route.path.replace(':id', 'fixture-missing').replace(':personId', 'fixture-missing');
       expect(await call(guest.id, path, route.method === 'GET' ? undefined : { userId: null }, route.method, 403))
-        .toEqual({ error: 'forbidden', message: `this needs the pensieve:${route.method === 'GET' ? 'read' : 'write'} scope` });
+        .toEqual({ error: 'forbidden', message: `esto necesita el permiso pensieve:${route.method === 'GET' ? 'read' : 'write'}` });
     }
   } finally {
     app.db.close(); rmSync(dir, { recursive: true, force: true });

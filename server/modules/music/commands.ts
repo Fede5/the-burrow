@@ -27,14 +27,14 @@ export async function readQueue(client: HomeAssistantClient, room: string, signa
         return { source: 'spotify', items: 0, current_index: 0, current_item: null, next_item: null, shuffle_enabled: false, repeat_mode: 'off' };
       }
     }
-    throw new HttpError(503, 'The room queue could not be checked. No command was sent.');
+    throw new HttpError(503, 'No se pudo revisar la cola del cuarto. No se mandó ningún comando.');
   }
   const q = response?.service_response?.[player!] as MusicQueue;
   if (q && q.current_index === null && q.current_item === null) q.current_index = 0;
   if (!q || !Number.isInteger(q.items) || q.items < 0 || q.items > 10000 || !Number.isInteger(q.current_index) || q.current_index < -1 || q.current_index === -1 && q.current_item !== null || q.items > 0 && q.current_index >= q.items || q.items === 0 && (q.current_item !== null || q.current_index > 0)
-    || q.current_item !== null && (!q.current_item || typeof q.current_item.queue_item_id !== 'string')) throw new HttpError(503, 'Up next could not be read. Try again in a moment. No command was sent.');
+    || q.current_item !== null && (!q.current_item || typeof q.current_item.queue_item_id !== 'string')) throw new HttpError(503, 'No se pudo leer lo que sigue. Probá de nuevo en un momento. No se mandó ningún comando.');
   const safeItem = (item: QueueItem): QueueItem => {
-    if (!item || typeof item.queue_item_id !== 'string') throw new HttpError(503, 'Up next could not be read. Try again in a moment. No command was sent.');
+    if (!item || typeof item.queue_item_id !== 'string') throw new HttpError(503, 'No se pudo leer lo que sigue. Probá de nuevo en un momento. No se mandó ningún comando.');
     const uri = item.media_item?.uri;
     const id = normalizeMusicId(uri);
     const name = normalizeLine(String(item.media_item?.name ?? item.name ?? '')).slice(0, 200);
@@ -120,7 +120,7 @@ function groupRooms(client: HomeAssistantClient, players: Map<string, string>, s
   if (user !== null) return all;
   return all.filter(id => selected.includes(id) || !Object.hasOwn(ROOM_NAMES, id) || roomState(client, id, players.get(id) ?? null).playable);
 }
-const unknown = (affected: string[]) => ({ outcome: 'unknown' as const, affected, message: 'The command was sent; the speaker result is unknown. Check the rooms before trying again.' });
+const unknown = (affected: string[]) => ({ outcome: 'unknown' as const, affected, message: 'Se mandó el comando, pero no sabemos cómo respondió el parlante. Revisá los cuartos antes de probar de nuevo.' });
 /**
  * `user` is the family member playing, or `null` for the kitchen wall (run ISA
  * burrow-wall-command-center F5): the wall's music belongs to nobody, so it
@@ -131,20 +131,20 @@ export async function playMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const b = raw as { room?: unknown; rooms?: unknown; item?: unknown; enqueue?: unknown; confirmation?: unknown; shuffle?: unknown };
   const room = roomId(b?.room); const item = musicItem(b.item);
   const enqueue = b.enqueue === undefined ? 'replace' : b.enqueue;
-  if (typeof enqueue !== 'string' || !['replace', 'play', 'next', 'add'].includes(enqueue) || b.shuffle !== undefined && typeof b.shuffle !== 'boolean') throw badRequest('Choose Play now, Play next or Add to Up next.');
+  if (typeof enqueue !== 'string' || !['replace', 'play', 'next', 'add'].includes(enqueue) || b.shuffle !== undefined && typeof b.shuffle !== 'boolean') throw badRequest('Elegí Reproducir ahora, Reproducir después o Agregar a la cola.');
   const chosen = b.rooms === undefined ? [room] : b.rooms;
-  if (!Array.isArray(chosen) || !chosen.length || chosen.length > 8 || new Set(chosen).size !== chosen.length || !chosen.includes(room)) throw badRequest('Choose the rooms to play in.');
+  if (!Array.isArray(chosen) || !chosen.length || chosen.length > 8 || new Set(chosen).size !== chosen.length || !chosen.includes(room)) throw badRequest('Elegí en qué cuartos reproducir.');
   const selected = chosen.map(roomId);
   // Covers bootstrap, queue reads, a cold MA play and confirmation within the router's 30 s.
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(25000)]);
-  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'The house connection is not available. Ask a parent to check it.');
+  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'No hay conexión con la casa. Pedile a un adulto que la revise.');
   const players = await pairedMusicPlayers(client);
-  if (!await client.observeMusicRooms(signal)) throw new HttpError(503, 'Room state could not be checked. Try again in a moment.');
+  if (!await client.observeMusicRooms(signal)) throw new HttpError(503, 'No se pudo revisar el estado del cuarto. Probá de nuevo en un momento.');
   const affected = groupRooms(client, players, selected, user);
-  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('This group contains another speaker. Separate it in the house first.');
-  if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("Can't reach a selected room. Check it's plugged in, or choose another room. Ask a parent if it still needs setting up.");
+  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('Este grupo tiene otro parlante. Primero separalo en la casa.');
+  if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("No se llega a un cuarto elegido. Fijate que esté enchufado, o elegí otro. Si todavía falta configurarlo, pedile a un adulto.");
   const locks = busy.get(client) ?? new Set<string>(); busy.set(client, locks);
-  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'A command in these rooms is still being checked.');
+  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'Todavía se está revisando un comando en estos cuartos.');
   affected.forEach(id => locks.add(id));
   let dispatched = false;
   try {
@@ -155,11 +155,11 @@ export async function playMusic(ctx: Ctx, user: string | null, raw: unknown) {
     const others = affected.flatMap(id => {
       const r = roomState(client, id); const ownerId = snapshot.find(s => s.room === id)!.owner;
       if (r.state !== 'TV audio' && (r.state !== 'Playing' || ownerId === user || adding && item.type === 'track')) return [];
-      return [{ room: r.name, name: ownerId ? getUser(ctx.db, ownerId)!.name : 'someone', title: r.title, tv: r.state === 'TV audio' }];
+      return [{ room: r.name, name: ownerId ? getUser(ctx.db, ownerId)!.name : 'alguien', title: r.title, tv: r.state === 'TV audio' }];
     });
     const confirmation = confirmationNeeded(b.confirmation, user, intent, snapshot, !!others.length);
     if (confirmation) {
-      return { outcome: 'takeover' as const, confirmation, question: { action: adding ? 'add' as const : 'replace' as const, people: others, requested: item.title, rooms: affected.map(id => ROOM_NAMES[id]), grouped_message: affected.length > 1 ? `${adding ? 'Music is added to these rooms together' : 'These rooms switch together'}: ${affected.map(id => ROOM_NAMES[id]).join(', ')}.` : null } };
+      return { outcome: 'takeover' as const, confirmation, question: { action: adding ? 'add' as const : 'replace' as const, people: others, requested: item.title, rooms: affected.map(id => ROOM_NAMES[id]), grouped_message: affected.length > 1 ? `${adding ? 'La música se agrega a estos cuartos juntos' : 'Estos cuartos cambian juntos'}: ${affected.map(id => ROOM_NAMES[id]).join(', ')}.` : null } };
     }
     const refused = client.reserveCommands(actorRef(ctx.actor), affected); if (refused) return refused;
     const regroup = selected.length > 1 && selected.some(id => JSON.stringify([...roomState(client, id).members].sort()) !== JSON.stringify([...affected].sort()));
@@ -214,7 +214,7 @@ export async function playMusic(ctx: Ctx, user: string | null, raw: unknown) {
   } catch (error) {
     if (dispatched) return unknown(affected);
     if (error instanceof HttpError) throw error;
-    throw new HttpError(503, 'The room queue could not be checked. No command was sent.');
+    throw new HttpError(503, 'No se pudo revisar la cola del cuarto. No se mandó ningún comando.');
   } finally { affected.forEach(id => locks.delete(id)); }
 }
 
@@ -230,17 +230,17 @@ export async function controlMusic(ctx: Ctx, raw: unknown) {
   if (typeof b.action !== 'string' || !Object.hasOwn(actions, b.action)
     || ['seek', 'volume'].includes(b.action) && (typeof b.value !== 'number' || !Number.isFinite(b.value) || b.value < 0 || b.value > (b.action === 'volume' ? 1 : 86400))
     || ['mute', 'shuffle'].includes(b.action) && typeof b.value !== 'boolean'
-    || b.action === 'repeat' && (typeof b.value !== 'string' || !['off', 'all', 'one'].includes(b.value))) throw badRequest('That player control is not available.');
-  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'The house connection is not available. Ask a parent to check it.');
+    || b.action === 'repeat' && (typeof b.value !== 'string' || !['off', 'all', 'one'].includes(b.value))) throw badRequest('Ese control del reproductor no está disponible.');
+  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'No hay conexión con la casa. Pedile a un adulto que la revise.');
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(8000)]);
-  if (!await client.observeEntities([room], signal)) throw new HttpError(503, 'That room could not be checked. Try again in a moment.');
+  if (!await client.observeEntities([room], signal)) throw new HttpError(503, 'No se pudo revisar ese cuarto. Probá de nuevo en un momento.');
   const before = roomState(client, room, (await pairedMusicPlayers(client)).get(room) ?? null);
   if (!before.playable) throw badRequest(before.reason!);
-  if (before.state === 'TV audio' && b.action === 'play') throw new HttpError(409, 'Choose music explicitly to replace TV sound.');
+  if (before.state === 'TV audio' && b.action === 'play') throw new HttpError(409, 'Elegí la música a propósito para reemplazar el sonido de la tele.');
   const affected = before.members;
-  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('This group contains another speaker. Separate it in the house first.');
+  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('Este grupo tiene otro parlante. Primero separalo en la casa.');
   const locks = busy.get(client) ?? new Set<string>(); busy.set(client, locks);
-  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'A command in these rooms is still being checked.');
+  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'Todavía se está revisando un comando en estos cuartos.');
   affected.forEach(id => locks.add(id));
   const refused = client.reserveCommands(actorRef(ctx.actor), affected);
   if (refused) { affected.forEach(id => locks.delete(id)); return refused; }
@@ -267,19 +267,19 @@ export async function controlMusic(ctx: Ctx, raw: unknown) {
 export async function groupMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const b = raw as { room?: unknown; rooms?: unknown; ungroup?: unknown; confirmation?: unknown };
   const room = roomId(b?.room);
-  if (b.ungroup !== undefined && typeof b.ungroup !== 'boolean') throw badRequest('Choose Group or Ungroup.');
+  if (b.ungroup !== undefined && typeof b.ungroup !== 'boolean') throw badRequest('Elegí Agrupar o Desagrupar.');
   const selected = b.ungroup ? [room] : b.rooms;
-  if (!Array.isArray(selected) || !selected.length || selected.length > 8 || !selected.includes(room) || new Set(selected).size !== selected.length) throw badRequest('Choose the rooms to group.');
+  if (!Array.isArray(selected) || !selected.length || selected.length > 8 || !selected.includes(room) || new Set(selected).size !== selected.length) throw badRequest('Elegí los cuartos para agrupar.');
   selected.forEach(roomId);
-  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'The house connection is not available. Ask a parent to check it.');
+  const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'No hay conexión con la casa. Pedile a un adulto que la revise.');
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(8000)]);
-  if (!await client.observeMusicRooms(signal)) throw new HttpError(503, 'Room state could not be checked. Try again in a moment.');
+  if (!await client.observeMusicRooms(signal)) throw new HttpError(503, 'No se pudo revisar el estado del cuarto. Probá de nuevo en un momento.');
   const players = await pairedMusicPlayers(client);
   const affected = groupRooms(client, players, selected as string[], user);
-  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('This group contains another speaker. Separate it in the house first.');
-  if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("Can't reach a selected room. Check it's plugged in, or choose another room. Ask a parent if it still needs setting up.");
+  if (affected.some(id => !Object.hasOwn(ROOM_NAMES, id))) throw badRequest('Este grupo tiene otro parlante. Primero separalo en la casa.');
+  if (affected.some(id => !roomState(client, id, players.get(id) ?? null).playable)) throw badRequest("No se llega a un cuarto elegido. Fijate que esté enchufado, o elegí otro. Si todavía falta configurarlo, pedile a un adulto.");
   const locks = busy.get(client) ?? new Set<string>(); busy.set(client, locks);
-  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'A command in these rooms is still being checked.');
+  if (affected.some(id => locks.has(id))) throw new HttpError(409, 'Todavía se está revisando un comando en estos cuartos.');
   affected.forEach(id => locks.add(id));
   let dispatched = false;
   try {
@@ -288,11 +288,11 @@ export async function groupMusic(ctx: Ctx, user: string | null, raw: unknown) {
     const intent = JSON.stringify({ room, selected, ungroup: b.ungroup === true });
     const others = b.ungroup ? [] : affected.flatMap(id => {
       const r = roomState(client, id); const person = snapshot.find(s => s.room === id)!.owner;
-      return r.state === 'TV audio' || r.state === 'Playing' && person !== user ? [{ room: r.name, name: person ? getUser(ctx.db, person)!.name : 'someone', title: r.title, tv: r.state === 'TV audio' }] : [];
+      return r.state === 'TV audio' || r.state === 'Playing' && person !== user ? [{ room: r.name, name: person ? getUser(ctx.db, person)!.name : 'alguien', title: r.title, tv: r.state === 'TV audio' }] : [];
     });
     const confirmation = confirmationNeeded(b.confirmation, user, intent, snapshot, !!others.length);
     if (confirmation) {
-      return { outcome: 'takeover' as const, confirmation, question: { people: others, rooms: affected.map(id => ROOM_NAMES[id]), grouped_message: `These rooms switch together: ${affected.map(id => ROOM_NAMES[id]).join(', ')}.` } };
+      return { outcome: 'takeover' as const, confirmation, question: { people: others, rooms: affected.map(id => ROOM_NAMES[id]), grouped_message: `Estos cuartos cambian juntos: ${affected.map(id => ROOM_NAMES[id]).join(', ')}.` } };
     }
     const refused = client.reserveCommands(actorRef(ctx.actor), affected); if (refused) return refused;
     ctx.db.query(`DELETE FROM music_play_records WHERE room IN (${affected.map(() => '?').join(',')})`).run(...affected);
@@ -306,6 +306,6 @@ export async function groupMusic(ctx: Ctx, user: string | null, raw: unknown) {
       if (affected.every(id => JSON.stringify([...roomState(client, id).members].sort()) === JSON.stringify(b.ungroup ? [id] : [...affected].sort()))) return { outcome: 'confirmed' as const, affected };
     }
     return unknown(affected);
-  } catch (error) { if (dispatched) return unknown(affected); if (error instanceof HttpError) throw error; throw new HttpError(503, 'The room queue could not be checked. No command was sent.'); }
+  } catch (error) { if (dispatched) return unknown(affected); if (error instanceof HttpError) throw error; throw new HttpError(503, 'No se pudo revisar la cola del cuarto. No se mandó ningún comando.'); }
   finally { affected.forEach(id => locks.delete(id)); }
 }

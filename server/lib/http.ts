@@ -11,9 +11,9 @@ export class HttpError extends Error {
 }
 
 export const badRequest = (m: string) => new HttpError(400, m, 'bad_request');
-export const unauthorized = (m = 'who are you?') => new HttpError(401, m, 'unauthorized');
-export const forbidden = (m = 'not allowed') => new HttpError(403, m, 'forbidden');
-export const notFound = (m = 'no such thing') => new HttpError(404, m, 'not_found');
+export const unauthorized = (m = '¿quién sos?') => new HttpError(401, m, 'unauthorized');
+export const forbidden = (m = 'no tenés permiso') => new HttpError(403, m, 'forbidden');
+export const notFound = (m = 'no existe eso') => new HttpError(404, m, 'not_found');
 export const tooMany = (m: string) => new HttpError(429, m, 'too_many');
 
 export function json(body: unknown, init: ResponseInit = {}): Response {
@@ -32,7 +32,7 @@ export function errorResponse(err: unknown): Response {
     return json({ error: err.code, message: err.message }, { status: err.status });
   }
   console.error('[burrow] unhandled', err);
-  return json({ error: 'internal', message: 'something broke in here' }, { status: 500 });
+  return json({ error: 'internal', message: 'se rompió algo por acá' }, { status: 500 });
 }
 
 /**

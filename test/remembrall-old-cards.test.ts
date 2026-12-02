@@ -59,8 +59,8 @@ describe('ISC-122 · every card studied after the switch is a new-store card; th
     // An old card cannot be answered or acted on through the new loop, and nothing is written.
     const written = db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_answers').get()!.n;
     for (const old of oldCards.slice(0, 5)) {
-      expect(() => answer(db, { answerId: answerId(), owner: MAYA, cardId: old, rating: 3, presser: own(MAYA), clock })).toThrow('no such card');
-      expect(() => cardAction(db, { owner: MAYA, cardId: old, action: 'forget', presser: own(MAYA), clock })).toThrow('no such card');
+      expect(() => answer(db, { answerId: answerId(), owner: MAYA, cardId: old, rating: 3, presser: own(MAYA), clock })).toThrow('no existe esa tarjeta');
+      expect(() => cardAction(db, { owner: MAYA, cardId: old, action: 'forget', presser: own(MAYA), clock })).toThrow('no existe esa tarjeta');
     }
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_answers').get()!.n).toBe(written);
 

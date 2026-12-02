@@ -32,7 +32,7 @@ test('captured Spotify-app 500 asks someone, cancel sends nothing, and confirm c
     expect((await call(`/queue?room=${f.sonos[0]}`)).queue).toMatchObject({ source: 'spotify', current_item: null });
     expect((await call('/rooms')).rooms[0].item).toMatchObject({ id: 'spotify:track:AAAAAAAAAAAAAAAAAAAAAA', title: 'Outside fixture song' });
     const body = { room: f.sonos[0], item }; const prompt = await call('/play', body);
-    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ name: 'someone' }] } });
+    expect(prompt).toMatchObject({ outcome: 'takeover', question: { people: [{ name: 'alguien' }] } });
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(0);
     expect((await call('/play', { ...body, confirmation: prompt.confirmation })).outcome).toBe('confirmed');
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(1);
@@ -46,9 +46,9 @@ test('other queue failures refuse before dispatch, including Spotify with an act
     for (const [status, appId, active] of [[500, 'music_assistant', null], [500, 'Spotify', 'active'], [503, 'Spotify', null]]) {
       f.queueFailure(status as number); Object.assign(f.states.get(f.ma[0]!)!.attributes, { app_id: appId, active_queue: active });
       const error = await call('/play', { room: f.sonos[0], item }, 'nora', 503);
-      expect(error.message).toContain('No command was sent');
+      expect(error.message).toContain('No se mandó ningún comando');
       const readError = await call(`/queue?room=${f.sonos[0]}`, undefined, 'nora', 503);
-      expect(readError.message).toContain('queue');
+      expect(readError.message).toContain('cola');
     }
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(0);
   } finally { app.db.close(); f.client.stop(); }
@@ -85,7 +85,7 @@ test('TV Speaker playback and grouped Spotify-app takeover confirm on their actu
     expect(f.calls.filter(c => c.path.endsWith('/play_media')).at(-1)!.body.entity_id).toBe(f.ma[1]);
     f.tick(); const members = [f.sonos[0]!, f.sonos[4]!];
     for (const id of members) { Object.assign(f.states.get(id)!.attributes, { group_members: members, media_title: 'Outside song' }); f.states.get(id)!.state = 'playing'; Object.assign(f.states.get(f.ma[f.sonos.indexOf(id)]!)!.attributes, { app_id: 'Spotify', active_queue: null }); }
-    const grouped = await call('/play', { room: members[1], item }); expect(grouped.question.rooms).toEqual(['Kitchen', 'Playroom']);
+    const grouped = await call('/play', { room: members[1], item }); expect(grouped.question.rooms).toEqual(['Cocina', 'Sala de juegos']);
     expect(grouped.question.people).toHaveLength(2);
     expect((await call('/play', { room: members[1], item, confirmation: grouped.confirmation })).outcome).toBe('confirmed');
     expect(f.calls.filter(c => c.path.endsWith('/play_media'))).toHaveLength(2);
