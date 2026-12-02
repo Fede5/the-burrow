@@ -6,7 +6,7 @@ test('every Music operation has contextual words and never exposes raw server fa
     const message = musicFailure(context);
     expect(message).not.toContain('something broke in here'); expect(message.length).toBeGreaterThan(20);
   }
-  expect(musicFailure('search')).toContain('search'); expect(musicFailure('heart')).toContain('favorite'); expect(musicFailure('queue')).toContain('Up next');
+  expect(musicFailure('search')).toContain('búsqueda'); expect(musicFailure('heart')).toContain('favorito'); expect(musicFailure('queue')).toContain('lo que sigue');
 });
 
 test('the screen error policy keeps a sanitized Music API refusal and hides unrelated errors', async () => {
