@@ -74,7 +74,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
       setMaking(false);
       go(`/decks/${made.slug}`);
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'that did not work');
+      setNote(err instanceof Error ? err.message : 'eso no funcionó');
     } finally {
       setBusy(false);
     }
@@ -124,7 +124,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
       void loadLadder();
       void loadStudy();
     } catch (err) {
-      setOrderError(err instanceof Error ? err.message : 'That setting did not save.');
+      setOrderError(err instanceof Error ? err.message : 'Ese ajuste no se guardó.');
     } finally {
       setBusyOrders((current) => {
         const next = new Set(current);
@@ -139,12 +139,12 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
   return (
     <div className="touch scripture-page">
-      <Masthead title="The Remembrall" sub="every deck in the house" />
+      <Masthead title="El Remembrall" sub="todos los mazos de la casa" />
 
       <div className="pad stack">
         {study && study.mode !== 'anki' ? (
           <div>
-            <p className="label">Today's studying</p>
+            <p className="label">Lo de estudiar hoy</p>
             <div className="card rm-picker">
               <button
                 className="cta"
@@ -152,7 +152,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
                 onClick={() => go('/review')}
                 disabled={study.due === 0}
               >
-                Study everything
+                Estudiar todo
               </button>
               <DeckStudyRows decks={study.decks} go={go} />
             </div>
@@ -163,7 +163,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
         {studying.length ? (
           <div>
-            <p className="label">You're studying</p>
+            <p className="label">Estás estudiando</p>
             <div className="card">
               {studying.map((d, i) => (
                 <DeckRow key={d.id} deck={d} me={me} ladder={ladder} first={i === 0} go={go} toggle={toggle} toggleOrder={toggleOrder} orderBusy={busyOrders.has(d.id)} studySaving={studyGuard.saving(studyKey(d))} studyShown={painted.get(d.id)} studyNote={studyNotes.get(d.id)} />
@@ -174,7 +174,7 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
 
         {rest.length ? (
           <div>
-            <p className="label">Also in the house</p>
+            <p className="label">También en la casa</p>
             <div className="card">
               {rest.map((d, i) => (
                 <DeckRow key={d.id} deck={d} me={me} ladder={ladder} first={i === 0} go={go} toggle={toggle} toggleOrder={toggleOrder} orderBusy={busyOrders.has(d.id)} studySaving={studyGuard.saving(studyKey(d))} studyShown={painted.get(d.id)} studyNote={studyNotes.get(d.id)} />
@@ -188,35 +188,35 @@ export function Shelf({ go, me }: { go: (href: string) => void; me: Person }) {
         {decks && decks.length === 0 ? (
           <div className="card">
             <p className="meta" style={{ textAlign: 'center', margin: 0 }}>
-              No decks yet. Make the first one.
+              Todavía no hay mazos. Hacé el primero.
             </p>
           </div>
         ) : null}
 
         {making ? (
           <form className="card" onSubmit={create}>
-            <p className="label">A new deck</p>
+            <p className="label">Un mazo nuevo</p>
             <input
               className="field"
               autoFocus
-              placeholder="what is it about?"
+              placeholder="¿de qué se trata?"
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={80}
             />
             <div style={{ height: 12 }} />
-            <button className="cta" type="submit" disabled={busy || !name.trim()}>Make it</button>
+            <button className="cta" type="submit" disabled={busy || !name.trim()}>Crearlo</button>
             <div style={{ height: 8 }} />
             <button className="cta quiet" type="button" onClick={() => { setMaking(false); setNote(''); }}>
-              Never mind
+              Mejor no
             </button>
             {note ? <p className="notice">{note}</p> : null}
           </form>
         ) : (
           <div className="rm-shelf-actions">
-            <button className="cta" onClick={() => setMaking(true)}>＋ New deck</button>
+            <button className="cta" onClick={() => setMaking(true)}>＋ Mazo nuevo</button>
             <button className="cta quiet" onClick={() => go('/remembrall/stats')}>
-              How it is going
+              Cómo vamos
             </button>
           </div>
         )}
@@ -284,20 +284,20 @@ export function GrowingPassages({
   if (growing.length === 0) return null;
   return (
     <section className="card rm-growing-passages" aria-labelledby="rm-growing-heading">
-      <p className="label" id="rm-growing-heading">Verses growing now</p>
+      <p className="label" id="rm-growing-heading">Versículos que están creciendo</p>
       <ul>
         {growing.map((passage) => {
           const progress = growingLevelProgress(passage);
           const progressText =
-            `Level ${passage.level} of ${passage.max_level} — growing; ` +
-            `${progress.percent}% filled`;
+            `Nivel ${passage.level} de ${passage.max_level} — creciendo; ` +
+            `${progress.percent}% completo`;
           return (
             <li key={passage.passage_key}>
               <span className="rm-growing-reference">{passage.reference}</span>
               <span
                 className="rm-growing-progress"
                 role="progressbar"
-                aria-label={`${passage.reference} ladder progress`}
+                aria-label={`Avance de la escalera de ${passage.reference}`}
                 aria-valuemin={0}
                 aria-valuenow={progress.percent}
                 aria-valuemax={100}
@@ -450,10 +450,10 @@ export function DeckRow({
         <div className="grow" onClick={() => go(`/decks/${deck.slug}`)} style={{ cursor: 'pointer' }}>
           <div className="name">{deck.name}</div>
           {next?.waiting_for ? (
-            <div className="rm-order-next">Next: {next.reference}. {waitingLine(next.waiting_for)}</div>
+            <div className="rm-order-next">Sigue: {next.reference}. {waitingLine(next.waiting_for)}</div>
           ) : null}
           <div className="meta">
-            {plural(deck.notes, 'card')} · {plural(deck.members, 'person', 'people')} studying
+            {plural(deck.notes, 'tarjeta')} · {plural(deck.members, 'persona')} estudiando
           </div>
         </div>
         </div>
@@ -465,7 +465,7 @@ export function DeckRow({
           aria-pressed={studyOn}
           data-saving={studySaving ? '' : undefined}
         >
-          {studyOn ? 'studying' : 'add to mine'}
+          {studyOn ? 'estudiando' : 'sumar a los míos'}
         </button>
       {me.role === 'admin' ? (
         <div className="rm-order-control">
@@ -475,9 +475,9 @@ export function DeckRow({
             aria-pressed={deck.learn_in_order}
             disabled={orderBusy}
             onClick={() => toggleOrder(deck)}
-          >In order: {deck.learn_in_order ? 'On' : 'Off'}</button>
+          >En orden: {deck.learn_in_order ? 'Sí' : 'No'}</button>
           {deck.learn_in_order ? (
-            <p>Parts open one at a time. The next opens when the one before is halfway learned.</p>
+            <p>Las partes se abren de a una. La siguiente se abre cuando la anterior está aprendida a la mitad.</p>
           ) : null}
         </div>
       ) : null}

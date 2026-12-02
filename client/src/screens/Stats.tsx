@@ -5,7 +5,7 @@ import { kept } from '../kept.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { GuidedSettings } from '../GuidedSettings.tsx';
 
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 /**
  * Is this working, and what would you like changed?
@@ -46,7 +46,7 @@ export function Stats({ me }: { me: Person }) {
   if (!data || !prefs) {
     return (
       <div className="touch scripture-page stats-page">
-        <Masthead title="How it is going" sub="counting" />
+        <Masthead title="Cómo vamos" sub="contando" />
       </div>
     );
   }
@@ -58,28 +58,28 @@ export function Stats({ me }: { me: Person }) {
 
   return (
     <div className="wide scripture-page stats-page">
-      <Masthead title="How it is going" sub={me.name.toLowerCase()} />
+      <Masthead title="Cómo vamos" sub={me.name.toLowerCase()} />
 
       <div className="pad stack">
         {/* ── the number that says whether any of it works ── */}
         <div className="card">
-          <p className="label">True retention</p>
+          <p className="label">Retención real</p>
           {r.all.retention === null ? (
             <p className="meta">
-              Nothing has come back round yet. This fills in once verses start returning after a
-              real gap — a card answered ten minutes after you first met it says nothing about
-              whether you will have it in a month, so those are deliberately not counted.
+              Todavía no volvió ninguna. Esto se llena cuando los versículos empiecen a volver
+              después de una pausa real — una tarjeta respondida diez minutos después de verla
+              por primera vez no dice nada sobre si la vas a recordar en un mes, así que a propósito no se cuentan.
             </p>
           ) : (
             <>
               <div className="row">
                 <div className="num">
                   {pct(r.all.retention)}
-                  <small>remembered</small>
+                  <small>recordados</small>
                 </div>
                 <div className="num">
                   {pct(data.target)}
-                  <small>you asked for</small>
+                  <small>lo que pediste</small>
                 </div>
                 <span className="grow" />
                 <span className={`pill ${verdict(r.all.retention, data.target)}`}>
@@ -88,13 +88,13 @@ export function Stats({ me }: { me: Person }) {
               </div>
               <div className="divider" />
               <div className="row">
-                <Bucket label="Known a while" b={r.mature} />
-                <Bucket label="Still new" b={r.young} />
+                <Bucket label="Sabidos hace rato" b={r.mature} />
+                <Bucket label="Todavía nuevos" b={r.young} />
               </div>
               <p className="meta">
-                Of {plural(r.all.reviewed, 'verse')} that came back, {r.all.passed} were
-                remembered. Only <i>Again</i> counts as forgetting — <i>Hard</i> is a pass that hurt,
-                which is what <i>Hard</i> is for.
+                De {plural(r.all.reviewed, 'versículo')} que volvieron, {r.all.passed} fueron
+                recordados. Solo <i>Otra vez</i> cuenta como olvido — <i>Difícil</i> es un acierto que costó,
+                y para eso está <i>Difícil</i>.
               </p>
             </>
           )}
@@ -102,7 +102,7 @@ export function Stats({ me }: { me: Person }) {
 
         {/* ── what is coming ── */}
         <div className="card">
-          <p className="label">The next three weeks</p>
+          <p className="label">Las próximas tres semanas</p>
           <div className="bars">
             {forecast.map((f) => (
               <div className="bar" key={f.day} title={`${f.day}: ${f.due} for you, ${f.household} in the house`}>
@@ -111,73 +111,73 @@ export function Stats({ me }: { me: Person }) {
               </div>
             ))}
           </div>
-          <div className="stats-axis" aria-label="Forecast dates">
+          <div className="stats-axis" aria-label="Fechas del pronóstico">
             {[forecast[0], forecast[Math.floor(forecast.length / 2)], forecast.at(-1)].filter((f) => f !== undefined).map((f, i) => (
               <time key={`${f.day}-${i}`} dateTime={f.day}>{new Date(`${f.day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</time>
             ))}
           </div>
           <div className="row stats-legend">
-            <span className="pill due">yours</span>
-            <span className="pill">the whole house</span>
+            <span className="pill due">tuyas</span>
+            <span className="pill">toda la casa</span>
             <span className="grow" />
-            <span className="meta">busiest day: {peak}</span>
+            <span className="meta">día más cargado: {peak}</span>
           </div>
           <p className="meta">
-            Anything already overdue sits on today, because that is where it actually is. The house
-            line is why your due dates get nudged — nobody wants the evening where all six of you
-            have forty cards, and that is exactly the evening devotions happens.
+            Lo que ya está atrasado se ubica en hoy, porque ahí es donde realmente está. La línea
+            de la casa es la razón por la que se mueven tus fechas — nadie quiere la noche en que
+            los seis tienen cuarenta tarjetas, justo la noche de las devociones.
           </p>
         </div>
 
         {/* ── what it has cost ── */}
         <div className="card">
-          <p className="label">The last four weeks</p>
+          <p className="label">Las últimas cuatro semanas</p>
           <div className="row">
-            <div className="num">{worked.length}<small>days studied</small></div>
-            <div className="num">{Math.round(minutes)}<small>minutes</small></div>
-            <div className="num">{shelf.mastered}<small>known by heart</small></div>
+            <div className="num">{worked.length}<small>días estudiados</small></div>
+            <div className="num">{Math.round(minutes)}<small>minutos</small></div>
+            <div className="num">{shelf.mastered}<small>sabidos de memoria</small></div>
             <span className="grow" />
           </div>
           <div className="divider" />
           <div className="row">
-            <span className="pill">{shelf.new} not met yet</span>
-            <span className="pill">{shelf.review} in circulation</span>
-            {shelf.suspended ? <span className="pill">{shelf.suspended} put away</span> : null}
-            {shelf.leech ? <span className="pill due">{shelf.leech} tricky</span> : null}
+            <span className="pill">{shelf.new} todavía sin conocer</span>
+            <span className="pill">{shelf.review} en circulación</span>
+            {shelf.suspended ? <span className="pill">{shelf.suspended} guardados</span> : null}
+            {shelf.leech ? <span className="pill due">{shelf.leech} difíciles</span> : null}
           </div>
         </div>
 
         {/* ── who is stuck, for the grown-ups ── */}
         {stuck.length ? (
           <div className="card">
-            <p className="label">Worth sitting down together</p>
+            <p className="label">Vale la pena sentarse juntos</p>
             {stuck.map((s) => (
               <div className="row" key={`${s.user_id}${s.card_id}`}>
                 <div className="grow">
                   <div className="name">{s.person}</div>
                   <div className="meta">{s.reference}</div>
                 </div>
-                <span className="pill due">{s.lapses} misses</span>
-                {s.days > 0 ? <span className="meta">{plural(s.days, 'day')}</span> : null}
+                <span className="pill due">{s.lapses} errores</span>
+                {s.days > 0 ? <span className="meta">{plural(s.days, 'día')}</span> : null}
               </div>
             ))}
             <p className="meta">
-              Nothing has been hidden or suspended — these verses are still in the rotation. They
-              are here because the answer to a child stuck on one passage is a person, not a
-              scheduler.
+              No se ocultó ni se suspendió nada — estos versículos siguen en la rotación. Están
+              acá porque la respuesta para un chico trabado en un pasaje es una persona, no un
+              programador.
             </p>
           </div>
         ) : null}
 
         {/* ── the dials ── */}
         <div className="card">
-          <p className="label">Your dials{saving ? ' · saving' : ''}</p>
+          <p className="label">Tus ajustes{saving ? ' · guardando' : ''}</p>
           <GuidedSettings key={me.id} keeper={false} />
 
           <Dial
-            label="How often you want to remember"
+            label="Cuánto querés recordar"
             value={`${pct(prefs.desired_retention)}`}
-            hint="Higher means seeing a verse more often. Anki's default is 90%."
+            hint="Más alto significa ver un versículo más seguido. El valor por defecto de Anki es 90%."
           >
             <input
               className="slider"
@@ -187,7 +187,7 @@ export function Stats({ me }: { me: Person }) {
             />
           </Dial>
 
-          <Dial label="New verses a day" value={String(prefs.new_per_day)} hint="The biggest lever on whether this feels like a habit or a chore.">
+          <Dial label="Versículos nuevos por día" value={String(prefs.new_per_day)} hint="Lo que más pesa para que esto sea un hábito y no una obligación.">
             <input
               className="slider"
               type="range" min={0} max={40} step={1}
@@ -196,7 +196,7 @@ export function Stats({ me }: { me: Person }) {
             />
           </Dial>
 
-          <Dial label="Most reviews in a day" value={String(prefs.max_reviews_per_day)} hint="A ceiling, so a fortnight away does not become a wall.">
+          <Dial label="Máximo de repasos por día" value={String(prefs.max_reviews_per_day)} hint="Un techo, para que quince días de ausencia no se vuelvan un muro.">
             <input
               className="slider"
               type="range" min={10} max={200} step={5}
@@ -206,7 +206,7 @@ export function Stats({ me }: { me: Person }) {
           </Dial>
 
           <div className="divider" />
-          <p className="label">Lighter days</p>
+          <p className="label">Días más livianos</p>
           <div className="days">
             {DAY_NAMES.map((d, i) => {
               const level = prefs.easy_days[i] ?? 0;
@@ -228,10 +228,10 @@ export function Stats({ me }: { me: Person }) {
             })}
           </div>
           <p className="meta">
-            Tap a day to make it lighter. Work does not disappear — it moves a day or two either
-            side, inside the wobble the scheduler already allows, so no interval is distorted. All
-            seven start normal on purpose: in this house Sunday might be the heaviest scripture day
-            rather than the lightest.
+            Tocá un día para hacerlo más liviano. El trabajo no desaparece — se mueve un día o dos
+            para cada lado, dentro del margen que el programador ya permite, así que ningún intervalo se
+            distorsiona. Los siete empiezan normales a propósito: en esta casa el domingo puede ser el
+            día más pesado de Escritura y no el más liviano.
           </p>
         </div>
       </div>
@@ -270,7 +270,7 @@ function verdict(actual: number, target: number): string {
   return 'due';
 }
 function verdictWord(actual: number, target: number): string {
-  if (actual >= target - 0.03) return 'on target';
-  if (actual >= target - 0.1) return 'a little under';
-  return 'harder than you asked for';
+  if (actual >= target - 0.03) return 'en la meta';
+  if (actual >= target - 0.1) return 'un poquito por debajo';
+  return 'más difícil de lo que pediste';
 }

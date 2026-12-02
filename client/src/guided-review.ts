@@ -46,32 +46,32 @@ export function guidedTarget(task: GuidedTask) {
 }
 
 export function guidedInstruction(task: GuidedTask): string {
-  if (task.kind === 'read') return 'Read this passage aloud.';
+  if (task.kind === 'read') return 'Leé este pasaje en voz alta.';
   if (task.phase !== 'question') return task.outcome === 'help' || task.outcome === 'miss'
-    ? 'Read along with support.' : task.kind === 'recall' ? 'Check the words you recalled.' : 'Check the words you said.';
-  if (task.kind === 'recall') return 'Try the passage from memory.';
-  if (task.kind === 'supported') return 'Use the first letters to say the passage.';
-  return guidedTarget(task)?.kind === 'phrase' ? 'Say the missing phrase aloud.' : 'Say the missing word aloud.';
+    ? 'Leelo con ayuda.' : task.kind === 'recall' ? 'Marcá las palabras que recordaste.' : 'Marcá las palabras que dijiste.';
+  if (task.kind === 'recall') return 'Probá el pasaje de memoria.';
+  if (task.kind === 'supported') return 'Usá las primeras letras para decir el pasaje.';
+  return guidedTarget(task)?.kind === 'phrase' ? 'Decí en voz alta la frase que falta.' : 'Decí en voz alta la palabra que falta.';
 }
 
 /** The server supplies the answered target's result, including after reload.
  * This device's answer count cannot establish a rest or later-day learning. */
 export function guidedFeedback(task: GuidedTask): string {
   if (task.phase !== 'feedback') return '';
-  if (task.kind === 'read') return 'Now try a small part, with the surrounding words here to help.';
+  if (task.kind === 'read') return 'Ahora probá una parte chiquita, con las palabras de alrededor para ayudarte.';
   if (task.kind === 'recall') return task.outcome === 'success'
-    ? 'You recalled the passage without help. This informs its next review.'
-    : 'Read the passage with support. This brings back guided practice and does not count as unaided recall.';
+    ? 'Recordaste el pasaje sin ayuda. Esto cuenta para su próximo repaso.'
+    : 'Leé el pasaje con ayuda. Esto trae de vuelta la práctica guiada y no cuenta como recordar sin ayuda.';
   if (task.kind === 'supported') return task.outcome === 'success'
-    ? 'The first letters helped you practise the whole passage. This is supported practice, not an unaided memory check.'
-    : 'Read along with the full passage. Keep this support while the words become familiar.';
-  if (task.targetResult === 'learned') return 'You remembered these words on a new day. Next time a little more of the passage will be hidden.';
-  if (task.targetResult === 'placed') return 'You remembered these words. Next time a little more of the passage will be hidden.';
-  if (task.targetResult === 'rested_successes') return 'You recalled these same words twice, with other practice in between. Leave them here for today; check them another day before making the task harder.';
-  if (task.targetResult === 'rested_misses') return "Let's leave these words for today. We'll return with support another day.";
+    ? 'Las primeras letras te ayudaron a practicar todo el pasaje. Esto es práctica con ayuda, no una prueba de memoria sin ayuda.'
+    : 'Leé junto con el pasaje completo. Mantené esta ayuda mientras las palabras se vuelven familiares.';
+  if (task.targetResult === 'learned') return 'Recordaste estas palabras en un día nuevo. La próxima vez se va a esconder un poco más del pasaje.';
+  if (task.targetResult === 'placed') return 'Recordaste estas palabras. La próxima vez se va a esconder un poco más del pasaje.';
+  if (task.targetResult === 'rested_successes') return 'Recordaste estas mismas palabras dos veces, con otra práctica en el medio. Dejalas acá por hoy; comprobalas otro día antes de hacer la tarea más difícil.';
+  if (task.targetResult === 'rested_misses') return 'Dejemos estas palabras por hoy. Volvemos con ayuda otro día.';
   return task.outcome === 'success'
-    ? "Keep this same small target. We'll try it again after other words; no extra blanks yet."
-    : "Say the highlighted words while they're visible. We'll try this same target after other practice, with its first letter to help.";
+    ? 'Seguí con este mismo objetivo chiquito. Lo probamos de nuevo después de otras palabras; todavía sin más huecos.'
+    : 'Decí las palabras resaltadas mientras se ven. Probamos este mismo objetivo después de otra práctica, con su primera letra de ayuda.';
 }
 
 export function guidedMinutes(value: string): number | null {

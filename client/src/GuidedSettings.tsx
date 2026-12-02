@@ -38,7 +38,7 @@ export function GuidedSettings({ keeper, user }: { keeper: boolean; user?: strin
     } catch (cause) {
       if (!alive.current || userNow.current !== asked) return;
       if (isRefusal(cause)) setPrefs(null);        // a refused copy comes down; any other failure keeps it (ISC-94, ISC-36)
-      setError('Guided learning settings could not be loaded.');
+      setError('No se pudieron cargar los ajustes del aprendizaje guiado.');
     }
   }
   useEffect(() => { alive.current = true; void load(); return () => { alive.current = false; }; }, [user]);
@@ -55,9 +55,9 @@ export function GuidedSettings({ keeper, user }: { keeper: boolean; user?: strin
       if (!alive.current || userNow.current !== asked) return;
       setPrefs(next);
       if (patch.guided_minutes !== undefined) setMinutesEdit((current) => afterSave(current, sent));
-      setNotice('Guided learning settings saved.');
+      setNotice('Se guardaron los ajustes del aprendizaje guiado.');
     } catch {
-      if (alive.current) setError('Those settings did not save. Please try again.');
+      if (alive.current) setError('Esos ajustes no se guardaron. Probá de nuevo.');
     } finally {
       flight.current = false;
       if (alive.current) setBusy(false);
@@ -65,31 +65,31 @@ export function GuidedSettings({ keeper, user }: { keeper: boolean; user?: strin
   }
   // The render in which another person arrives draws none of the last person's state (React draws it again at once).
   const prefs = same ? prefsHeld : null, error = same ? errorHeld : '', notice = same ? noticeHeld : '';
-  return <section className="guided-settings" aria-label="Guided learning settings" aria-busy={busy}>
-    <p className="label">Guided learning</p>
+  return <section className="guided-settings" aria-label="Ajustes del aprendizaje guiado" aria-busy={busy}>
+    <p className="label">Aprendizaje guiado</p>
     {prefs ? <>
-      <p>{prefs.guided_learning ? 'On' : 'Off'} · {prefs.guided_minutes} {prefs.guided_minutes === 1 ? 'minute' : 'minutes'} a day</p>
+      <p>{prefs.guided_learning ? 'Sí' : 'No'} · {prefs.guided_minutes} {prefs.guided_minutes === 1 ? 'minuto' : 'minutos'} por día</p>
       {keeper ? <>
         <button type="button" className="guided-settings-button btn btn-quiet" role="switch" aria-checked={prefs.guided_learning}
-          aria-label="Guided learning" disabled={busy} onClick={() => void save({ guided_learning: !prefs.guided_learning })}>
-          Guided learning: {prefs.guided_learning ? 'On' : 'Off'}
+          aria-label="Aprendizaje guiado" disabled={busy} onClick={() => void save({ guided_learning: !prefs.guided_learning })}>
+          Aprendizaje guiado: {prefs.guided_learning ? 'Sí' : 'No'}
         </button>
         <form className="guided-settings-form" onSubmit={event => {
           event.preventDefault();
           const value = guidedMinutes(minutes);
-          if (value === null) { setError('Choose a whole number of minutes from 1 to 60.'); return; }
+          if (value === null) { setError('Elegí un número entero de minutos entre 1 y 60.'); return; }
           void save({ guided_minutes: value }, minutesEdit);
         }}>
-          <label>Minutes a day (1–60)
+          <label>Minutos por día (1–60)
             <input type="number" min={1} max={60} step={1} required value={minutes} disabled={busy}
               onChange={event => setMinutesEdit(edited(event.currentTarget.value))} />
           </label>
-          <button className="guided-settings-button btn btn-quiet" type="submit" disabled={busy}>Save minutes</button>
+          <button className="guided-settings-button btn btn-quiet" type="submit" disabled={busy}>Guardar minutos</button>
         </form>
-      </> : <p className="meta">A grown-up chooses guided learning and its minutes.</p>}
-    </> : !error ? <p>Loading guided learning settings…</p> : null}
+      </> : <p className="meta">Un grande elige el aprendizaje guiado y sus minutos.</p>}
+    </> : !error ? <p>Cargando los ajustes del aprendizaje guiado…</p> : null}
     {notice ? <p role="status">{notice}</p> : null}
     {error ? <p role="alert">{error}</p> : null}
-    {!prefs && error ? <button type="button" className="guided-settings-button" onClick={() => void load()}>Try again</button> : null}
+    {!prefs && error ? <button type="button" className="guided-settings-button" onClick={() => void load()}>Probar de nuevo</button> : null}
   </section>;
 }

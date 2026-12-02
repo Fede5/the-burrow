@@ -423,7 +423,7 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
 
   return (
     <main className="pv-page">
-      <DeskMasthead heading="The Pensieve" title="The Pensieve" sub={librarySubtitle(library)} />
+      <DeskMasthead heading="El Pensieve" title="El Pensieve" sub={librarySubtitle(library)} />
       <div className="pv-pad">
         <form
           className="pv-find"
@@ -434,7 +434,7 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
           }}
         >
           <label className="pv-find-box">
-            <span className="pv-vh">Find a photo</span>
+            <span className="pv-vh">Buscar una foto</span>
             <Icon name="search" />
             <input
               ref={inputRef}
@@ -442,17 +442,17 @@ export function Pensieve({ now = new Date() }: { now?: Date }) {
               name="q"
               autoComplete="off"
               enterKeyHint="search"
-              placeholder="Find a photo… “crocodile”"
+              placeholder="Buscar una foto… “cocodrilo”"
               value={query}
               onChange={(event) => {
                 const value = event.currentTarget.value;
                 onQueryChange(value);
               }}
             />
-            <button className="pv-go" type="submit">Find</button>
+            <button className="pv-go" type="submit">Buscar</button>
           </label>
         </form>
-        <p className="pv-hint">Try a thing, a place or a name. The house finds it in the pictures themselves.</p>
+        <p className="pv-hint">Probá con una cosa, un lugar o un nombre. La casa lo encuentra en las fotos mismas.</p>
 
         {searchingNow ? (
           <PensieveResults
@@ -541,10 +541,10 @@ function SheetLine({ children, status }: { children: ReactNode; status?: Pensiev
 
 /** What an opened chapter says while its whole day loads, or when it could not (C33 words). */
 function dayLine(open: DayOpen): string | null {
-  if (open.items === null) return 'Looking for the rest…';
-  if (open.failed) return 'The rest of this day could not be opened just now.';
+  if (open.items === null) return 'Buscando el resto…';
+  if (open.failed) return 'No se pudo abrir el resto de este día ahora.';
   if (open.status === 'not_connected') return statusLine('not_connected', false);
-  if (open.status === 'offline') return 'The house photo server is not answering right now, so these are the photos the page already had.';
+  if (open.status === 'offline') return 'El servidor de fotos de la casa no responde ahora, así que estas son las fotos que la página ya tenía.';
   return null;
 }
 
@@ -570,9 +570,9 @@ export function PensieveChapters({
 }) {
   if (!today) {
     return (
-      <section aria-label="On this day">
-        <SectionHead title="On this day" />
-        <SheetLine>{failed ? 'The Pensieve could not be reached just now.' : 'Looking in the Pensieve…'}</SheetLine>
+      <section aria-label="Un día como hoy">
+        <SectionHead title="Un día como hoy" />
+        <SheetLine>{failed ? 'No se pudo llegar al Pensieve ahora.' : 'Mirando en el Pensieve…'}</SheetLine>
       </section>
     );
   }
@@ -584,10 +584,10 @@ export function PensieveChapters({
     ? `${yearsOfThisDay(years.length, monthDayOf(years[0]!.items[0]?.takenAt))} · ${photosAndVideos(total, videos)}`
     : undefined;
   return (
-    <section aria-label="On this day">
-      <SectionHead title="On this day" count={count} />
+    <section aria-label="Un día como hoy">
+      <SectionHead title="Un día como hoy" count={count} />
       {line ? <SheetLine status={today.status}>{line}</SheetLine> : null}
-      {stale && !line ? <p className="pv-stale" role="status">These are the photos {stale}: the house photo server has not answered since.</p> : null}
+      {stale && !line ? <p className="pv-stale" role="status">Estas son las fotos {stale}: el servidor de fotos de la casa no respondió desde entonces.</p> : null}
       {years.length > 0 ? (
         <div className="pv-chapters">
           {years.map((entry) => {
@@ -612,10 +612,10 @@ export function PensieveChapters({
                   <img src={lead.preview} alt="" loading="lazy" decoding="async" />
                   <VideoBadge item={lead} />
                   <span className="pv-cap">
-                    <b>{who || `This day in ${entry.year}`}</b>
+                    <b>{who || `Este día en ${entry.year}`}</b>
                     {lead.place ? <span>{lead.place}</span> : null}
                   </span>
-                  <span className="pv-vh">Open the photo</span>
+                  <span className="pv-vh">Abrir la foto</span>
                 </button>
                 {shown.length > 0 || hidden > 0 ? (
                   <div className="pv-more">
@@ -623,12 +623,12 @@ export function PensieveChapters({
                       <button type="button" key={item.id} onClick={() => onOpen(ordered, position + 1, entry.year)}>
                         <img src={item.thumb} alt="" loading="lazy" decoding="async" />
                         <VideoBadge item={item} />
-                        <span className="pv-vh">{item.kind === 'video' ? 'Play the video' : 'Open the photo'}</span>
+                        <span className="pv-vh">{item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'}</span>
                       </button>
                     ))}
                     {hidden > 0 ? (
                       <button type="button" className="pv-rest" onClick={() => onMore(entry.year)}>
-                        +{hidden}<small>more</small>
+                        +{hidden}<small>más</small>
                       </button>
                     ) : null}
                   </div>
@@ -648,8 +648,8 @@ export function PensieveFaces({ people, onOpen }: { people: PensievePerson[]; on
   if (faces.length === 0) return null;
   // Named friends are in this list too, so it is headed for what it is (C44).
   return (
-    <section aria-label="People in the photos">
-      <SectionHead title="People in the photos" count={`${faces.length} ${faces.length === 1 ? 'face' : 'faces'}`} />
+    <section aria-label="Personas en las fotos">
+      <SectionHead title="Personas en las fotos" count={`${faces.length} ${faces.length === 1 ? 'cara' : 'caras'}`} />
       <div className="pv-sheet">
         <ul className="pv-faces">
           {faces.map((person) => (
@@ -661,7 +661,7 @@ export function PensieveFaces({ people, onOpen }: { people: PensievePerson[]; on
             </li>
           ))}
         </ul>
-        <p className="pv-faces-cap">Tap a face for every photo of that person. Names come from <b>the Keeper</b>; a new face waits until a parent names it.</p>
+        <p className="pv-faces-cap">Tocá una cara para ver todas las fotos de esa persona. Los nombres los pone <b>el Keeper</b>; una cara nueva espera hasta que un adulto la nombre.</p>
       </div>
     </section>
   );
@@ -687,11 +687,11 @@ export function PensieveRail({
 }) {
   if (years.length === 0) return null;
   const sorted = [...new Set(years)].sort((a, b) => b - a);
-  const span = sorted.length > 1 ? `${sorted.at(-1)} to ${sorted[0]}` : String(sorted[0]);
+  const span = sorted.length > 1 ? `${sorted.at(-1)} a ${sorted[0]}` : String(sorted[0]);
   const stale = library ? staleLine(library.status, library.asOf, now) : null;
   return (
-    <section aria-label="By year">
-      <SectionHead title="By year" count={stale ? `${span} · ${stale}` : span} />
+    <section aria-label="Por año">
+      <SectionHead title="Por año" count={stale ? `${span} · ${stale}` : span} />
       <div className="pv-sheet">
         <ul className="pv-rail">
           {sorted.map((year) => (
@@ -710,7 +710,7 @@ export function PensieveFoot({ today, now }: { today: PensieveToday | null; now:
   const at = formatAsOf(today.asOf, now);
   return (
     <p className="pv-asof">
-      Photos live on the house photo server. The Pensieve looks in every 15 minutes{at ? ` · last look ${at}` : ''}
+      Las fotos viven en el servidor de fotos de la casa. El Pensieve mira cada 15 minutos{at ? ` · última mirada ${at}` : ''}
     </p>
   );
 }
@@ -723,7 +723,7 @@ function PhotoCells({ items, onOpen, nowYear, yearChips = true }: { items: Pensi
           <img src={item.thumb} alt="" loading="lazy" decoding="async" />
           {yearChips ? <span className="pv-yrchip">{item.year}</span> : null}
           <VideoBadge item={item} />
-          <span className="pv-vh">{`${item.kind === 'video' ? 'Play the video' : 'Open the photo'} from ${item.year}, ${agoWords(item.year, nowYear)}`}</span>
+          <span className="pv-vh">{`${item.kind === 'video' ? 'Reproducir el video' : 'Abrir la foto'} de ${item.year}, ${agoWords(item.year, nowYear)}`}</span>
         </button>
       ))}
     </div>
@@ -748,30 +748,30 @@ export function PensieveResults({
   const current = found && found.query === query ? found : null;
   const items = current?.items ?? [];
   const years = [...new Set(items.map((item) => item.year))].sort((a, b) => a - b);
-  const count = current && !searching ? `${items.length} for “${query}”` : undefined;
+  const count = current && !searching ? `${items.length} para “${query}”` : undefined;
   let line: string | null = null;
-  if (!current || searching) line = 'Looking…';
-  else if (current.failed) line = 'The Pensieve could not search just now. Try again in a moment.';
+  if (!current || searching) line = 'Buscando…';
+  else if (current.failed) line = 'El Pensieve no pudo buscar ahora. Probá de nuevo en un rato.';
   else if (current.status === 'not_connected' || (current.status === 'offline' && items.length === 0)) line = statusLine(current.status, false);
-  else if (items.length === 0) line = `Nothing found for “${query}”. Try another word, a place or a name.`;
+  else if (items.length === 0) line = `No se encontró nada para “${query}”. Probá con otra palabra, un lugar o un nombre.`;
   return (
-    <section aria-label="Found">
-      <SectionHead title="Found" count={count} />
+    <section aria-label="Encontrado">
+      <SectionHead title="Encontrado" count={count} />
       <div className="pv-sheet pv-res" aria-busy={searching}>
         <div className="pv-q">
           <b>{query}</b>
           {years.length > 0 ? <span>{years.join(' · ')}</span> : null}
           <button className="pv-back" type="button" onClick={onBack}>
             <Icon name="chevLeft" />
-            back
+            volver
           </button>
         </div>
         {line ? <p className="pv-line pv-line-in" role="status">{line}</p> : (
           <>
             <PhotoCells items={items} nowYear={nowYear} onOpen={(index) => onOpen(items, index)} />
             <p className="pv-how">
-              Found by what is in the picture, or by a name.
-              {items.some((item) => item.kind === 'video') ? ' Videos are in there too.' : ''}
+              Encontrado por lo que hay en la foto, o por un nombre.
+              {items.some((item) => item.kind === 'video') ? ' También hay videos.' : ''}
             </p>
           </>
         )}
@@ -797,27 +797,27 @@ export function PensievePersonPhotos({
   const items = view.items ?? [];
   const face = pensieveSrc(view.person.face);
   let line: string | null = null;
-  if (view.items === null) line = 'Looking…';
-  else if (view.failed) line = 'The Pensieve could not find those photos just now.';
-  else if (items.length === 0) line = `No photos of ${view.person.name} yet.`;
+  if (view.items === null) line = 'Buscando…';
+  else if (view.failed) line = 'El Pensieve no pudo encontrar esas fotos ahora.';
+  else if (items.length === 0) line = `Todavía no hay fotos de ${view.person.name}.`;
   return (
     <section aria-label={view.person.name}>
-      <SectionHead title="Photos of" count={view.items ? itemWords(items) : undefined} />
+      <SectionHead title="Fotos de" count={view.items ? itemWords(items) : undefined} />
       <div className="pv-sheet pv-res">
         <div className="pv-q">
           {face ? <img className="pv-q-face" src={face} alt="" /> : null}
           <b>{view.person.name}</b>
-          <span>newest first</span>
+          <span>las más nuevas primero</span>
           <button className="pv-back" type="button" onClick={onBack}>
             <Icon name="chevLeft" />
-            back
+            volver
           </button>
         </div>
         {line ? <p className="pv-line pv-line-in" role="status">{line}</p> : (
           <PhotoCells items={items} nowYear={nowYear} onOpen={(index) => onOpen(items, index)} />
         )}
-        {view.stale ? <p className="pv-how" role="status">These photos could not be read again just now; they are from before.</p> : null}
-        {(view.failed || view.stale) && onRetry ? <button className="pv-load" type="button" onClick={onRetry}>Try again</button> : null}
+        {view.stale ? <p className="pv-how" role="status">No se pudieron volver a leer estas fotos ahora; son de antes.</p> : null}
+        {(view.failed || view.stale) && onRetry ? <button className="pv-load" type="button" onClick={onRetry}>Probar de nuevo</button> : null}
       </div>
     </section>
   );
@@ -843,35 +843,35 @@ export function PensieveYearPhotos({
 }) {
   const items = view.items ?? [];
   let line: string | null = null;
-  if (view.items === null) line = 'Looking…';
-  else if (view.failed && items.length === 0) line = `The Pensieve could not open ${view.year} just now.`;
+  if (view.items === null) line = 'Buscando…';
+  else if (view.failed && items.length === 0) line = `El Pensieve no pudo abrir ${view.year} ahora.`;
   else if (view.status === 'not_connected') line = statusLine('not_connected', false);
   else if (view.status === 'offline' && items.length === 0) line = statusLine('offline', false);
-  else if (items.length === 0 && view.nextPage === null) line = `No photos from ${view.year} on the house photo server.`;
-  const count = view.items === null ? undefined : `${itemWords(items)}${view.nextPage !== null ? ' so far' : ''}`;
+  else if (items.length === 0 && view.nextPage === null) line = `No hay fotos de ${view.year} en el servidor de fotos de la casa.`;
+  const count = view.items === null ? undefined : `${itemWords(items)}${view.nextPage !== null ? ' hasta ahora' : ''}`;
   return (
     <section aria-label={String(view.year)}>
-      <SectionHead title={`Photos from ${view.year}`} count={count} />
+      <SectionHead title={`Fotos de ${view.year}`} count={count} />
       <div className="pv-sheet pv-res" aria-busy={view.items === null || view.loadingMore}>
         <div className="pv-q">
           <b>{view.year}</b>
-          <span>{agoWords(view.year, nowYear)} · newest first</span>
+          <span>{agoWords(view.year, nowYear)} · las más nuevas primero</span>
           <button className="pv-back" type="button" onClick={onBack}>
             <Icon name="chevLeft" />
-            back
+            volver
           </button>
         </div>
         {line ? <p className="pv-line pv-line-in" role="status" data-pensieve-status={view.status}>{line}</p> : (
           <PhotoCells items={items} nowYear={nowYear} yearChips={false} onOpen={(index) => onOpen(items, index)} />
         )}
         {view.failed && items.length > 0 ? (
-          <p className="pv-how" role="status">The next photos could not be loaded just now. Try again.</p>
+          <p className="pv-how" role="status">No se pudieron cargar las fotos siguientes ahora. Probá de nuevo.</p>
         ) : view.stale ? (
-          <p className="pv-how" role="status">These photos could not be read again just now; they are from before. Tap {view.year} to try again.</p>
+          <p className="pv-how" role="status">No se pudieron volver a leer estas fotos ahora; son de antes. Tocá {view.year} para probar de nuevo.</p>
         ) : null}
         {view.nextPage !== null ? (
           <button className="pv-load" type="button" disabled={view.loadingMore} onClick={onMore}>
-            {view.loadingMore ? 'Loading…' : `Load more from ${view.year}`}
+            {view.loadingMore ? 'Cargando…' : `Cargar más de ${view.year}`}
           </button>
         ) : null}
       </div>
@@ -950,20 +950,20 @@ export function PensieveViewer({
   const place = item.place?.trim() ?? '';
   const date = takenDateLine(item.takenAt);
   return (
-    <div className="pv-viewer" role="dialog" aria-modal="true" aria-label={`${item.kind === 'video' ? 'Video' : 'Photo'} from ${item.year}`}>
+    <div className="pv-viewer" role="dialog" aria-modal="true" aria-label={`${item.kind === 'video' ? 'Video' : 'Foto'} de ${item.year}`}>
       <div className="pv-viewer-bar">
         <button ref={closeRef} type="button" onClick={onClose}>
           <Icon name="close" />
-          Close
+          Cerrar
         </button>
-        <span className="pv-viewer-cnt">{at + 1} of {items.length} · {label}</span>
+        <span className="pv-viewer-cnt">{at + 1} de {items.length} · {label}</span>
         <span aria-hidden="true" />
       </div>
       <div className="pv-viewer-pic">
         {video ? (
           <video key={item.id} src={video} poster={preview ?? undefined} controls playsInline preload="metadata" />
         ) : preview ? (
-          <img key={item.id} src={preview} alt={whoAndWhere(item.people, item.place) || `A photo from ${item.year}`} />
+          <img key={item.id} src={preview} alt={whoAndWhere(item.people, item.place) || `Una foto de ${item.year}`} />
         ) : null}
       </div>
       <div className="pv-viewer-cap">
@@ -987,10 +987,10 @@ export function PensieveViewer({
       <div className="pv-viewer-nav">
         <button type="button" disabled={!hasPrev} onClick={() => onIndex(at - 1)}>
           <Icon name="chevLeft" />
-          Previous
+          Anterior
         </button>
         <button type="button" disabled={!hasNext} onClick={() => onIndex(at + 1)}>
-          Next
+          Siguiente
           <Icon name="chev" />
         </button>
       </div>
