@@ -113,7 +113,7 @@ export function Profile({
       })
       .catch((error: unknown) => {
         if (current) {
-          setNotice(error instanceof Error ? error.message : 'that family card did not open');
+          setNotice(error instanceof Error ? error.message : 'esa tarjeta de familia no se abrió');
         }
       });
 
@@ -129,12 +129,12 @@ export function Profile({
   if (missing) {
     return (
       <main className="touch fc-profile">
-        <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>Family profile not found</h1>
-        <Masthead title="Family Cards" />
+        <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>No se encontró el perfil familiar</h1>
+        <Masthead title="Tarjetas de la familia" />
         <div className="fc-ground-actions">
-          <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
+          <button className="fc-back" type="button" onClick={() => back('/family', go)}>← volver a la familia</button>
         </div>
-        <p className="fc-ground-note">Nobody by that name lives in The Burrow.</p>
+        <p className="fc-ground-note">Nadie con ese nombre vive en La Madriguera.</p>
       </main>
     );
   }
@@ -142,8 +142,8 @@ export function Profile({
   if (!data) {
     return (
       <main className="touch fc-profile">
-        <h1 className="pvisually-hidden" tabIndex={-1}>Opening a family profile</h1>
-        <Masthead title="Family Cards" />
+        <h1 className="pvisually-hidden" tabIndex={-1}>Abriendo un perfil familiar</h1>
+        <Masthead title="Tarjetas de la familia" />
         {notice ? <p className="fc-ground-note" aria-live="polite">{notice}</p> : null}
       </main>
     );
@@ -152,34 +152,34 @@ export function Profile({
   const { person, people, progress, owl, letters, activity } = data;
 
   return (
-    <main className="touch fc-profile" aria-label={`${person.name}'s family card`}>
+    <main className="touch fc-profile" aria-label={`Tarjeta de familia de ${person.name}`}>
       <h1 className="pvisually-hidden" ref={headingRef} tabIndex={-1}>
-        {person.name}'s family profile
+        Perfil familiar de {person.name}
       </h1>
       <Masthead title={person.name} sub={familyLine(person, people)} />
       <div className="fc-ground-actions">
-        <button className="fc-back" type="button" onClick={() => back('/family', go)}>← back to the family</button>
+        <button className="fc-back" type="button" onClick={() => back('/family', go)}>← volver a la familia</button>
       </div>
 
       <div className="fc-profile-stack">
         <section className="card fc-profile-card" aria-labelledby="fc-facts">
           <div className="fc-profile-glyph" aria-hidden="true">{person.glyph}</div>
-          <h2 id="fc-facts">Their facts</h2>
+          <h2 id="fc-facts">Sus datos</h2>
           <dl className="fc-facts">
-            <div><dt>Birthday</dt><dd>{formatBirthday(person.birthday)}</dd></div>
-            <div><dt>Joined</dt><dd>{formatJoined(person.created_at)}</dd></div>
+            <div><dt>Cumpleaños</dt><dd>{formatBirthday(person.birthday)}</dd></div>
+            <div><dt>Se sumó</dt><dd>{formatJoined(person.created_at)}</dd></div>
           </dl>
-          {owl ? <p className="fc-owl-line">Their owl is {owl.name}</p> : null}
+          {owl ? <p className="fc-owl-line">Su lechuza es {owl.name}</p> : null}
         </section>
 
         <section className="card fc-profile-card" aria-labelledby="fc-memory">
-          <h2 id="fc-memory">Memorisation</h2>
+          <h2 id="fc-memory">Memorización</h2>
           <dl className="fc-facts">
-            <div><dt>Verses known</dt><dd>{progress?.mastered ?? '—'}</dd></div>
-            <div><dt>Due today</dt><dd>{progress?.due ?? '—'}</dd></div>
+            <div><dt>Versículos sabidos</dt><dd>{progress?.mastered ?? '—'}</dd></div>
+            <div><dt>Para hoy</dt><dd>{progress?.due ?? '—'}</dd></div>
             <div>
-              <dt>Studied today</dt>
-              <dd>{progress ? formatStudiedToday(progress.studied_today).replace(' · ', ' reviews · ') : '—'}</dd>
+              <dt>Estudiado hoy</dt>
+              <dd>{progress ? formatStudiedToday(progress.studied_today).replace(' · ', ' repasos · ') : '—'}</dd>
             </div>
           </dl>
         </section>
@@ -188,13 +188,13 @@ export function Profile({
 
         {person.id !== me.id ? (
           <section className="card fc-profile-card" aria-labelledby="fc-letters">
-            <h2 id="fc-letters">Letters between you</h2>
+            <h2 id="fc-letters">Cartas entre ustedes</h2>
             {letters.length > 0 ? (
               <div className="fc-letters">
                 {letters.map(({ direction, letter }) => (
                   <article className="fc-letter" key={letter.id}>
                     <div className="fc-letter-route">
-                      {direction === 'from' ? `From ${person.name}` : `To ${person.name}`}
+                      {direction === 'from' ? `De ${person.name}` : `Para ${person.name}`}
                       {' · '}
                       {postDay(letter.sent_at)}
                     </div>
@@ -207,7 +207,7 @@ export function Profile({
                         className="fc-letter-voice"
                         controls
                         preload="none"
-                        aria-label={`${direction === 'from' ? person.name : 'Your'} voice · ${voiceLength(letter.voice.seconds)}`}
+                        aria-label={`${direction === 'from' ? `Voz de ${person.name}` : 'Tu voz'} · ${voiceLength(letter.voice.seconds)}`}
                         src={`/api/media/${letter.voice.media_id}`}
                       />
                     ) : null}
@@ -258,18 +258,18 @@ export function ProfileActivity({ activity }: { activity: ActivityPerson }) {
   const week = activity.weeks.at(-1);
   const lines = week
     ? [
-        week.reviews ? `${week.reviews} memory ${week.reviews === 1 ? 'card' : 'cards'} this week` : null,
-        week.letters ? `${week.letters} ${week.letters === 1 ? 'letter' : 'letters'} sent this week` : null,
-        week.map ? `${week.map} Map ${week.map === 1 ? 'change' : 'changes'} this week` : null,
-        week.other ? `${week.other} other Burrow ${week.other === 1 ? 'change' : 'changes'} this week` : null,
+        week.reviews ? `${week.reviews} ${week.reviews === 1 ? 'tarjeta de memoria' : 'tarjetas de memoria'} esta semana` : null,
+        week.letters ? `${week.letters} ${week.letters === 1 ? 'carta enviada' : 'cartas enviadas'} esta semana` : null,
+        week.map ? `${week.map} ${week.map === 1 ? 'cambio' : 'cambios'} en el Mapa esta semana` : null,
+        week.other ? `${week.other} ${week.other === 1 ? 'otro cambio' : 'otros cambios'} en La Madriguera esta semana` : null,
       ].filter((line): line is string => line !== null)
     : [];
 
   return (
     <section className="card fc-profile-card fc-activity" aria-labelledby="fc-activity">
-      <h2 id="fc-activity">What I’ve been up to</h2>
+      <h2 id="fc-activity">En qué ando</h2>
       {lines.length ? <ul className="fc-activity-list">{lines.map((line) => <li key={line}>{line}</li>)}</ul> : (
-        <p className="fc-empty">Nothing to count here this week.</p>
+        <p className="fc-empty">Esta semana no hay nada para contar.</p>
       )}
     </section>
   );
@@ -279,5 +279,5 @@ export function formatJoined(value: string | null | undefined): string {
   if (!value) return '—';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
 }

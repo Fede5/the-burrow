@@ -7,13 +7,13 @@ export function DinnerCallView({ ready, state = { phase: 'idle', message: '' }, 
   state?: DinnerCallState;
   onPress?: () => void;
 }) {
-  const label = ready && state.phase === 'armed' ? 'Tap again to call dinner'
-    : ready && state.phase === 'sending' ? 'Calling dinner…' : 'Call dinner';
+  const label = ready && state.phase === 'armed' ? 'Tocá de nuevo para llamar a cenar'
+    : ready && state.phase === 'sending' ? 'Llamando a cenar…' : 'Llamar a cenar';
   return (
-    <section className="map-dinner" aria-label="Dinner call">
+    <section className="map-dinner" aria-label="Llamado a cenar">
       <button type="button" className="map-spell-button" disabled={!ready || state.phase === 'sending'}
         aria-describedby="map-dinner-status" onClick={onPress}>{label}</button>
-      <p id="map-dinner-status" role="status">{ready ? state.message : 'Not set up'}</p>
+      <p id="map-dinner-status" role="status">{ready ? state.message : 'Sin configurar'}</p>
     </section>
   );
 }

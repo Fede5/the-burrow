@@ -268,13 +268,13 @@ export type DeckStudy = { id: string; name: string; due: number; fresh: number; 
 
 export function formatStudiedToday(today: StudiedToday): string {
   if (today.reviews === 0) return '0 · 0 min';
-  if (today.minutes < 1) return `${today.reviews} · under a minute`;
+  if (today.minutes < 1) return `${today.reviews} · menos de un minuto`;
   return `${today.reviews} · ${Math.round(today.minutes)} min`;
 }
 
 export function formatDeckStudy(deck: DeckStudy): string {
-  const practice = deck.guided ? ` · ${deck.guided} to practise` : '';
-  return `${deck.due} due · ${deck.fresh} new${practice}`;
+  const practice = deck.guided ? ` · ${deck.guided} para practicar` : '';
+  return `${deck.due} para hoy · ${deck.fresh} nuevas${practice}`;
 }
 
 export type AnkiWidget = { mode: 'anki'; due: number | null; status: AnkiStatus | { state: 'switching' } };
@@ -2046,10 +2046,10 @@ export type LadderPassage = {
 
 export function waitingLine(waiting: NonNullable<LadderPassage['waiting_for']>): string {
   return waiting.reason === 'tomorrow'
-    ? 'Opens tomorrow'
+    ? 'Se abre mañana'
     : waiting.reason === 'supported'
-      ? `Opens when ${waiting.reference ?? 'the previous part'} is ready to practise with first letters`
-      : `Opens when ${waiting.reference ?? 'the previous part'} is halfway learned`;
+      ? `Se abre cuando ${waiting.reference ?? 'la parte anterior'} esté lista para practicar con las primeras letras`
+      : `Se abre cuando ${waiting.reference ?? 'la parte anterior'} esté aprendida a la mitad`;
 }
 
 export type RetentionBucket = { reviewed: number; passed: number; retention: number | null };
@@ -2520,7 +2520,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
           if (t.epoch !== identityEpoch()) { settled(t); return never<T>(); }
           unreachable(t);
         }
-        throw new ApiError(res.status, body?.message ?? 'something went wrong', body?.error, body);
+        throw new ApiError(res.status, body?.message ?? 'algo salió mal', body?.error, body);
       }
       if (write) {                                       // 7. the marks land before the event
         report();
@@ -2532,7 +2532,7 @@ export async function call<T>(path: string, init: RequestInit = {}): Promise<T> 
       if (arrival.landing === 'deliver') return (arrival.text === text ? body : JSON.parse(arrival.text)) as T;
       if (arrival.landing === 'abandon') return never<T>();
       init.signal?.throwIfAborted();
-      if (sends >= 3) throw new StaleReadError('That page changed while it was opening. Try again.');
+      if (sends >= 3) throw new StaleReadError('Esa página cambió mientras se abría. Probá de nuevo.');
       t = ticket(path, t.origin);
       if (!t) return never<T>();
     }
@@ -2610,7 +2610,7 @@ async function musicCall<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export class GuidedConflictError extends Error {
   constructor(readonly current: GuidedView | null) {
-    super('The saved task changed. Here is where you are now.');
+    super('La tarea guardada cambió. Acá está cómo quedó.');
   }
 }
 
@@ -2651,7 +2651,7 @@ async function gcCall<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (documentRetired()) return never<T>();
     if (!response.ok) {
       const failure = body as GCErrorResponse & { message?: string };
-      throw new GCApiError(response.status, failure.error ?? failure.message ?? 'The GC list could not be read.', failure.code, failure.state);
+      throw new GCApiError(response.status, failure.error ?? failure.message ?? 'No se pudo leer la lista de GC.', failure.code, failure.state);
     }
     return body as T;
   } finally {
@@ -3269,12 +3269,12 @@ export const api = {
   tasksRequest: <T,>(path: string, method='GET', body?: unknown) => call<T>(`/api/m/tasks${path}`, {method,...(body === undefined ? {} : {body:JSON.stringify(body)})}),
   async tasksAudio(path: string, signal: AbortSignal, wallSession?: string): Promise<Blob> {
     const expected=wallSession?'/api/panel/m/tasks/tasks/':'/api/m/tasks/tasks/';
-    if(!path.startsWith(expected)||!path.endsWith('/audio')||path.includes('?')||path.includes('#'))throw new Error('That voice address is not a task.');
+    if(!path.startsWith(expected)||!path.endsWith('/audio')||path.includes('?')||path.includes('#'))throw new Error('Esa dirección de voz no es una tarea.');
     const sent=sending(path,'GET',wallSession?{'X-Burrow-Wall-Session':wallSession}:{});
     if(!sent)return never<Blob>();
     const response=await fetch(path,{signal,credentials:'same-origin',headers:wallSession?{'X-Burrow-Wall-Session':wallSession}:{}});
     if(!admitted(sent,response))return never<Blob>();
-    if(!response.ok)throw new ApiError(response.status,'Daddy’s voice could not be played.');
+    if(!response.ok)throw new ApiError(response.status,'No se pudo reproducir la voz de papá.');
     return response.blob();
   },
   tasksKeeper: (user: string) => call<TasksKeeperPayload>(`/api/m/tasks/keeper?user=${encodeURIComponent(user)}`),
@@ -3450,7 +3450,7 @@ export const api = {
       ok = res.ok;
       const body = await res.json().catch(() => null);
       if (documentRetired()) return never<SchoolNarrationRecord>();
-      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'that narration did not go');
+      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'esa narración no se mandó');
       return body as SchoolNarrationRecord;
     } finally {
       reportWrite('/api/m/school/narrations', 'POST', ok);
@@ -3480,12 +3480,12 @@ export const api = {
       if (documentRetired()) return never<{ draft: SchoolDraft }>();
       if (res.status === 409) {
         throw new SchoolDraftConflictError(
-          body?.message ?? 'that draft changed while you were writing',
+          body?.message ?? 'ese borrador cambió mientras escribías',
           body?.draft ?? null,
         );
       }
       if (!res.ok) {
-        throw new ApiError(res.status, body?.message ?? 'that draft did not save');
+        throw new ApiError(res.status, body?.message ?? 'ese borrador no se guardó');
       }
       return body as { draft: SchoolDraft };
     } finally {
@@ -3633,7 +3633,7 @@ export const api = {
     if (!admitted(sent, res)) return never<Blob>();
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      throw new ApiError(res.status, body?.message ?? 'that eye could not see');
+      throw new ApiError(res.status, body?.message ?? 'ese ojo no pudo ver');
     }
     return res.blob();
   },
@@ -3701,7 +3701,7 @@ export const api = {
     if (!admitted(sent, res)) return never<Blob>();
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      throw new ApiError(res.status, body?.message ?? 'that eye could not see');
+      throw new ApiError(res.status, body?.message ?? 'ese ojo no pudo ver');
     }
     return res.blob();
   },
@@ -4078,7 +4078,7 @@ export const api = {
       ok = res.ok;
       const body = await res.json().catch(() => null);
       if (documentRetired()) return never<MediaRow>();
-      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'that file did not go');
+      if (!res.ok) throw new ApiError(res.status, body?.message ?? 'ese archivo no se mandó');
       return body as MediaRow;
     } finally {
       reportWrite('/api/media', 'POST', ok);
@@ -4126,7 +4126,7 @@ export async function readMapCameraStream(
     signal,
   });
   if (!response.ok || !response.body) {
-    throw new ApiError(response.status, 'That eye could not open a live view.');
+    throw new ApiError(response.status, 'Ese ojo no pudo abrir una vista en vivo.');
   }
 
   const reader = response.body.getReader();
