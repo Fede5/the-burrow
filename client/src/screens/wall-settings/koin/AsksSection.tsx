@@ -16,26 +16,26 @@ import { answeredWords, answerReplyWords, koinWords, sendAnswer, sendFailureWord
 
 export const READY: boolean = true;
 
-const time = (at: string) => new Date(at).toLocaleTimeString('en-US', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit' });
+const time = (at: string) => new Date(at).toLocaleTimeString('es-AR', { timeZone: houseTimeZone(), hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
 
 export function AsksView({ asks, saving, message, onAnswer }: { asks: KoinFamily['asks']; saving: number | null; message: string; onAnswer: (seq: number, yes: boolean) => void }) {
   return (
     <>
       {message ? <p className="koin-message" role="status">{message}</p> : null}
       {asks.waiting.length ? asks.waiting.map((ask) => (
-        <section key={ask.seq} className="card koin-card koin-ask-card" aria-label={`${ask.name} asked for ${ask.item_name}`} data-koin-ask={ask.seq}>
-          <p className="koin-ask-who"><b>{ask.name}</b> asked for this at the wall, {time(ask.at)}</p>
+        <section key={ask.seq} className="card koin-card koin-ask-card" aria-label={`${ask.name} pidió ${ask.item_name}`} data-koin-ask={ask.seq}>
+          <p className="koin-ask-who"><b>{ask.name}</b> lo pidió en la pared, {time(ask.at)}</p>
           <p className="koin-ask-item"><b>{ask.item_name}</b><span>{ask.price} Koin</span></p>
-          <p className="koin-ask-after">Set aside {ask.price} · left after {koinWords(ask.balance)}</p>
+          <p className="koin-ask-after">Reservados {ask.price} · quedan {koinWords(ask.balance)}</p>
           <div className="koin-choice">
-            <button type="button" className="btn koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, true)}>Approve</button>
-            <button type="button" className="btn btn-quiet koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, false)}>Send back</button>
+            <button type="button" className="btn koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, true)}>Aprobar</button>
+            <button type="button" className="btn btn-quiet koin-send" disabled={saving === ask.seq} onClick={() => onAnswer(ask.seq, false)}>Devolver</button>
           </div>
         </section>
-      )) : <p className="koin-empty">Nothing is waiting. When a kid asks at the wall, it shows here.</p>}
+      )) : <p className="koin-empty">No hay nada esperando. Cuando un chico pida algo en la pared, aparece acá.</p>}
       {asks.answered_today.length ? (
-        <section className="card koin-card" aria-label="Answered today">
-          <h2 className="label">Answered today</h2>
+        <section className="card koin-card" aria-label="Respondidos hoy">
+          <h2 className="label">Respondidos hoy</h2>
           {asks.answered_today.map((a) => <p key={a.seq} className="koin-answered-line"><b>{a.name} · {a.item_name}</b><span>{answeredWords(a)}</span></p>)}
         </section>
       ) : null}
@@ -51,14 +51,14 @@ export function AsksSection({ go }: WallSettingsSectionProps) {
     if (!ask || saving !== null) return;
     setSaving(seq); setMessage('');
     try { const reply = await sendAnswer(seq, yes); setMessage(answerReplyWords(reply, ask.item_name, ask.name)); await reload(); }
-    catch (error) { setMessage(sendFailureWords(error, 'Tap it again: a request is answered once, and a second tap says who answered.')); }
+    catch (error) { setMessage(sendFailureWords(error, 'Tocalo de nuevo: un pedido se responde una sola vez, y un segundo toque dice quién lo respondió.')); }
     finally { setSaving(null); }
   };
   const waiting = family?.asks.waiting.length ?? 0;
   return (
-    <section className="koin-page" aria-label="Asks">
-      <KoinHead title="Asks" sub={family ? (waiting ? `${waiting} waiting for you` : 'nothing waiting') : 'what the kids asked for'} go={go} />
-      {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening="Opening the asks…" />}
+    <section className="koin-page" aria-label="Pedidos">
+      <KoinHead title="Pedidos" sub={family ? (waiting ? `${waiting} esperando que respondas` : 'nada esperando') : 'lo que pidieron los chicos'} go={go} />
+      {family ? <AsksView asks={family.asks} saving={saving} message={message} onAnswer={(seq, yes) => void onAnswer(seq, yes)} /> : <KoinWaiting problem={problem} message={message} opening="Abriendo los pedidos…" />}
     </section>
   );
 }

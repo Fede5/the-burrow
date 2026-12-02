@@ -54,7 +54,7 @@ export function DeckListView(p: DeckListViewProps) {
         </nav>
       )}
       {list.empty ? (
-        <section className="card ak-empty-wrap" aria-label="Decks">
+        <section className="card ak-empty-wrap" aria-label="Mazos">
           <p className="ak-empty">
             {list.empty.text}{' '}
             <a href={REMEMBRALL_PATHS.browse(user)} onClick={goTo(go, REMEMBRALL_PATHS.browse(user))}>{list.empty.link}</a>{' '}
@@ -62,7 +62,7 @@ export function DeckListView(p: DeckListViewProps) {
           </p>
         </section>
       ) : (
-        <section className="card ak-decklist" aria-label="Decks">
+        <section className="card ak-decklist" aria-label="Mazos">
           <table className="ak-decks">
             <thead>
               <tr>
@@ -104,7 +104,7 @@ export function DeckListView(p: DeckListViewProps) {
                 p.onCreateSend();
               }}
             >
-              <label className="ak-field-label" htmlFor="ak-new-deck">New deck name</label>
+              <label className="ak-field-label" htmlFor="ak-new-deck">Nombre del mazo nuevo</label>
               <input
                 id="ak-new-deck"
                 className="ak-input wide"
@@ -115,7 +115,7 @@ export function DeckListView(p: DeckListViewProps) {
               />
               {p.creating.error && <p className="ak-create-error" role="alert">{p.creating.error}</p>}
               <div className="ak-form-foot">
-                <button className="ak-btn" type="button" onClick={p.onCreateCancel} disabled={p.creating.sending}>Cancel</button>
+                <button className="ak-btn" type="button" onClick={p.onCreateCancel} disabled={p.creating.sending}>Cancelar</button>
                 <button className="ak-btn primary" type="submit" disabled={p.creating.sending || !p.creating.name.trim()}>OK</button>
               </div>
             </form>
@@ -171,7 +171,7 @@ export function DeckList({ go, user = null }: { go: (to: string) => void; user?:
       (error: unknown) => {
         if (!live.current) return;
         // The server's words ("there is already a deck by that name"), as a sentence.
-        const raw = error instanceof Error && error.message ? error.message : 'the deck was not made';
+        const raw = error instanceof Error && error.message ? error.message : 'no se pudo crear el mazo';
         const said = `${raw[0]!.toUpperCase()}${raw.slice(1)}${/[.!?]$/.test(raw) ? '' : '.'}`;
         setCreating({ name, sending: false, error: said });
       },
@@ -183,11 +183,11 @@ export function DeckList({ go, user = null }: { go: (to: string) => void; user?:
       <section className="ak-decks-screen" aria-label="Remembrall">
         {failed ? (
           <p className="ak-failed" role="alert">
-            The decks did not load.{' '}
-            <button className="ak-link" type="button" onClick={load}>Try again</button>
+            No se cargaron los mazos.{' '}
+            <button className="ak-link" type="button" onClick={load}>Probar de nuevo</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the decks</p>
+          <p className="ak-loading" role="status">Abriendo los mazos</p>
         )}
       </section>
     );

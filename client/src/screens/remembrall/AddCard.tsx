@@ -13,7 +13,7 @@ import { problemOf } from './pile-edit.ts';
 /** A field's name as the server reads it: Front, Back, Text, Extra → front, back, text, extra. */
 export const fieldKey = (label: string) => label.toLowerCase();
 
-export const CLOZE_HINT = 'Type {{c1::words}} around what a card hides. {{c2::...}} makes a second card.';
+export const CLOZE_HINT = 'Escribí {{c1::palabras}} alrededor de lo que esconde una tarjeta. {{c2::...}} hace una segunda tarjeta.';
 
 export type AddCardViewProps = {
   deck: StudyDeckRef;
@@ -36,20 +36,20 @@ export function AddCardView(p: AddCardViewProps) {
     <section className="ak-add-screen" aria-label="Add">
       <header className="pe-head">
         <p className="pe-crumbs">
-          <a href={p.decks} onClick={p.onDecks}>Decks</a> · {p.deck.name}
+          <a href={p.decks} onClick={p.onDecks}>Mazos</a> · {p.deck.name}
         </p>
-        <h1>Add</h1>
+        <h1>Agregar</h1>
       </header>
       <form
         className="card pe-add"
-        aria-label="Add a card"
+        aria-label="Agregar una tarjeta"
         onSubmit={(e) => {
           e.preventDefault();
           p.onAdd();
         }}
       >
         <div>
-          <span className="pe-label" id="ak-add-type">Type</span>
+          <span className="pe-label" id="ak-add-type">Tipo</span>
           <div className="pe-types" role="group" aria-labelledby="ak-add-type">
             {p.types.map((t) => (
               <button key={t.kind} className="ak-btn pe-type" type="button" aria-pressed={t.kind === p.kind} onClick={() => p.onType(t.kind)}>
@@ -59,7 +59,7 @@ export function AddCardView(p: AddCardViewProps) {
           </div>
         </div>
         <div>
-          <span className="pe-label">Deck</span>
+          <span className="pe-label">Mazo</span>
           <span className="pe-deck">{p.deck.name}</span>
         </div>
         {type && (
@@ -77,13 +77,13 @@ export function AddCardView(p: AddCardViewProps) {
           </div>
         )}
         {type?.kind === 'cloze' && <p className="meta pe-hint">{CLOZE_HINT}</p>}
-        {type?.kind === 'basic_reversed' && <p className="meta pe-hint">Makes two cards: Front to Back, and Back to Front.</p>}
+        {type?.kind === 'basic_reversed' && <p className="meta pe-hint">Hace dos tarjetas: de Frente a Dorso, y de Dorso a Frente.</p>}
         {p.said && 'problem' in p.said && <p className="pe-warn" role="alert">{p.said.problem}</p>}
         {p.said && 'added' in p.said && (
-          <p className="pe-done" role="status">Added. {p.said.added} {p.said.added === 1 ? 'card' : 'cards'} in {p.deck.name}.</p>
+          <p className="pe-done" role="status">Agregada. {p.said.added} {p.said.added === 1 ? 'tarjeta' : 'tarjetas'} en {p.deck.name}.</p>
         )}
         <div className="pe-add-foot">
-          <button className="ak-btn primary" type="submit" disabled={p.pending}>Add</button>
+          <button className="ak-btn primary" type="submit" disabled={p.pending}>Agregar</button>
         </div>
       </form>
     </section>

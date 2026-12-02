@@ -15,8 +15,8 @@ export const DINNER_HUB = '/wall-settings';
 /** The longest line the server takes (server/modules/grocery/dinner.ts, DISH_MAX). */
 export const DISH_LETTERS = 60;
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const LONG_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] as const;
+const LONG_WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] as const;
 
 /** A day's tile: its short weekday and its date, read from YYYY-MM-DD by the calendar alone. */
 export function dayTile(day: string): { weekday: string; date: number; long: string } {
@@ -26,7 +26,7 @@ export function dayTile(day: string): { weekday: string; date: number; long: str
 
 /** What a row is called for a person who cannot see the tile: "Tonight", or "Tuesday 24". */
 export function dayName(day: string, today: string): string {
-  if (day === today) return 'Tonight';
+  if (day === today) return 'Esta noche';
   const tile = dayTile(day);
   return `${tile.long} ${tile.date}`;
 }
@@ -39,5 +39,5 @@ export function typedDish(value: string): string {
 /** The error a request ended in, as words for the page. */
 export function dinnerProblem(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return 'The Burrow did not answer. Try again.';
+  return 'La Madriguera no respondió. Probá de nuevo.';
 }

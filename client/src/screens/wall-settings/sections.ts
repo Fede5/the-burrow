@@ -37,17 +37,17 @@ export type WallSettingsSection = {
 export const WALL_SETTINGS_PATH = '/wall-settings';
 
 export const WALL_SETTINGS_SECTIONS: readonly WallSettingsSection[] = [
-  { id: 'asks', label: 'Asks', lane: 'G', ready: asks.READY, Section: asks.AsksSection },
-  { id: 'give', label: 'Give or take Koin', lane: 'G', ready: give.READY, Section: give.GiveSection },
-  { id: 'pay', label: 'What jobs pay', lane: 'G', ready: pay.READY, Section: pay.PaySection },
-  { id: 'shop', label: 'The shop', lane: 'G', ready: shop.READY, Section: shop.ShopSection },
-  { id: 'earners', label: 'Who earns Koin', lane: 'G', ready: earners.READY, Section: earners.EarnersSection },
-  { id: 'faces', label: 'Faces', lane: 'C', ready: faces.READY, Section: faces.FacesSection },
-  { id: 'countdowns', label: 'Countdowns', lane: 'D4', ready: countdowns.READY, Section: countdowns.CountdownsSection },
-  { id: 'dinner', label: 'Dinner', lane: 'D10', ready: dinner.READY, Section: dinner.DinnerSection },
-  { id: 'night', label: 'Night hours', lane: 'F', ready: night.READY, Section: night.NightHoursSection },
-  { id: 'calendar', label: 'Adding events at the wall', lane: 'H', ready: calendar.READY, Section: calendar.CalendarSection },
-  { id: 'note', label: 'The note', lane: 'E', ready: note.READY, Section: note.NoteSection },
+  { id: 'asks', label: 'Pedidos', lane: 'G', ready: asks.READY, Section: asks.AsksSection },
+  { id: 'give', label: 'Dar o sacar Koin', lane: 'G', ready: give.READY, Section: give.GiveSection },
+  { id: 'pay', label: 'Cuánto paga cada tarea', lane: 'G', ready: pay.READY, Section: pay.PaySection },
+  { id: 'shop', label: 'La tienda', lane: 'G', ready: shop.READY, Section: shop.ShopSection },
+  { id: 'earners', label: 'Quién gana Koin', lane: 'G', ready: earners.READY, Section: earners.EarnersSection },
+  { id: 'faces', label: 'Caras', lane: 'C', ready: faces.READY, Section: faces.FacesSection },
+  { id: 'countdowns', label: 'Cuentas regresivas', lane: 'D4', ready: countdowns.READY, Section: countdowns.CountdownsSection },
+  { id: 'dinner', label: 'Cena', lane: 'D10', ready: dinner.READY, Section: dinner.DinnerSection },
+  { id: 'night', label: 'Horas de la noche', lane: 'F', ready: night.READY, Section: night.NightHoursSection },
+  { id: 'calendar', label: 'Agregar eventos en la pared', lane: 'H', ready: calendar.READY, Section: calendar.CalendarSection },
+  { id: 'note', label: 'La nota', lane: 'E', ready: note.READY, Section: note.NoteSection },
 ];
 
 /**

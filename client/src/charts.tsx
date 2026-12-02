@@ -231,8 +231,8 @@ export function PairedBars({
       fontSize={CHART_TEXT_SIZE}
     >
       <title>{label}</title>
-      <text className="training-chart-legend training-chart-legend-eaten" x={plotLeft} y="12">Eaten</text>
-      <text className="training-chart-legend training-chart-legend-burned" x={plotLeft + 50} y="12">Burned</text>
+      <text className="training-chart-legend training-chart-legend-eaten" x={plotLeft} y="12">Comido</text>
+      <text className="training-chart-legend training-chart-legend-burned" x={plotLeft + 50} y="12">Gastado</text>
       <line className="training-chart-grid" x1={plotLeft} y1={PLOT_TOP} x2={plotLeft} y2={PLOT_TOP + PLOT_HEIGHT} />
       <line className="training-chart-grid" x1={plotLeft} y1={PLOT_TOP + PLOT_HEIGHT} x2={WIDTH - PLOT_RIGHT} y2={PLOT_TOP + PLOT_HEIGHT} />
       <text className="training-chart-axis" x={axisLabelX} y={PLOT_TOP + 3} textAnchor="end">
@@ -281,7 +281,7 @@ export function PairedBars({
       })}
       {latestDifference === null ? null : (
         <text className="training-chart-delta" x={WIDTH - PLOT_RIGHT} y="12" textAnchor="end">
-          {trainingNumberText(Math.abs(latestDifference))} kcal {latestDifference >= 0 ? 'deficit' : 'above burn'}
+          {trainingNumberText(Math.abs(latestDifference))} kcal {latestDifference >= 0 ? 'de déficit' : 'por encima del gasto'}
         </text>
       )}
     </svg>

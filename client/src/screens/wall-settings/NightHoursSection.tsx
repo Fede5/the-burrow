@@ -38,7 +38,7 @@ export const timeOf = (minutes: number) => {
 export function clockWords(time: string): string {
   const minutes = minutesOf(time);
   const hour = Math.floor(minutes / 60);
-  return `${((hour + 11) % 12) + 1}:${String(minutes % 60).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
+  return `${hour}:${String(minutes % 60).padStart(2, '0')}`;
 }
 
 /** How long the wall rests each night, in words: "9 hours", "8 hours 30 minutes". */
@@ -46,7 +46,7 @@ export function restLength(rest: NightRest): string {
   const length = (minutesOf(rest.to) - minutesOf(rest.from) + DAY) % DAY;
   const hours = Math.floor(length / 60);
   const minutes = length % 60;
-  return [hours ? `${hours} ${hours === 1 ? 'hour' : 'hours'}` : null, minutes ? `${minutes} minutes` : null].filter(Boolean).join(' ');
+  return [hours ? `${hours} ${hours === 1 ? 'hora' : 'horas'}` : null, minutes ? `${minutes} minutos` : null].filter(Boolean).join(' ');
 }
 
 /** One tap on Earlier (-1) or Later (+1) for one end; a step that would meet the other end steps past it. */
@@ -77,18 +77,18 @@ export function NightDial({ rest }: { rest: NightRest }) {
   const [x2, y2] = onDial(to, 112);
   const arc = `M${x1.toFixed(1)} ${y1.toFixed(1)} A112 112 0 ${length > DAY / 2 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   return (
-    <svg className="night-dial" viewBox="0 0 300 300" role="img" aria-label={`Night from ${clockWords(rest.from)} to ${clockWords(rest.to)}`}>
+    <svg className="night-dial" viewBox="0 0 300 300" role="img" aria-label={`Noche de ${clockWords(rest.from)} a ${clockWords(rest.to)}`}>
       <circle cx="150" cy="150" r="112" fill="none" className="night-dial-day" strokeWidth="26" />
       <path d={arc} fill="none" className="night-dial-night" strokeWidth="26" />
       <circle cx="150" cy="150" r="125" fill="none" className="night-dial-keyline" strokeWidth="1.5" />
       <circle cx="150" cy="150" r="99" fill="none" className="night-dial-keyline" strokeWidth="1.5" />
       <circle cx={x1} cy={y1} r="15" className="night-dial-end" strokeWidth="2.5" />
       <circle cx={x2} cy={y2} r="15" className="night-dial-end" strokeWidth="2.5" />
-      <text x="150" y="20" textAnchor="middle" className="night-dial-word">midnight</text>
-      <text x="150" y="296" textAnchor="middle" className="night-dial-word">noon</text>
-      <text x="150" y="128" textAnchor="middle" className="night-dial-rests">RESTS</text>
+      <text x="150" y="20" textAnchor="middle" className="night-dial-word">medianoche</text>
+      <text x="150" y="296" textAnchor="middle" className="night-dial-word">mediodía</text>
+      <text x="150" y="128" textAnchor="middle" className="night-dial-rests">DESCANSA</text>
       <text x="150" y="162" textAnchor="middle" className="night-dial-long">{restLength(rest)}</text>
-      <text x="150" y="190" textAnchor="middle" className="night-dial-word">each night</text>
+      <text x="150" y="190" textAnchor="middle" className="night-dial-word">cada noche</text>
     </svg>
   );
 }
@@ -107,8 +107,8 @@ function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words
       <span className="night-mark" data-mark={end === 'from' ? 'moon' : 'sun'} aria-hidden="true" />
       <span className="night-tx"><span>{words}</span><b>{clockWords(time)}</b></span>
       <span className="night-step">
-        <button type="button" disabled={busy} aria-label={`${words}: 15 minutes earlier`} onClick={() => onStep(end, -1)}>Earlier</button>
-        <button type="button" disabled={busy} aria-label={`${words}: 15 minutes later`} onClick={() => onStep(end, 1)}>Later</button>
+        <button type="button" disabled={busy} aria-label={`${words}: 15 minutos antes`} onClick={() => onStep(end, -1)}>Antes</button>
+        <button type="button" disabled={busy} aria-label={`${words}: 15 minutos después`} onClick={() => onStep(end, 1)}>Después</button>
       </span>
     </div>
   );
@@ -117,26 +117,26 @@ function TimeRow({ end, words, time, busy, onStep }: { end: 'from' | 'to'; words
 /** The page as drawn from its state; NightHoursSection below holds the state and talks to the Burrow. */
 export function NightHoursView({ page, problem, busy, onStep, onBack }: NightHoursViewProps) {
   return (
-    <section className="wall-settings night-page" aria-label="Night hours">
+    <section className="wall-settings night-page" aria-label="Horas de la noche">
       <div className="night-bar">
-        <button type="button" className="night-back" onClick={onBack}>Back</button>
-        <div className="night-title"><h1>Night hours</h1><p>the same every night</p></div>
+        <button type="button" className="night-back" onClick={onBack}>Volver</button>
+        <div className="night-title"><h1>Horas de la noche</h1><p>iguales todas las noches</p></div>
       </div>
       {problem ? <p className="night-problem" role="alert">{problem}</p> : null}
-      {!page ? (problem ? null : <p className="night-loading">Reading the night hours…</p>) : (
+      {!page ? (problem ? null : <p className="night-loading">Leyendo las horas de la noche…</p>) : (
         <>
           <div className="night-card"><NightDial rest={page.rest} /></div>
           <div className="night-card">
-            <TimeRow end="from" words="Rests from" time={page.rest.from} busy={busy} onStep={onStep} />
-            <TimeRow end="to" words="Wakes at" time={page.rest.to} busy={busy} onStep={onStep} />
+            <TimeRow end="from" words="Descansa desde" time={page.rest.from} busy={busy} onStep={onStep} />
+            <TimeRow end="to" words="Despierta a las" time={page.rest.to} busy={busy} onStep={onStep} />
           </div>
           <div className="night-card">
             <ul className="night-rules">
-              <li data-rule="no"><span aria-hidden="true">No</span>The newspaper never opens at night.</li>
-              <li data-rule="yes"><span aria-hidden="true">Yes</span>Timers, Pat and the board still work.</li>
+              <li data-rule="no"><span aria-hidden="true">No</span>El diario nunca se abre de noche.</li>
+              <li data-rule="yes"><span aria-hidden="true">Sí</span>Los timers, Pat y el tablero siguen andando.</li>
             </ul>
           </div>
-          <p className="night-note">{page.set ? 'Each tap is 15 minutes, and it saves as you tap.' : 'Nobody has set these yet: 9 PM to 6 AM. Each tap is 15 minutes, and it saves as you tap.'}</p>
+          <p className="night-note">{page.set ? 'Cada toque son 15 minutos, y se guarda al tocar.' : 'Todavía nadie las configuró: de 21:00 a 6:00. Cada toque son 15 minutos, y se guarda al tocar.'}</p>
         </>
       )}
     </section>
@@ -155,7 +155,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<NightPage>(NIGHT_PATH)
       .then((answer) => { if (live && order.show(asked)) setPage(answer); })
-      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.'); });
+      .catch((error: unknown) => { if (live && order.current(asked)) setProblem(error instanceof Error && error.message ? error.message : 'La Madriguera no respondió. Probá de nuevo.'); });
     return () => { live = false; };
   }, [order]);
 
@@ -169,7 +169,7 @@ export function NightHoursSection({ go }: WallSettingsSectionProps) {
       const answer = await call<NightPage>(NIGHT_PATH, { method: 'PUT', body: JSON.stringify(sent) });
       if (order.show(asked)) setPage(answer);
     } catch (error) {
-      setProblem(error instanceof Error && error.message ? error.message : 'The Burrow did not answer. Try again.');
+      setProblem(error instanceof Error && error.message ? error.message : 'La Madriguera no respondió. Probá de nuevo.');
     } finally {
       setBusy(false);
     }

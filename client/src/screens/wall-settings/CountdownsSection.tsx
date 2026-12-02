@@ -23,8 +23,11 @@ export const READY: boolean = true;
 
 type Row = CountdownsPage['countdowns'][number];
 
+/** The row action's word, for display only (the action itself is compared in code). */
+const ACTION_WORDS: Record<'Remove' | 'Show' | 'Hide', string> = { Remove: 'Quitar', Show: 'Mostrar', Hide: 'Ocultar' };
+
 function message(error: unknown): string {
-  return error instanceof ApiError || error instanceof Error ? error.message : 'That did not save. Try again.';
+  return error instanceof ApiError || error instanceof Error ? error.message : 'Eso no se guardó. Probá de nuevo.';
 }
 
 function BackButton({ label, onBack }: { label: string; onBack: () => void }) {
@@ -57,10 +60,10 @@ export function CountdownRow({ row, busy, onRemove, onHide, onShow }: {
         type="button"
         className="wsc-act"
         disabled={busy}
-        aria-label={`${action} ${row.label}`}
+        aria-label={`${ACTION_WORDS[action]} ${row.label}`}
         onClick={() => (action === 'Remove' ? onRemove(row.id) : action === 'Hide' ? onHide(row.id) : onShow(row.id))}
       >
-        {action}
+        {ACTION_WORDS[action]}
       </button>
     </div>
   );
@@ -81,15 +84,15 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
   const typed = name.trim() !== '' && day !== '';
   const ready = picked !== null || typed;
   return (
-    <section className="wsc" aria-label="Add a countdown">
+    <section className="wsc" aria-label="Agregar una cuenta regresiva">
       <div className="wsc-bar">
-        <BackButton label="Back to Countdowns" onBack={onBack} />
-        <div className="wsc-title"><h1>Add a countdown</h1><p>to anything coming</p></div>
+        <BackButton label="Volver a Cuentas regresivas" onBack={onBack} />
+        <div className="wsc-title"><h1>Agregar una cuenta regresiva</h1><p>para cualquier cosa que se viene</p></div>
       </div>
       <div className="wsc-card">
-        <p className="wsc-label">On the calendar</p>
+        <p className="wsc-label">En el calendario</p>
         {page.events.length === 0 ? (
-          <p className="wsc-note">Nothing on the calendar in the next 60 days that is not counting down already.</p>
+          <p className="wsc-note">No hay nada en el calendario en los próximos 60 días que no esté ya en cuenta regresiva.</p>
         ) : page.events.map((event) => (
           <button
             key={event.id}
@@ -101,18 +104,18 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
             onClick={() => { setPicked(picked === event.id ? null : event.id); setName(''); setDay(''); }}
           >
             <span className="wsc-radio" aria-hidden="true" />
-            <span className="wsc-tx"><b>{event.title}</b><span>{dayWords(event.date)}{picked === event.id ? ' · chosen' : ''}</span></span>
+            <span className="wsc-tx"><b>{event.title}</b><span>{dayWords(event.date)}{picked === event.id ? ' · elegido' : ''}</span></span>
           </button>
         ))}
       </div>
-      <p className="wsc-or">or</p>
+      <p className="wsc-or">o</p>
       <div className="wsc-card">
-        <label className="wsc-field-label" htmlFor="wsc-name">Name</label>
+        <label className="wsc-field-label" htmlFor="wsc-name">Nombre</label>
         <input
           id="wsc-name" className="wsc-field" type="text" value={name} maxLength={40} autoComplete="off" autoCapitalize="sentences"
-          disabled={busy} placeholder="Lake trip" onChange={(event) => { const value = event.currentTarget.value; setName(value); setPicked(null); }}
+          disabled={busy} placeholder="Viaje al lago" onChange={(event) => { const value = event.currentTarget.value; setName(value); setPicked(null); }}
         />
-        <label className="wsc-field-label" htmlFor="wsc-day">Day</label>
+        <label className="wsc-field-label" htmlFor="wsc-day">Día</label>
         <input
           id="wsc-day" className="wsc-field" type="date" value={day} min={page.today} max={lastDay(page.today)}
           disabled={busy} onChange={(event) => { const value = event.currentTarget.value; setDay(value); setPicked(null); }}
@@ -124,10 +127,10 @@ export function AddCountdown({ page, busy, problem, onAddEvent, onAddDate, onBac
         disabled={busy || !ready}
         onClick={() => { if (picked !== null) onAddEvent(picked); else if (typed) onAddDate(name, day); }}
       >
-        Add this countdown
+        Agregar esta cuenta regresiva
       </button>
       {problem ? <p className="wsc-problem" role="alert">{problem}</p> : null}
-      <p className="wsc-said">Or say "Hey Pat, count down to" and its name.</p>
+      <p className="wsc-said">O decí "Hey Pat, cuenta regresiva hasta" y su nombre.</p>
     </section>
   );
 }
@@ -213,18 +216,18 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsc" aria-label="Countdowns">
+    <section className="wsc" aria-label="Cuentas regresivas">
       <div className="wsc-bar">
-        <BackButton label="Back to the kitchen wall" onBack={() => go('/wall-settings')} />
-        <div className="wsc-title"><h1>Countdowns</h1><p>nearest shows on the wall</p></div>
+        <BackButton label="Volver a la pared de la cocina" onBack={() => go('/wall-settings')} />
+        <div className="wsc-title"><h1>Cuentas regresivas</h1><p>la más cercana se ve en la pared</p></div>
       </div>
       {!page ? (
-        <p className="wsc-status" role="status">{failed ?? 'Opening the countdowns…'}</p>
+        <p className="wsc-status" role="status">{failed ?? 'Abriendo las cuentas regresivas…'}</p>
       ) : (
         <>
-          <button type="button" className="wsc-go" disabled={busy} onClick={() => { refreshIfNewDay(); setAdding(true); setProblem(null); }}>Add a countdown</button>
+          <button type="button" className="wsc-go" disabled={busy} onClick={() => { refreshIfNewDay(); setAdding(true); setProblem(null); }}>Agregar una cuenta regresiva</button>
           <div className="wsc-card">
-            {page.countdowns.length === 0 ? <p className="wsc-note">Nothing is counting down yet.</p> : page.countdowns.map((row) => (
+            {page.countdowns.length === 0 ? <p className="wsc-note">Todavía no hay nada en cuenta regresiva.</p> : page.countdowns.map((row) => (
               <CountdownRow
                 key={row.id}
                 row={row}
@@ -236,7 +239,7 @@ export function CountdownsSection({ go }: WallSettingsSectionProps) {
             ))}
           </div>
           {problem ? <p className="wsc-problem" role="alert">{problem}</p> : null}
-          <p className="wsc-foot">A countdown is gone the day after its date. Birthdays show the days left, never an age.</p>
+          <p className="wsc-foot">Una cuenta regresiva desaparece al día siguiente de su fecha. Los cumpleaños muestran los días que faltan, nunca la edad.</p>
         </>
       )}
     </section>
