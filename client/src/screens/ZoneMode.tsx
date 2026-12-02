@@ -118,7 +118,7 @@ export function ZoneDoneButton({ name, busy = false, onDone, wall = false }: { n
 
 function clockLabel(seconds: number): string {
   const m = Math.floor(seconds / 60), s = seconds % 60;
-  return `${m} minute${m === 1 ? '' : 's'} ${s} second${s === 1 ? '' : 's'} left`;
+  return `quedan ${m} ${m === 1 ? 'minuto' : 'minutos'} y ${s} ${s === 1 ? 'segundo' : 'segundos'}`;
 }
 
 // ── the home page ────────────────────────────────────────────────────────────
