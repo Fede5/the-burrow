@@ -2,10 +2,10 @@
 .wall-cams { position: absolute; inset: 0; display: grid; gap: 20px; padding: 24px 40px 32px; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
 .wall-cams[data-count="1"] { grid-template-columns: 1fr; }
 .wall-cams[data-count="2"], .wall-cams[data-count="4"] { grid-template-columns: repeat(2, 1fr); }
-.wall-cam { position: relative; padding: 10px; border: 2px solid var(--gold, #c9a227); border-radius: 14px; background: var(--surface, #f6eedb); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; min-height: 0; }
-.wall-cam img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 8px; background: #000; }
-.wall-cam span { margin-top: 8px; font-size: 26px; text-align: left; color: var(--ink, #1d2b26); }
+.wall-cam { position: relative; padding: 10px; border: 2px solid var(--gold); border-radius: 14px; background: var(--surface); overflow: hidden; cursor: pointer; display: flex; flex-direction: column; min-height: 0; }
+.wall-cam img { flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 8px; background: var(--ink); }
+.wall-cam span { margin-top: 8px; font-size: 26px; text-align: left; color: var(--ink); }
 .wall-cam-live { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16px 40px 24px; }
-.wall-cam-live img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #000; border-radius: 12px; }
-.wall-cam-live-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 30px; color: var(--gold, #c9a227); }
-.wall-cam-back { font: inherit; font-size: 26px; padding: 12px 28px; border-radius: 999px; border: 2px solid var(--gold, #c9a227); background: transparent; color: inherit; }
+.wall-cam-live img { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: var(--ink); border-radius: 12px; }
+.wall-cam-live-bar { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 30px; color: var(--gold); }
+.wall-cam-back { font: inherit; font-size: 26px; padding: 12px 28px; border-radius: 999px; border: 2px solid var(--gold); background: transparent; color: inherit; }
