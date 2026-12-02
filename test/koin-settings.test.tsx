@@ -44,64 +44,64 @@ const render = (node: Parameters<typeof renderToStaticMarkup>[0]) => renderToSta
 
 describe('the words', () => {
   test('a balance, a debt said whole, what a task pays, and a step held to 0 to 500 (ISC-88)', () => {
-    expect([koinWords(16), koinWords(0), koinWords(-3)]).toEqual(['16 Koin', '0 Koin', 'owes 3']);
-    expect([payWords(FAMILY.tasks[0]!), payWords(FAMILY.tasks[1]!), payWords(FAMILY.tasks[2]!)]).toEqual(['Pays 2 Koin', 'Pays nothing', 'Not a whole number: set it again']);
+    expect([koinWords(16), koinWords(0), koinWords(-3)]).toEqual(['16 Koin', '0 Koin', 'debe 3']);
+    expect([payWords(FAMILY.tasks[0]!), payWords(FAMILY.tasks[1]!), payWords(FAMILY.tasks[2]!)]).toEqual(['Paga 2 Koin', 'No paga nada', 'No es un número entero: fijalo de nuevo']);
     expect([stepPay(null, 1), stepPay(0, -1), stepPay(500, 1), stepPay(7, -1)]).toEqual([1, 0, 500, 6]);
     expect(tasksOf(FAMILY, 'u-dot').map((t) => t.id)).toEqual(['t2', 't3']);
   });
 
   test('a hand entry is checked before it is sent: a reason, a whole number, a girl who earns, and no take below zero', () => {
     const [cora, dot, fen] = FAMILY.people as [typeof FAMILY.people[0], typeof FAMILY.people[0], typeof FAMILY.people[0]];
-    expect(handCheck(cora, true, 5, 'A made-up reason')).toEqual({ ok: true, label: 'Give Cora 5', after: 21 });
-    expect(handCheck(cora, false, 16, 'A made-up reason')).toEqual({ ok: true, label: 'Take 16 from Cora', after: 0 });
-    expect(handCheck(cora, false, 17, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining("can't put her below zero") });
-    expect(handCheck(dot, false, 1, 'A made-up reason')).toMatchObject({ ok: false, why: 'Dot has none to take.' });
-    expect(handCheck(fen, true, 1, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining('not earning') });
+    expect(handCheck(cora, true, 5, 'A made-up reason')).toEqual({ ok: true, label: 'Darle 5 a Cora', after: 21 });
+    expect(handCheck(cora, false, 16, 'A made-up reason')).toEqual({ ok: true, label: 'Sacarle 16 a Cora', after: 0 });
+    expect(handCheck(cora, false, 17, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining('por debajo de cero') });
+    expect(handCheck(dot, false, 1, 'A made-up reason')).toMatchObject({ ok: false, why: 'Dot no tiene nada para sacar.' });
+    expect(handCheck(fen, true, 1, 'A made-up reason')).toMatchObject({ ok: false, why: expect.stringContaining('no está ganando Koin') });
     expect(handCheck(cora, true, 5, '   ')).toMatchObject({ ok: false });
     expect(handCheck(cora, true, 2.5, 'x')).toMatchObject({ ok: false });
     expect(handCheck(cora, true, 5, 'x'.repeat(141))).toMatchObject({ ok: false });
-    expect(entryWords(cora.history[0]!)).toBe('+4 by hand: Helped a made-up neighbour');
-    expect(entryWords(cora.history[1]!)).toBe('-2, Water the made-up fern unticked or sent back');
+    expect(entryWords(cora.history[0]!)).toBe('+4 a mano: Helped a made-up neighbour');
+    expect(entryWords(cora.history[1]!)).toBe('-2, Water the made-up fern destildada o devuelta');
   });
 });
 
 describe('the pages', () => {
   test('what jobs pay: her switch in words, each of her tasks with Less and More, and no Save step', () => {
     const html = render(createElement(PayView, { family: FAMILY, picked: 'u-dot', saving: null, message: '', actions: { onPick: noop, onEarns: noop, onPay: noop } }));
-    expect(html).toContain('Dot earns Koin');
-    expect(html).toMatch(/aria-pressed="true"[^>]*><span>Dot earns Koin<\/span><b class="koin-switch-word">On<\/b>/);
+    expect(html).toContain('Dot gana Koin');
+    expect(html).toMatch(/aria-pressed="true"[^>]*><span>Dot gana Koin<\/span><b class="koin-switch-word">Sí<\/b>/);
     expect(html).toContain('data-koin-task="t2"');
     expect(html).toContain('data-koin-task="t3"');
     expect(html).not.toContain('data-koin-task="t1"');
-    expect(html).toContain('Pays nothing · the same for everyone who does it');
-    expect(html).toContain('Not a whole number: set it again');
-    expect(html).toContain('aria-label="Pay more for Made-up Pantry zone"');
-    expect(html).toMatch(/aria-label="Pay less for Made-up Pantry zone" disabled=""/);
-    expect(html).toContain('<span class="koin-zone">Zone</span>');
-    expect(html).toContain('A change pays from their next tick on.');
+    expect(html).toContain('No paga nada · lo mismo para todos los que la hacen');
+    expect(html).toContain('No es un número entero: fijalo de nuevo');
+    expect(html).toContain('aria-label="Pagar más por Made-up Pantry zone"');
+    expect(html).toMatch(/aria-label="Pagar menos por Made-up Pantry zone" disabled=""/);
+    expect(html).toContain('<span class="koin-zone">Zona</span>');
+    expect(html).toContain('Un cambio rige desde la próxima tilde.');
     expect(html).not.toMatch(/\bSave\b/);
     // The picked girl is said in words, not by colour alone.
-    expect(html).toMatch(/data-koin-girl="u-dot"[^]*?<span class="koin-picked">picked<\/span>/);
-    expect(html).toContain('not earning');
+    expect(html).toMatch(/data-koin-girl="u-dot"[^]*?<span class="koin-picked">elegido<\/span>/);
+    expect(html).toContain('no gana');
   });
 
   test('who earns: each girl On or Off in words, with what she has', () => {
     const html = render(createElement(EarnersView, { family: FAMILY, saving: null, message: '', onEarns: noop }));
-    expect(html.match(/class="koin-switch-word">(On|Off)</g)).toEqual(['class="koin-switch-word">On<', 'class="koin-switch-word">On<', 'class="koin-switch-word">Off<']);
-    expect(html).toContain('owes 3');
-    expect(html).toContain('Parents never earn.');
+    expect(html.match(/class="koin-switch-word">(Sí|No)</g)).toEqual(['class="koin-switch-word">Sí<', 'class="koin-switch-word">Sí<', 'class="koin-switch-word">No<']);
+    expect(html).toContain('debe 3');
+    expect(html).toContain('Los padres nunca ganan.');
   });
 
   test('give or take: her balance before and after, a one-tap send that names what it does, and her newest Koin', () => {
     const draft: GiveDraft = { girl: 'u-cora', give: true, amount: 5, reason: 'A made-up reason' };
     const html = render(createElement(GiveView, { family: FAMILY, draft, saving: false, message: '', actions: { onDraft: noop, onSend: noop } }));
-    expect(html).toContain('Cora: 16 Koin, then 21 Koin');
-    expect(html).toMatch(/<button type="button" class="btn koin-send">Give Cora 5<\/button>/);
-    expect(html).toContain('+4 by hand: Helped a made-up neighbour');
-    expect(html).toContain('owes 3');
+    expect(html).toContain('Cora: 16 Koin, después 21 Koin');
+    expect(html).toMatch(/<button type="button" class="btn koin-send">Darle 5 a Cora<\/button>/);
+    expect(html).toContain('+4 a mano: Helped a made-up neighbour');
+    expect(html).toContain('debe 3');
     const take = render(createElement(GiveView, { family: FAMILY, draft: { ...draft, give: false, amount: 20 }, saving: false, message: '', actions: { onDraft: noop, onSend: noop } }));
-    expect(take).toMatch(/class="btn koin-send" disabled="">Take<\/button>/);
-    expect(take).toContain('Cora has 16. Taking can&#x27;t put her below zero.');
+    expect(take).toMatch(/class="btn koin-send" disabled="">Sacar<\/button>/);
+    expect(take).toContain('Cora tiene 16. Sacar no puede dejarlo por debajo de cero.');
   });
 
   // Restated for release G4 (2026-11-22): the shop and the asks are on now.
@@ -133,8 +133,8 @@ describe('when a send fails, the page says whether it knows', () => {
     expect(words(refused, 'Tap again.')).toBe('switch her on to earn Koin first Eso no se guardó.');
     for (const lost of [new TypeError('Failed to fetch'), new SyntaxError('Unexpected end of JSON input'), Object.assign(new Error('something went wrong'), { status: 502 }), 'gone']) {
       const said = words(lost, 'Tap again: it will not give twice.');
-      expect(said, String(lost)).toContain('not sure');
-      expect(said, String(lost)).not.toContain('not saved');
+      expect(said, String(lost)).toContain('no está segura');
+      expect(said, String(lost)).not.toContain('no se guardó');
       expect(said, String(lost)).toContain('Tap again: it will not give twice.');
     }
   });
@@ -142,7 +142,7 @@ describe('when a send fails, the page says whether it knows', () => {
     for (const section of SECTIONS) {
       const source = readFileSync(join(import.meta.dir, `../client/src/screens/wall-settings/koin/${section}.tsx`), 'utf8');
       expect(source, section).toContain('sendFailureWords(');
-      expect(source, section).not.toContain('not saved');
+      expect(source, section).not.toContain('no se guardó');
     }
   });
 });
@@ -153,10 +153,10 @@ describe('her own list says what a task pays (ISC-121)', () => {
     const { TaskRow } = await import('../client/src/screens/TaskList.tsx');
     const item = { id: 't1', name: 'Water the made-up fern', picture: 'fern', part: 'anytime', day: '2026-11-22', done: false, state: 'to_do', steps: [], note: null, habit: false, streak: null, your_turn: false, repeat: 'every day', pays: 3 } as never;
     const actions = { onMark: noop, onHear: noop };
-    expect(render(createElement(TaskRow, { item, readAloud: false, actions }))).toContain('Any time today · pays 3 Koin');
-    expect(render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions }))).toContain('Any time today · earned 3 Koin');
+    expect(render(createElement(TaskRow, { item, readAloud: false, actions }))).toContain('En cualquier momento de hoy · paga 3 Koin');
+    expect(render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions }))).toContain('En cualquier momento de hoy · ganaste 3 Koin');
     const wall = render(createElement(TaskRow, { item, readAloud: false, actions, links: false }));
-    expect(wall).not.toContain('Any time today · pays');
+    expect(wall).not.toContain('En cualquier momento de hoy · paga');
     expect(wall).toContain('class="tasks-pays"');
     expect(render(createElement(TaskRow, { item: { ...(item as object), pays: null } as never, readAloud: false, actions }))).not.toContain('Koin');
   });
