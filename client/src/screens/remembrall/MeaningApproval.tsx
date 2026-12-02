@@ -61,7 +61,7 @@ function DraftItem(p: MeaningViewProps & { d: StudyMeaningDraft; n: number; of: 
   return (
     <li className="card ma-draft" data-id={d.id}>
       <div className="ma-draft-top">
-        <span className="ma-n">{p.n} of {p.of}</span>
+        <span className="ma-n">{p.n} de {p.of}</span>
         <span className="ak-tag draft">Borrador</span>
         {d.edited_by && <span className="ma-kind">Cambiado por un padre</span>}
       </div>
