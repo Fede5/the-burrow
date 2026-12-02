@@ -50,7 +50,7 @@ export function CardFace({
           <p className={poemAnswer ? 'verse poem' : 'verse'}>
             {poemAnswer ? poemLines(card.answer, (line) => line) : card.answer}
           </p>
-          <p className="read-aloud">read it out loud</p>
+          <p className="read-aloud">leelo en voz alta</p>
         </>
       ) : card.mode === 'scramble' ? (
         <ScrambleFace
@@ -70,7 +70,7 @@ export function CardFace({
               : renderBlanks(card.prompt)}
           </p>
         ) : card.mode === 'recall' ? (
-          <p className="prompt">say it, then reveal</p>
+          <p className="prompt">decilo y después mostrá la respuesta</p>
         ) : (
           <p className={poemPrompt ? 'cloze poem' : 'cloze'}>
             {poemPrompt
@@ -198,8 +198,8 @@ function ScrambleFace({
     return (
       <p className="scramble-disabled" role="status">
         {readOnly
-          ? 'This scramble is unavailable in preview.'
-          : 'This scramble can’t open. Use More → Not today to set it aside.'}
+          ? 'Este desorden no está disponible en la vista previa.'
+          : 'Este desorden no se puede abrir. Usá Más → Hoy no para dejarlo de lado.'}
       </p>
     );
   }
@@ -209,7 +209,7 @@ function ScrambleFace({
     return (
       <div className="scramble-preview">
         <p className="scramble-readonly" role="note">
-          Read-only preview — slips move during review.
+          Vista previa de solo lectura — los papelitos se mueven durante el repaso.
         </p>
         {shown ? (
           <p className="verse">{card.answer}</p>
@@ -217,9 +217,9 @@ function ScrambleFace({
           <section
             className="scramble-zone"
             role="group"
-            aria-label="Shuffled slips"
+            aria-label="Papelitos mezclados"
           >
-            <h3 className="scramble-zone-label">Shuffled slips</h3>
+            <h3 className="scramble-zone-label">Papelitos mezclados</h3>
             <div className="scramble-tray" role="list">
               {card.slips.map((slip, index) => (
                 <span
@@ -243,7 +243,7 @@ function ScrambleFace({
     return (
       <div className="scramble-reveal">
         <p className="verse">{card.answer}</p>
-        <ol className="scramble-feedback" aria-label="Your scramble result">
+        <ol className="scramble-feedback" aria-label="El resultado de tu desorden">
           {scrambleFeedback(card, accepted).map((item, index) => (
             <li
               className={`scramble-result scramble-result-${item.status}`}
@@ -252,14 +252,14 @@ function ScrambleFace({
             >
               <span className="scramble-result-position">{index + 1}</span>
               <span className="scramble-result-actual">
-                {item.actual ?? 'No slip placed'}
+                {item.actual ?? 'No pusiste ningún papelito'}
               </span>
               <span className="scramble-result-note">
                 {item.status === 'correct'
-                  ? 'Correct'
+                  ? 'Correcto'
                   : item.status === 'different'
-                    ? `Needed: ${item.expected}`
-                    : `Missing: ${item.expected}`}
+                    ? `Faltaba: ${item.expected}`
+                    : `Falta: ${item.expected}`}
               </span>
             </li>
           ))}
@@ -272,8 +272,8 @@ function ScrambleFace({
   return (
     <div className="scramble-card">
       <p className="scramble-instruction">{card.prompt}</p>
-      <section className="scramble-zone" role="group" aria-label="Your answer">
-        <h3 className="scramble-zone-label">Your answer</h3>
+      <section className="scramble-zone" role="group" aria-label="Tu respuesta">
+        <h3 className="scramble-zone-label">Tu respuesta</h3>
         <div className="scramble-answer" role="list">
           {accepted.length ? (
             accepted.map((index, position) => (
@@ -281,7 +281,7 @@ function ScrambleFace({
                 <button
                   type="button"
                   className="scramble-chip scramble-chip-placed"
-                  aria-label={`Return answer position ${position + 1}, source slip ${index + 1} of ${card.slips.length}: ${card.slips[index]}`}
+                  aria-label={`Devolver la posición de respuesta ${position + 1}, papelito ${index + 1} de ${card.slips.length}: ${card.slips[index]}`}
                   autoFocus={focusIndex === index}
                   disabled={!onReturn}
                   onClick={() => onReturn?.(index)}
@@ -292,13 +292,13 @@ function ScrambleFace({
             ))
           ) : (
             <span className="scramble-answer-empty" role="listitem">
-              Tap the slips below to build the verse.
+              Tocá los papelitos de abajo para armar el versículo.
             </span>
           )}
         </div>
       </section>
-      <section className="scramble-zone" role="group" aria-label="Slips to place">
-        <h3 className="scramble-zone-label">Slips to place</h3>
+      <section className="scramble-zone" role="group" aria-label="Papelitos para colocar">
+        <h3 className="scramble-zone-label">Papelitos para colocar</h3>
         <div className="scramble-tray" role="list">
           {card.slips.map((slip, index) =>
             placedSet.has(index) ? null : (
@@ -306,7 +306,7 @@ function ScrambleFace({
                 <button
                   type="button"
                   className="scramble-chip scramble-chip-tray"
-                  aria-label={`Place source slip ${index + 1} of ${card.slips.length}: ${slip}`}
+                  aria-label={`Poner el papelito ${index + 1} de ${card.slips.length}: ${slip}`}
                   autoFocus={focusIndex === index}
                   disabled={!onPlace}
                   onClick={() => onPlace?.(index)}

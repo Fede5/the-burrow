@@ -801,8 +801,8 @@ describe("Marauder's Map remote client contract", () => {
 
     expect(pad.match(/data-map-remote-cell=/g)).toHaveLength(9);
     expect(pad.match(/<button/g)).toHaveLength(5);
-    expect(html).toContain('>Menu</button>');
-    expect(html).toContain('>Home</button>');
+    expect(html).toContain('>Menú</button>');
+    expect(html).toContain('>Inicio</button>');
     expect(html).toContain('>⏯</button>');
     expect(html).toContain('The Fellowship of the Ring');
     expect(html).toContain('Howard Shore');
@@ -821,7 +821,7 @@ describe("Marauder's Map remote client contract", () => {
     expect(html.match(/disabled=""/g)).toHaveLength(8);
     expect(html.match(/aria-describedby="map-remote-permission-note"/g)).toHaveLength(8);
     expect(html).toContain('id="map-remote-permission-note"');
-    expect(html).toContain('Ask the Keeper to let you drive the TV');
+    expect(html).toContain('Pedile al Keeper que te deje manejar la tele');
   });
 
   test('remote card surfaces command refusals inside the open flap', () => {
@@ -846,7 +846,7 @@ describe("Marauder's Map remote client contract", () => {
 
     expect(html.match(/<button/g)).toHaveLength(8);
     expect(html.match(/disabled=""/g)).toHaveLength(8);
-    expect(html).not.toContain('Ask the Keeper to let you drive the TV');
+    expect(html).not.toContain('Pedile al Keeper que te deje manejar la tele');
   });
 
   test('remote card names the empty now-playing state honestly', () => {
@@ -856,7 +856,7 @@ describe("Marauder's Map remote client contract", () => {
       onCommand: () => undefined,
     }));
 
-    expect(html).toContain('Nothing named is playing');
+    expect(html).toContain('No suena nada con nombre');
     expect(html).not.toContain('Howard Shore');
   });
 
@@ -915,11 +915,11 @@ describe("Marauder's Map remote client contract", () => {
     const remoteHtml = renderFlap(state, () => undefined);
     expect(remoteHtml).toContain('class="map-media-action map-room-flap-remote"');
     expect(remoteHtml).not.toContain('class="map-remote"');
-    expect(remoteHtml).not.toContain('Pause the music');
+    expect(remoteHtml).not.toContain('Pausar la música');
 
     const panelStyleHtml = renderFlap(state);
     expect(panelStyleHtml).not.toContain('class="map-remote"');
-    expect(panelStyleHtml).toContain('Pause the music');
+    expect(panelStyleHtml).toContain('Pausar la música');
 
     const { remote: _remote, ...plainExtra } = mediaDevice.extra!;
     const legacyHtml = renderFlap({
@@ -927,7 +927,7 @@ describe("Marauder's Map remote client contract", () => {
       devices: [{ ...mediaDevice, extra: plainExtra }],
     });
     expect(legacyHtml).not.toContain('class="map-remote"');
-    expect(legacyHtml).toContain('Pause the music');
+    expect(legacyHtml).toContain('Pausar la música');
   });
 
   test('the room flap forwards every remote command with its media mark', () => {
@@ -1099,17 +1099,17 @@ describe("Marauder's Map remote client contract", () => {
 
     const eligible = editor(null, new Set([MEDIA_ENTITY, light.entity_id]));
     const driveField = eligible.slice(
-      eligible.indexOf('Who may drive'),
-      eligible.indexOf('</label>', eligible.indexOf('Who may drive')),
+      eligible.indexOf('Quién puede manejarlo'),
+      eligible.indexOf('</label>', eligible.indexOf('Quién puede manejarlo')),
     );
-    expect(eligible.match(/Who may drive/g)).toHaveLength(1);
-    expect(driveField).toContain('<option value="adults" selected="">Adults only</option>');
-    expect(driveField).toContain('<option value="all">Everyone</option>');
+    expect(eligible.match(/Quién puede manejarlo/g)).toHaveLength(1);
+    expect(driveField).toContain('<option value="adults" selected="">Solo adultos</option>');
+    expect(driveField).toContain('<option value="all">Todos</option>');
     expect(driveField).not.toContain('<select disabled=""');
     expect(editor('another-write', new Set([MEDIA_ENTITY]))).toMatch(
-      /Who may drive<\/span><select disabled=""/,
+      /Quién puede manejarlo<\/span><select disabled=""/,
     );
-    expect(editor(null, new Set())).not.toContain('Who may drive');
+    expect(editor(null, new Set())).not.toContain('Quién puede manejarlo');
 
     const opened = applyMapMappingPatch(mapping, {
       entity_id: MEDIA_ENTITY,
@@ -1147,7 +1147,7 @@ describe("Marauder's Map remote client contract", () => {
     expect(remoteHandler.indexOf('await api.controlMapRemote')).toBeLessThan(
       remoteHandler.indexOf('setState'),
     );
-    expect(keeperSource).toContain('Who may drive');
+    expect(keeperSource).toContain('Quién puede manejarlo');
     expect(keeperSource).toContain('remoteCapableEntityIds.has(device.entity_id)');
     expect(keeperSource).toContain(
       "if (device.kind !== 'media' || !remoteCapable) return null",

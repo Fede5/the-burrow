@@ -36,9 +36,9 @@ describe('ISC-18 · the Today line shows the sum of her deck list numbers and op
       expect(sum).toBeGreaterThan(0);
       expect(widget).toEqual({ mode: 'study', decks: 2, waiting: sum, href: '/remembrall' });
       const line = [plan.next, ...plan.today].find((item) => item?.key === 'verses')!;
-      expect(line).toMatchObject({ title: 'Remembrall', meta: `${sum} waiting`, href: '/remembrall' });
+      expect(line).toMatchObject({ title: 'Remembrall', meta: `${sum} esperando`, href: '/remembrall' });
       const html = renderToStaticMarkup(createElement(HomeUpNext, { plan, go: NOOP }));
-      expect(html).toContain(`${sum} waiting`);
+      expect(html).toContain(`${sum} esperando`);
       expect(html).toContain('data-href="/remembrall"');
       seen += 1;
       // One answer moves a card out of New (into Learn or out of the day); the line follows the deck list.
@@ -57,7 +57,7 @@ describe('ISC-18 · the Today line shows the sum of her deck list numbers and op
     const { sum, plan } = await both(h, 'Maya');
     expect(sum).toBe(0);
     expect(plan.next).toBeNull();
-    expect(plan.done).toEqual([expect.objectContaining({ key: 'verses', meta: '0 waiting', href: '/remembrall' })]);
+    expect(plan.done).toEqual([expect.objectContaining({ key: 'verses', meta: '0 esperando', href: '/remembrall' })]);
     expect(renderToStaticMarkup(createElement(HomeDoneFold, { plan, go: NOOP }))).toContain('data-href="/remembrall"');
   });
 

@@ -169,9 +169,9 @@ describe('streak', () => {
 
   test('streak: one day reads "1 day", more read "days"', () => {
     const one = renderToStaticMarkup(createElement(TaskStreak, { item: habit(1) }));
-    expect(one).toContain('<b>1</b><span>day</span>');
+    expect(one).toContain('<b>1</b><span>día</span>');
     expect(one).not.toContain('days');
-    expect(renderToStaticMarkup(createElement(TaskStreak, { item: habit(3) }))).toContain('<b>3</b><span>days</span>');
+    expect(renderToStaticMarkup(createElement(TaskStreak, { item: habit(3) }))).toContain('<b>3</b><span>días</span>');
   });
 });
 

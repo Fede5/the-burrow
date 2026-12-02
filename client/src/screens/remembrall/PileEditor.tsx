@@ -56,21 +56,21 @@ type BrowseWithTypes = StudyBrowse & { note_types?: StudyNoteType[] };
 
 // ── what the screen says ──────────────────────────────────────────────────────
 
-export const NOT_SAVED_LINE = 'Nothing in this pile is in a deck count or a study queue until you press Save.';
-export const SHARED_LINE = 'These are shared cards now. Only a parent changes or deletes them, from Browse.';
+export const NOT_SAVED_LINE = 'Nada de esta pila cuenta en un mazo ni entra en la cola de estudio hasta que toques Guardar.';
+export const SHARED_LINE = 'Ahora son tarjetas compartidas. Solo un padre las cambia o las borra, desde Explorar.';
 
-export const PICTURE_WORDS: Record<StudyPictureChoice, string> = { accept: 'Accept', repaint: 'Repaint', remove: 'Remove' };
+export const PICTURE_WORDS: Record<StudyPictureChoice, string> = { accept: 'Aceptar', repaint: 'Repintar', remove: 'Quitar' };
 
 /** Why there is no painting, when there is none. */
 export const PICTURE_STATUS: Partial<Record<StudyPictureStatus, string>> = {
-  parents_only: 'A painted picture is a parent’s to ask for. Save without one, or ask Daddy or Mommy.',
-  cap: 'The house has painted all it may today. Repaint tomorrow, or save without a picture.',
-  unavailable: 'The painter is not set up. Save without a picture.',
-  failed: 'The painting did not come. Repaint to try again.',
-  declined: 'The painter would not paint this verse. Repaint to try again, or save without a picture.',
+  parents_only: 'Pedir una imagen pintada le toca a un padre. Guardá sin imagen, o pedísela a Papá o Mamá.',
+  cap: 'La casa ya pintó todo lo que podía hoy. Repintá mañana, o guardá sin imagen.',
+  unavailable: 'El pintor no está configurado. Guardá sin imagen.',
+  failed: 'La pintura no llegó. Repintá para intentar de nuevo.',
+  declined: 'El pintor no quiso pintar este versículo. Repintá para intentar de nuevo, o guardá sin imagen.',
 };
 
-const CARD_LABEL: Record<PileCard['kind'], string> = { cloze: 'Cloze', whole: 'Whole verse', whole_reverse: 'Whole verse, reversed', reversed: 'Reversed' };
+const CARD_LABEL: Record<PileCard['kind'], string> = { cloze: 'Huecos', whole: 'Versículo entero', whole_reverse: 'Versículo entero, al revés', reversed: 'Al revés' };
 
 // ── faces ─────────────────────────────────────────────────────────────────────
 
@@ -86,7 +86,7 @@ export function faceNodes(text: string, keyPrefix: string): ReactNode[] {
       if (m.index! > at) out.push(...blanks(line.slice(at, m.index), `${keyPrefix}.${li}.${at}`));
       out.push(
         m[1] === 'img' ? (
-          <img key={`${keyPrefix}.${li}.m${m.index}`} className="pe-pic" src={mediaPath(m[2]!)} alt="The painted picture" />
+          <img key={`${keyPrefix}.${li}.m${m.index}`} className="pe-pic" src={mediaPath(m[2]!)} alt="La imagen pintada" />
         ) : (
           <audio key={`${keyPrefix}.${li}.m${m.index}`} controls preload="none" src={mediaPath(m[2]!)} />
         ),
@@ -177,7 +177,7 @@ function Picker({ words, picks, label, onToggle }: { words: Word[]; picks: numbe
   return (
     <>
       <div className="pe-label">{label}</div>
-      <div className="pe-words" role="group" aria-label="Words to hide">
+      <div className="pe-words" role="group" aria-label="Palabras para ocultar">
         {words.map((w, i) =>
           w.core ? (
             <button key={i} type="button" className="pe-word" data-word={i} aria-pressed={picks.includes(i)} onClick={() => onToggle(i)}>
@@ -188,7 +188,7 @@ function Picker({ words, picks, label, onToggle }: { words: Word[]; picks: numbe
       </div>
       {picks.length > 0 && !problem && (
         <p className="pe-preview">
-          <span className="pe-label">Hides</span>
+          <span className="pe-label">Oculta</span>
           <b className="cloze">{spanWords(words, pickSpan(picks))}</b>
         </p>
       )}
@@ -200,28 +200,28 @@ function Picker({ words, picks, label, onToggle }: { words: Word[]; picks: numbe
 function PictureBox(p: { picture: Picture; parent: boolean; busy: Busy; onPicture: (c: StudyPictureChoice) => void }) {
   const { picture } = p;
   const has = picture.media !== null && picture.state !== 'removed';
-  const tag = picture.state === 'removed' ? 'Removed' : !has ? 'No picture' : picture.state === 'accepted' ? 'Accepted' : 'Offered';
-  const why = picture.state === 'removed' ? 'No picture on this verse. Repaint makes a new one.' : !has ? PICTURE_STATUS[picture.status] ?? 'No picture yet.' : 'It shows on the whole-verse card.';
+  const tag = picture.state === 'removed' ? 'Quitada' : !has ? 'Sin imagen' : picture.state === 'accepted' ? 'Aceptada' : 'Ofrecida';
+  const why = picture.state === 'removed' ? 'Este versículo no tiene imagen. Repintar hace una nueva.' : !has ? PICTURE_STATUS[picture.status] ?? 'Todavía no hay imagen.' : 'Se ve en la tarjeta del versículo entero.';
   const offered = (c: StudyPictureChoice) => picture.choices.includes(c);
   const canPaint = picture.status !== 'parents_only';
   return (
     <div className="pe-picture">
       <div className="pe-picture-top">
-        <span className="pe-label">Picture</span>
+        <span className="pe-label">Imagen</span>
         <span className={`ak-tag${picture.state === 'accepted' && has ? ' ok' : has ? ' draft' : ''}`}>{tag}</span>
       </div>
-      {has ? <img className="pe-pic" src={mediaPath(picture.media!)} alt="The painted picture" /> : <div className="pe-nopic">No picture</div>}
+      {has ? <img className="pe-pic" src={mediaPath(picture.media!)} alt="La imagen pintada" /> : <div className="pe-nopic">Sin imagen</div>}
       <p className="meta">{why}</p>
       {picture.choices.length > 0 && (
-        <div className="pe-three" role="group" aria-label="The picture">
+        <div className="pe-three" role="group" aria-label="La imagen">
           {offered('accept') && (
             <button className="ak-btn" type="button" aria-pressed={picture.state === 'accepted' && has} disabled={!has || p.busy !== null} onClick={() => p.onPicture('accept')}>
-              {picture.state === 'accepted' && has ? 'Accepted' : PICTURE_WORDS.accept}
+              {picture.state === 'accepted' && has ? 'Aceptada' : PICTURE_WORDS.accept}
             </button>
           )}
           {offered('repaint') && (
             <button className="ak-btn" type="button" disabled={!canPaint || p.busy !== null} onClick={() => p.onPicture('repaint')}>
-              {p.busy === 'paint' ? 'Painting' : PICTURE_WORDS.repaint}
+              {p.busy === 'paint' ? 'Pintando' : PICTURE_WORDS.repaint}
             </button>
           )}
           {offered('remove') && (
@@ -242,39 +242,39 @@ function CardItem(p: PileEditorViewProps & { card: PileCard; n: number; words: W
   return (
     <li className="pe-card" data-card={card.key}>
       <div className="pe-card-head">
-        <span className="pe-n">Card {p.n}</span>
+        <span className="pe-n">Tarjeta {p.n}</span>
         <span className="ak-tag">{CARD_LABEL[card.kind]}</span>
-        {card.changed && <span className="ak-tag">Changed</span>}
-        {card.added && <span className="ak-tag">Added by you</span>}
+        {card.changed && <span className="ak-tag">Cambiada</span>}
+        {card.added && <span className="ak-tag">Agregada por vos</span>}
       </div>
       {card.kind === 'cloze' ? (
         <>
-          <p className="pe-front">{face ? faceNodes(face.front.split('\n').slice(-1)[0] ?? '', `${card.key}f`) : 'Updating the card'}</p>
+          <p className="pe-front">{face ? faceNodes(face.front.split('\n').slice(-1)[0] ?? '', `${card.key}f`) : 'Actualizando la tarjeta'}</p>
           <p className="pe-hides">
-            Hides: <b>{spanWords(p.words, card.span!)}</b>
+            Oculta: <b>{spanWords(p.words, card.span!)}</b>
           </p>
         </>
       ) : face ? (
         <MiniFaces face={face} at={card.key} />
       ) : (
-        <p className="pe-front">Updating the card</p>
+        <p className="pe-front">Actualizando la tarjeta</p>
       )}
       {card.kind === 'whole' && <PictureBox picture={p.picture} parent={p.parent} busy={p.busy} onPicture={p.onPicture} />}
       {open ? (
         <div className="pe-picker">
-          <Picker words={p.words} picks={p.picking!.picks} label="Tap the words this card hides" onToggle={p.onToggleWord} />
+          <Picker words={p.words} picks={p.picking!.picks} label="Tocá las palabras que oculta esta tarjeta" onToggle={p.onToggleWord} />
           <div className="pe-actions">
-            <button className="ak-btn primary" type="button" disabled={pickProblem(p.words, p.picking!.picks) !== null} onClick={p.onPickDone}>Done</button>
-            <button className="ak-btn quiet" type="button" onClick={p.onPickCancel}>Cancel</button>
+            <button className="ak-btn primary" type="button" disabled={pickProblem(p.words, p.picking!.picks) !== null} onClick={p.onPickDone}>Listo</button>
+            <button className="ak-btn quiet" type="button" onClick={p.onPickCancel}>Cancelar</button>
           </div>
         </div>
       ) : (
         <div className="pe-actions">
           {card.kind === 'cloze' && (
-            <button className="ak-btn" type="button" onClick={() => p.onPick(card)}>Change what it hides</button>
+            <button className="ak-btn" type="button" onClick={() => p.onPick(card)}>Cambiar lo que oculta</button>
           )}
           <button className="ak-btn quiet" type="button" onClick={() => p.onDelete(card)}>
-            {card.kind === 'whole' && cardsOf(p.draft!).some((c) => c.note === card.note && c.ord === 1) ? 'Delete, with its reverse' : 'Delete'}
+            {card.kind === 'whole' && cardsOf(p.draft!).some((c) => c.note === card.note && c.ord === 1) ? 'Borrar, con su reverso' : 'Borrar'}
           </button>
         </div>
       )}
@@ -291,39 +291,39 @@ export function PileEditorView(p: PileEditorViewProps) {
 
   const paste =
     !built || p.pasteOpen ? (
-      <section className="card pe-paste" aria-label="The verse">
+      <section className="card pe-paste" aria-label="El versículo">
         <div>
-          <span className="pe-label">Deck</span>
+          <span className="pe-label">Mazo</span>
           <span className="pe-deck">{p.deck.name}</span>
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-ref">Reference</label>
+          <label className="pe-label" htmlFor="pe-ref">Cita</label>
           <input className="ak-input wide" id="pe-ref" autoComplete="off" value={p.reference} onChange={(e) => p.onReference(e.target.value)} />
         </div>
         <div>
-          <label className="pe-label" htmlFor="pe-text">Text</label>
+          <label className="pe-label" htmlFor="pe-text">Texto</label>
           <textarea className="ak-input" id="pe-text" rows={4} value={p.text} onChange={(e) => p.onText(e.target.value)} />
         </div>
         {p.confirmRebuild ? (
-          <div className="pe-confirm" role="group" aria-label="Build the pile again">
-            <p>Build the pile again? Your changes to it are lost.</p>
+          <div className="pe-confirm" role="group" aria-label="Armar la pila de nuevo">
+            <p>¿Armar la pila de nuevo? Se pierden tus cambios en ella.</p>
             <div className="pe-actions">
-              <button className="ak-btn primary" type="button" onClick={p.onBuild}>Build again</button>
-              <button className="ak-btn quiet" type="button" onClick={p.onKeepEdits}>Keep my changes</button>
+              <button className="ak-btn primary" type="button" onClick={p.onBuild}>Armar de nuevo</button>
+              <button className="ak-btn quiet" type="button" onClick={p.onKeepEdits}>Dejar mis cambios</button>
             </div>
           </div>
         ) : (
           <div className="pe-paste-foot">
-            <p className="meta">{built ? 'Building again starts the pile over.' : 'The Burrow builds the pile the Family Verses way.'}</p>
-            {built && <button className="ak-btn quiet" type="button" onClick={() => p.onPasteOpen(false)}>Cancel</button>}
+            <p className="meta">{built ? 'Armar de nuevo empieza la pila otra vez.' : 'La Madriguera arma la pila a la manera de Versículos de la Familia.'}</p>
+            {built && <button className="ak-btn quiet" type="button" onClick={() => p.onPasteOpen(false)}>Cancelar</button>}
             <button className="ak-btn primary" type="button" disabled={p.busy !== null} onClick={p.onBuild}>
-              {p.busy === 'build' ? 'Building' : built ? 'Build again' : 'Build pile'}
+              {p.busy === 'build' ? 'Armando' : built ? 'Armar de nuevo' : 'Armar la pila'}
             </button>
           </div>
         )}
       </section>
     ) : (
-      <section className="card pe-paste" aria-label="The verse">
+      <section className="card pe-paste" aria-label="El versículo">
         <div className="pe-verse-top">
           <p className="pe-verse-ref">{built.reference}</p>
           <span className="pe-deck-sm">{p.deck.name}</span>
@@ -331,7 +331,7 @@ export function PileEditorView(p: PileEditorViewProps) {
         <p className="pe-verse-text">{built.text}</p>
         {!saved && (
           <div className="pe-paste-foot">
-            <button className="ak-btn quiet" type="button" onClick={() => p.onPasteOpen(true)}>Change the verse</button>
+            <button className="ak-btn quiet" type="button" onClick={() => p.onPasteOpen(true)}>Cambiar el versículo</button>
           </div>
         )}
       </section>
@@ -341,22 +341,22 @@ export function PileEditorView(p: PileEditorViewProps) {
     <p className="pe-warn" role="alert">
       {p.problem}{' '}
       {!fresh && built && (
-        <button className="ak-link" type="button" onClick={p.onRetry}>Try again</button>
+        <button className="ak-link" type="button" onClick={p.onRetry}>Intentá de nuevo</button>
       )}
     </p>
   );
 
   if (!built || !draft) {
     return (
-      <section className="ak-add-screen" aria-label="Add a verse">
+      <section className="ak-add-screen" aria-label="Agregar un versículo">
         <Head deck={p.deck} decks={p.decks} onDecks={p.onDecks} />
         {paste}
         {problem}
         <div className="pe-pilehead">
-          <h2>The pile</h2>
-          <span className="ak-tag pe-tag-ground">Not built yet</span>
+          <h2>La pila</h2>
+          <span className="ak-tag pe-tag-ground">Todavía sin armar</span>
         </div>
-        <p className="pe-pilenote">Press Build pile to see the cards: cloze cards in passes, single words and then phrases, a whole-verse card with a painted picture, and reversed cards.</p>
+        <p className="pe-pilenote">Tocá Armar la pila para ver las tarjetas: tarjetas de huecos en pasadas, palabras sueltas y después frases, una tarjeta del versículo entero con una imagen pintada, y tarjetas al revés.</p>
       </section>
     );
   }
@@ -369,7 +369,7 @@ export function PileEditorView(p: PileEditorViewProps) {
       <details className="card pe-group" key={g.id} open>
         <summary>
           <span className="pe-sum-title">{g.title}</span>
-          <span className="pe-sum-n">{list.length} {list.length === 1 ? 'card' : 'cards'}</span>
+          <span className="pe-sum-n">{list.length} {list.length === 1 ? 'tarjeta' : 'tarjetas'}</span>
         </summary>
         <p className="pe-group-why">{g.why}</p>
         <ol className={`pe-cards${g.id === 'words' || g.id === 'phrases' ? ' cols' : ''}`}>
@@ -386,59 +386,59 @@ export function PileEditorView(p: PileEditorViewProps) {
   const meaning = saved && (p.meaningAsked ?? saved.meaning);
 
   return (
-    <section className={`ak-add-screen${saved ? ' is-saved' : ''}`} aria-label="Add a verse">
+    <section className={`ak-add-screen${saved ? ' is-saved' : ''}`} aria-label="Agregar un versículo">
       <Head deck={p.deck} decks={p.decks} onDecks={p.onDecks} />
       {paste}
       <div className="pe-pilehead">
-        <h2>The pile</h2>
-        <span className="pe-pilecount"><b>{total}</b> {total === 1 ? 'card' : 'cards'}</span>
-        <span className={`ak-tag pe-tag-ground ${saved ? 'ok' : 'draft'}`}>{saved ? 'Saved' : 'Not saved'}</span>
+        <h2>La pila</h2>
+        <span className="pe-pilecount"><b>{total}</b> {total === 1 ? 'tarjeta' : 'tarjetas'}</span>
+        <span className={`ak-tag pe-tag-ground ${saved ? 'ok' : 'draft'}`}>{saved ? 'Guardada' : 'Sin guardar'}</span>
       </div>
       <p className="pe-pilenote">{saved ? SHARED_LINE : NOT_SAVED_LINE}</p>
       {p.gone && !saved && (
         <p className="pe-gone" role="status">
-          Card deleted{p.gone.what ? ` (it hid “${p.gone.what}”)` : ''}.{' '}
-          <button className="ak-link" type="button" onClick={p.onUndoDelete}>Undo</button>
+          Tarjeta borrada{p.gone.what ? ` (ocultaba “${p.gone.what}”)` : ''}.{' '}
+          <button className="ak-link" type="button" onClick={p.onUndoDelete}>Deshacer</button>
         </p>
       )}
       {saved ? null : groups}
       {!saved && (
         <section className="card pe-add" aria-labelledby="pe-add-title">
-          <h2 id="pe-add-title">Add a card</h2>
+          <h2 id="pe-add-title">Agregar una tarjeta</h2>
           {p.picking && p.picking.card === null ? (
             <div className="pe-picker">
-              <Picker words={built.words} picks={p.picking.picks} label="Text: tap the words the new card hides" onToggle={p.onToggleWord} />
+              <Picker words={built.words} picks={p.picking.picks} label="Texto: tocá las palabras que oculta la tarjeta nueva" onToggle={p.onToggleWord} />
               <div className="pe-actions">
-                <button className="ak-btn primary" type="button" disabled={pickProblem(built.words, p.picking.picks) !== null} onClick={p.onPickDone}>Add</button>
-                <button className="ak-btn quiet" type="button" onClick={p.onPickCancel}>Close</button>
+                <button className="ak-btn primary" type="button" disabled={pickProblem(built.words, p.picking.picks) !== null} onClick={p.onPickDone}>Agregar</button>
+                <button className="ak-btn quiet" type="button" onClick={p.onPickCancel}>Cerrar</button>
               </div>
             </div>
           ) : (
             <div className="pe-add-foot">
-              <p className="meta">A Cloze card of your own, hiding the words you tap. It joins this pile.</p>
-              <button className="ak-btn" type="button" onClick={() => p.onPick(null)}>Add a card</button>
+              <p className="meta">Una tarjeta de huecos propia, que esconde las palabras que toques. Se suma a este mazo.</p>
+              <button className="ak-btn" type="button" onClick={() => p.onPick(null)}>Agregar una tarjeta</button>
             </div>
           )}
         </section>
       )}
       {meaning && (
-        <section className="card pe-meaning" aria-label="Meaning">
+        <section className="card pe-meaning" aria-label="Significado">
           {meaning.drafts.length > 0 ? (
             <p>
-              Meaning: {meaning.drafts.length} {meaning.drafts.length === 1 ? 'question is' : 'questions are'} drafted for {saved.verse.reference}.
-              <span className="meta">They wait for a parent to approve, and are not in this pile.</span>
+              Significado: {meaning.drafts.length === 1 ? 'hay 1 pregunta redactada' : `hay ${meaning.drafts.length} preguntas redactadas`} para {saved.verse.reference}.
+              <span className="meta">Esperan que un padre las apruebe, y no están en esta pila.</span>
             </p>
           ) : (
             <p>
-              Meaning: no questions were drafted for {saved.verse.reference}.
-              <span className="meta">{p.parent ? 'Draft again asks the Burrow once more.' : 'Daddy or Mommy can ask for them again.'}</span>
+              Significado: no se redactó ninguna pregunta para {saved.verse.reference}.
+              <span className="meta">{p.parent ? 'Redactar de nuevo le pide a la Madriguera una vez más.' : 'Papá o Mamá pueden pedirlas de nuevo.'}</span>
             </p>
           )}
           {meaning.drafts.length > 0 ? (
-            <a className="ak-btn" href={REMEMBRALL_PATHS.waiting(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.waiting(p.deck.slug))}>Waiting for a parent</a>
+            <a className="ak-btn" href={REMEMBRALL_PATHS.waiting(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.waiting(p.deck.slug))}>Esperando a un padre</a>
           ) : (
             p.parent && (
-              <button className="ak-btn" type="button" disabled={p.busy !== null} onClick={p.onDraftAgain}>Draft again</button>
+              <button className="ak-btn" type="button" disabled={p.busy !== null} onClick={p.onDraftAgain}>Redactar de nuevo</button>
             )
           )}
         </section>
@@ -448,22 +448,22 @@ export function PileEditorView(p: PileEditorViewProps) {
         {saved ? (
           <div className="pe-savebar">
             <p className="pe-saved">
-              Saved. {total} {total === 1 ? 'card' : 'cards'} added to {p.deck.name}, exactly as shown. {saved.verse.reference} is verse {saved.verse.position + 1} in{' '}
-              <a href={REMEMBRALL_PATHS.order(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.order(p.deck.slug))}>Verse order</a>; its cards come in as new cards when the family reaches it.
+              Guardado. {total} {total === 1 ? 'tarjeta agregada' : 'tarjetas agregadas'} a {p.deck.name}, tal cual se ven. {saved.verse.reference} es el versículo {saved.verse.position + 1} en{' '}
+              <a href={REMEMBRALL_PATHS.order(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.order(p.deck.slug))}>Orden de los versículos</a>; sus tarjetas entran como tarjetas nuevas cuando la familia llegue a él.
             </p>
             <div className="pe-savebtns">
-              <button className="ak-btn" type="button" onClick={p.onAnother}>Add another verse</button>
+              <button className="ak-btn" type="button" onClick={p.onAnother}>Agregar otro versículo</button>
             </div>
           </div>
         ) : (
           <div className="pe-savebar">
             <p className="pe-savecount">
-              <b>{total}</b> {total === 1 ? 'card' : 'cards'} · not saved
-              <span className="pe-changes">You changed {changed}, deleted {draft.deleted}, added {added}.</span>
+              <b>{total}</b> {total === 1 ? 'tarjeta' : 'tarjetas'} · sin guardar
+              <span className="pe-changes">Cambiaste {changed}, borraste {draft.deleted}, agregaste {added}.</span>
             </p>
             <div className="pe-savebtns">
               <button className="ak-btn primary" type="button" disabled={!fresh || total === 0 || p.busy !== null} onClick={p.onSave}>
-                {p.busy === 'save' ? 'Saving' : 'Save'}
+                {p.busy === 'save' ? 'Guardando' : 'Guardar'}
               </button>
             </div>
           </div>
@@ -477,10 +477,10 @@ function Head({ deck, decks, onDecks }: { deck: StudyDeckRef; decks: string; onD
   return (
     <header className="pe-head">
       <p className="pe-crumbs">
-        <a href={decks} onClick={onDecks}>Decks</a> · {deck.name}
+        <a href={decks} onClick={onDecks}>Mazos</a> · {deck.name}
       </p>
-      <h1>Add a verse</h1>
-      <p className="pe-lede">Paste a reference and its words. The Burrow builds the pile the Family Verses way. Change anything, then Save.</p>
+      <h1>Agregar un versículo</h1>
+      <p className="pe-lede">Pegá una cita y sus palabras. La Madriguera arma la pila a la manera de Versículos de la Familia. Cambiá lo que quieras y después tocá Guardar.</p>
     </header>
   );
 }
@@ -578,7 +578,7 @@ export function VerseAdder({ deck, parent, go }: { deck: StudyDeckRef; parent: b
     const ref = reference.trim();
     const verse = text.trim();
     if (!ref || !verse) {
-      setProblem('Paste a reference and its words.');
+      setProblem('Pegá una cita y sus palabras.');
       return;
     }
     const edited = draft !== null && (draft.deleted > 0 || cardsOf(draft).some((c) => c.changed || c.added));
@@ -787,13 +787,13 @@ export function PileEditor({ slug, go }: { slug: string; go: (to: string) => voi
 
   if (!browse) {
     return (
-      <section className="ak-add-screen" aria-label="Add">
+      <section className="ak-add-screen" aria-label="Agregar">
         {failed ? (
           <p className="ak-failed" role="alert">
-            The deck did not load. <button className="ak-link" type="button" onClick={load}>Try again</button>
+            No se cargó el mazo. <button className="ak-link" type="button" onClick={load}>Intentá de nuevo</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the deck</p>
+          <p className="ak-loading" role="status">Abriendo el mazo</p>
         )}
       </section>
     );
@@ -801,9 +801,9 @@ export function PileEditor({ slug, go }: { slug: string; go: (to: string) => voi
   const deck = browse.decks.find((d) => d.slug === slug);
   if (!deck) {
     return (
-      <section className="ak-add-screen" aria-label="Add">
-        <p className="ak-empty">There is no such deck.</p>
-        <a className="ak-link" href={decks} onClick={goTo(go, decks)}>Decks</a>
+      <section className="ak-add-screen" aria-label="Agregar">
+        <p className="ak-empty">No existe ese mazo.</p>
+        <a className="ak-link" href={decks} onClick={goTo(go, decks)}>Mazos</a>
       </section>
     );
   }

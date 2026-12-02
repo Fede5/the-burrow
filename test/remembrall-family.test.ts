@@ -196,21 +196,21 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
       const maya = girlOf(page, MAYA);
       // Her row: fourteen days, her number on each deck, and the control's door.
       expect(textOf(s.html())).toContain('Maya');
-      expect(textOf(s.html())).toContain('New cards/day: Catechism 5 · Family Verses 5');
-      await s.press("Change Maya's new cards a day");
+      expect(textOf(s.html())).toContain('Tarjetas nuevas/día: Catechism 5 · Family Verses 5');
+      await s.press("Cambiar las tarjetas nuevas por día de Maya");
       // The control: one box per deck she studies, blank for the deck's number.
       const ids = maya.decks.map((d: any) => `fam-n-${MAYA}-${d.slug}`);
       for (const id of ids) expect(s.html()).toContain(`id="${id}"`);
       await s.type(`fam-n-${MAYA}-family-verses`, '2');
-      await s.press('Save');
+      await s.press('Guardar');
       // Save sends her deck's own PUT, the path the page carried, and nothing for the deck left blank.
       const writes = h.sent.filter((x) => x.method !== 'GET');
       const verseLimit = maya.decks.find((d: any) => d.slug === 'family-verses').limit;
       expect(writes).toMatchObject([{ method: verseLimit.method, path: verseLimit.path, body: { new_per_day: 2 }, status: 200 }]);
       expect(getPersonLimit(h.db, verses.id, MAYA)?.new_per_day).toBe(2);
       expect(getPersonLimit(h.db, verses.id, LEO)).toBeNull();
-      expect(textOf(s.html())).toContain('New cards/day: Catechism 5 · Family Verses 2 (theirs)');
-      expect(textOf(s.html())).not.toContain('Save');
+      expect(textOf(s.html())).toContain('Tarjetas nuevas/día: Catechism 5 · Family Verses 2 (propio)');
+      expect(textOf(s.html())).not.toContain('Guardar');
     } finally {
       h.restore();
     }
@@ -223,7 +223,7 @@ describe('ISC-82 · the parents\' page, the screen (P8b)', () => {
     try {
       const s = screen(() => FamilyStats({ me: { id: MAYA, name: 'Maya', role: 'member' } as Person, go: () => {} }));
       await s.settle();
-      expect(textOf(s.html())).toBe('This page is for Daddy and Mommy. Your own decks are on the deck list. Back to my decks');
+      expect(textOf(s.html())).toBe('Esta página es para Papá y Mamá. Tus propios mazos están en la lista de mazos. Volver a mis mazos');
       expect(h.sent).toEqual([]);
     } finally {
       h.restore();

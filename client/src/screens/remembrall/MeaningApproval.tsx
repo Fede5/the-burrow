@@ -16,10 +16,10 @@ import { problemOf } from './pile-edit.ts';
  * An approved draft becomes a New card at the end of its verse's pile (ISC-68, the server's).
  */
 
-export const RULE_LINE = 'The Burrow drafted these when a verse was added. A draft is not in any deck number and nobody studies it until a parent approves it.';
-export const GIRL_LINE = 'Only Daddy or Mommy can approve a meaning card. Meaning cards join your deck after one of them reads it and says yes.';
-export const EMPTY_LINE = 'No meaning cards are waiting for a parent.';
-export const DELETE_QUESTION = 'Delete this draft? It will never be studied.';
+export const RULE_LINE = 'La Madriguera redactó estos borradores cuando se agregó un versículo. Un borrador no cuenta en ningún mazo y nadie lo estudia hasta que un padre lo aprueba.';
+export const GIRL_LINE = 'Solo Papá o Mamá pueden aprobar una tarjeta de significado. Las tarjetas de significado se suman a tu mazo cuando uno de ellos la lee y dice que sí.';
+export const EMPTY_LINE = 'No hay tarjetas de significado esperando a un padre.';
+export const DELETE_QUESTION = '¿Borrar este borrador? Nunca se va a estudiar.';
 
 export type Editing = { id: string; question: string; answer: string };
 
@@ -61,31 +61,31 @@ function DraftItem(p: MeaningViewProps & { d: StudyMeaningDraft; n: number; of: 
   return (
     <li className="card ma-draft" data-id={d.id}>
       <div className="ma-draft-top">
-        <span className="ma-n">{p.n} of {p.of}</span>
-        <span className="ak-tag draft">Draft</span>
-        {d.edited_by && <span className="ma-kind">Changed by a parent</span>}
+        <span className="ma-n">{p.n} de {p.of}</span>
+        <span className="ak-tag draft">Borrador</span>
+        {d.edited_by && <span className="ma-kind">Cambiado por un padre</span>}
       </div>
       {editing ? (
         <form
           className="ma-edit"
-          aria-label="Change this draft"
+          aria-label="Cambiar este borrador"
           onSubmit={(e) => {
             e.preventDefault();
             p.onSaveEdit();
           }}
         >
           <div>
-            <label htmlFor={`ma-q-${d.id}`}>Front</label>
+            <label htmlFor={`ma-q-${d.id}`}>Frente</label>
             <textarea className="ak-input" id={`ma-q-${d.id}`} rows={rowsFor(editing.question, 2)} required value={editing.question} onChange={(e) => p.onEditing({ ...editing, question: e.target.value })} />
           </div>
           <div>
-            <label htmlFor={`ma-a-${d.id}`}>Back</label>
+            <label htmlFor={`ma-a-${d.id}`}>Dorso</label>
             <textarea className="ak-input" id={`ma-a-${d.id}`} rows={rowsFor(editing.answer, 4)} required value={editing.answer} onChange={(e) => p.onEditing({ ...editing, answer: e.target.value })} />
           </div>
           {problem && <p className="pe-warn" role="alert">{problem}</p>}
           <div className="ma-edit-acts">
-            <button className="ak-btn quiet" type="button" onClick={p.onCancelEdit}>Cancel</button>
-            <button className="ak-btn primary" type="submit" disabled={busy || !editing.question.trim() || !editing.answer.trim()}>Save</button>
+            <button className="ak-btn quiet" type="button" onClick={p.onCancelEdit}>Cancelar</button>
+            <button className="ak-btn primary" type="submit" disabled={busy || !editing.question.trim() || !editing.answer.trim()}>Guardar</button>
           </div>
         </form>
       ) : (
@@ -99,19 +99,19 @@ function DraftItem(p: MeaningViewProps & { d: StudyMeaningDraft; n: number; of: 
           </div>
           {problem && <p className="pe-warn" role="alert">{problem}</p>}
           {p.confirming === d.id ? (
-            <div className="ma-confirm" role="group" aria-label="Delete this draft">
+            <div className="ma-confirm" role="group" aria-label="Borrar este borrador">
               <p>{DELETE_QUESTION}</p>
               <div className="ma-edit-acts">
-                <button className="ak-btn primary" type="button" disabled={busy} onClick={() => p.onConfirmDelete(d.id)}>Delete</button>
-                <button className="ak-btn quiet" type="button" onClick={p.onKeep}>Keep it</button>
+                <button className="ak-btn primary" type="button" disabled={busy} onClick={() => p.onConfirmDelete(d.id)}>Borrar</button>
+                <button className="ak-btn quiet" type="button" onClick={p.onKeep}>Dejarlo</button>
               </div>
             </div>
           ) : (
             <div className="ma-acts">
-              <button className="ak-btn" type="button" disabled={busy} onClick={() => p.onEdit(d)}>Edit</button>
-              <button className="ak-btn" type="button" disabled={busy} onClick={() => p.onDelete(d.id)}>Delete</button>
+              <button className="ak-btn" type="button" disabled={busy} onClick={() => p.onEdit(d)}>Editar</button>
+              <button className="ak-btn" type="button" disabled={busy} onClick={() => p.onDelete(d.id)}>Borrar</button>
               <button className="ak-btn primary" type="button" disabled={busy} onClick={() => p.onApprove(d.id)}>
-                {p.pending === d.id ? 'Approving' : 'Approve'}
+                {p.pending === d.id ? 'Aprobando' : 'Aprobar'}
               </button>
             </div>
           )}
@@ -124,20 +124,20 @@ function DraftItem(p: MeaningViewProps & { d: StudyMeaningDraft; n: number; of: 
 export function MeaningView(p: MeaningViewProps) {
   const head = (
     <>
-      <a className="ak-link ma-back" href={p.decks} onClick={p.onDecks}>Decks</a>
+      <a className="ak-link ma-back" href={p.decks} onClick={p.onDecks}>Mazos</a>
       <header className="ma-head">
         <p className="ma-deck">{p.deck.name}</p>
-        <h1>Waiting for a parent</h1>
+        <h1>Esperando a un padre</h1>
       </header>
     </>
   );
   if (!p.parent) {
     return (
-      <section className="ak-mean-screen" aria-label="Waiting for a parent">
+      <section className="ak-mean-screen" aria-label="Esperando a un padre">
         {head}
         <section className="card ma-empty" aria-label="Waiting">
           <p>{GIRL_LINE}</p>
-          <a className="ak-btn" href={p.decks} onClick={p.onDecks}>Back to my decks</a>
+          <a className="ak-btn" href={p.decks} onClick={p.onDecks}>Volver a mis mazos</a>
         </section>
       </section>
     );
@@ -146,7 +146,7 @@ export function MeaningView(p: MeaningViewProps) {
   // The drafts by verse, in the deck's verse order (the order the server sends them).
   const verses: Array<{ reference: string; drafts: StudyMeaningDraft[] }> = [];
   for (const d of p.drafts) {
-    const reference = d.reference ?? 'A verse';
+    const reference = d.reference ?? 'Un versículo';
     const last = verses[verses.length - 1];
     if (last && last.reference === reference) last.drafts.push(d);
     else verses.push({ reference, drafts: [d] });
@@ -154,20 +154,20 @@ export function MeaningView(p: MeaningViewProps) {
   const general = p.problem && p.problem.id === null ? p.problem.text : null;
 
   return (
-    <section className="ak-mean-screen" aria-label="Waiting for a parent">
+    <section className="ak-mean-screen" aria-label="Esperando a un padre">
       {head}
       <p className="ma-rule">{RULE_LINE}</p>
       {general && <p className="ak-failed" role="alert">{general}</p>}
       {verses.length === 0 && (
-        <section className="card ma-empty" aria-label="Nothing waiting">
+        <section className="card ma-empty" aria-label="No hay nada esperando">
           <p>{EMPTY_LINE}</p>
-          <p className="meta">When someone adds a verse, the Burrow drafts two to four questions about what it means. They wait here for a parent.</p>
-          <a className="ak-btn" href={REMEMBRALL_PATHS.add(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.add(p.deck.slug))}>Add a verse</a>
+          <p className="meta">Cuando alguien agrega un versículo, la Madriguera redacta de dos a cuatro preguntas sobre lo que significa. Esperan acá a un padre.</p>
+          <a className="ak-btn" href={REMEMBRALL_PATHS.add(p.deck.slug)} onClick={goTo(p.go, REMEMBRALL_PATHS.add(p.deck.slug))}>Agregar un versículo</a>
         </section>
       )}
       {verses.map((v) => (
         <section key={v.reference} className="ma-verse-group" aria-label={v.reference}>
-          <h2 className="ma-section-title">{v.reference} · {v.drafts.length} waiting</h2>
+          <h2 className="ma-section-title">{v.reference} · {v.drafts.length} esperando</h2>
           <ol className="ma-list">
             {v.drafts.map((d, i) => (
               <DraftItem key={d.id} {...p} d={d} n={i + 1} of={v.drafts.length} />
@@ -177,13 +177,13 @@ export function MeaningView(p: MeaningViewProps) {
       ))}
       {p.approved.length > 0 && (
         <section aria-label="Approved">
-          <h2 className="ma-section-title">Approved · {p.approved.length}</h2>
+          <h2 className="ma-section-title">Aprobadas · {p.approved.length}</h2>
           <ul className="ma-list">
             {p.approved.map((d) => (
               <li key={d.id} className="card ma-done" data-id={d.id}>
-                <span className="ak-tag ok">Approved</span>
+                <span className="ak-tag ok">Aprobada</span>
                 <span className="ma-q">{d.question}</span>
-                <p className="ma-why">Now a New card in {d.reference ?? 'its verse'}’s pile, studied like the rest of its cards.</p>
+                <p className="ma-why">Ahora es una tarjeta nueva en la pila de {d.reference ?? 'su versículo'}, y se estudia como el resto de sus tarjetas.</p>
               </li>
             ))}
           </ul>
@@ -312,21 +312,21 @@ export function MeaningApproval({ slug, go }: { slug: string; go: (to: string) =
 
   if (missing === 'deck') {
     return (
-      <section className="ak-mean-screen" aria-label="Waiting for a parent">
-        <p className="ak-empty">There is no such deck.</p>
-        <a className="ak-link" href={decks} onClick={goTo(go, decks)}>Decks</a>
+      <section className="ak-mean-screen" aria-label="Esperando a un padre">
+        <p className="ak-empty">No existe ese mazo.</p>
+        <a className="ak-link" href={decks} onClick={goTo(go, decks)}>Mazos</a>
       </section>
     );
   }
   if (!deck || drafts === null) {
     return (
-      <section className="ak-mean-screen" aria-label="Waiting for a parent">
+      <section className="ak-mean-screen" aria-label="Esperando a un padre">
         {missing === 'load' ? (
           <p className="ak-failed" role="alert">
-            The drafts did not load. <button className="ak-link" type="button" onClick={load}>Try again</button>
+            No se cargaron los borradores. <button className="ak-link" type="button" onClick={load}>Intentá de nuevo</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the drafts</p>
+          <p className="ak-loading" role="status">Abriendo los borradores</p>
         )}
       </section>
     );

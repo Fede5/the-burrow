@@ -142,7 +142,7 @@ describe('ISC-76 · the streak counts her consecutive days done, shown like her 
     const streakOf = (row: TaskItem) => /<span class="tasks-streak"[^>]*>.*?<\/span><\/span>/.exec(
       renderToStaticMarkup(createElement(TaskRow, { item: row, readAloud: false, actions: { onMark: noop, onHear: noop } })),
     )?.[0];
-    expect(streakOf(item)).toBe('<span class="tasks-streak" aria-label="4 day streak">🔥 <b>4</b><span>days</span></span>');
+    expect(streakOf(item)).toBe('<span class="tasks-streak" aria-label="racha de 4 días">🔥 <b>4</b><span>días</span></span>');
     expect(streakOf(item)).toBe(streakOf(written));
   });
 });
@@ -156,16 +156,16 @@ describe('ISC-77 · tapping the task opens the Remembrall', () => {
     const today: TasksToday = { day: item.day, current_part: 'morning', user_id: MAYA, read_aloud: false, items: [item] };
     const html = renderToStaticMarkup(createElement(TasksListView, { today, actions: { onMark: noop, onHear: noop } }));
     // Up next: one link to the Remembrall, never a Done button that would tick it.
-    expect(html).toContain('<a class="btn tasks-main" href="/remembrall">Open the Remembrall</a>');
-    expect(html).not.toContain('Done ✓');
+    expect(html).toContain('<a class="btn tasks-main" href="/remembrall">Abrir Remembrall</a>');
+    expect(html).not.toContain('Listo ✓');
     const row = renderToStaticMarkup(createElement(TaskRow, { item, readAloud: true, actions: { onMark: noop, onHear: noop } }));
     expect(row).toContain('href="/remembrall"');
-    expect(row).toContain('aria-label="Open Remembrall · not done yet · ticks itself"');
+    expect(row).toContain('aria-label="Abrir Remembrall · todavía no está hecho · se tilda sola"');
     expect(row).not.toContain('<button');
     // At the kitchen wall the box shows the state in words and leads nowhere.
     const wall = renderToStaticMarkup(createElement(TaskRow, { item: { ...item, done: true }, readAloud: false, actions: { onMark: noop, onHear: noop }, links: false }));
     expect(wall).not.toContain('href=');
-    expect(wall).toContain('aria-label="Remembrall · done · ticks itself"');
+    expect(wall).toContain('aria-label="Remembrall · hecho · se tilda sola"');
   });
 });
 

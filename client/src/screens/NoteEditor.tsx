@@ -15,13 +15,14 @@ import { CardFace } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
 
 const KINDS: { id: NoteKind; label: string; blurb: string }[] = [
-  { id: 'basic', label: 'Basic', blurb: 'a question on the front, an answer on the back' },
-  { id: 'basic_reversed', label: 'Both ways', blurb: 'asks it forwards and backwards — two cards' },
-  { id: 'cloze', label: 'Fill the blank', blurb: 'hide a word inside a sentence' },
-  { id: 'verse', label: 'Verse', blurb: 'scripture — reference, text, and blanks made for you' },
+  { id: 'basic', label: 'Básica', blurb: 'una pregunta adelante, una respuesta atrás' },
+  { id: 'basic_reversed', label: 'Ida y vuelta', blurb: 'pregunta al derecho y al revés — dos tarjetas' },
+  { id: 'cloze', label: 'Completar el hueco', blurb: 'escondé una palabra dentro de una frase' },
+  { id: 'verse', label: 'Versículo', blurb: 'la Escritura — cita, texto y huecos que se arman solos' },
 ];
 
 type MediaFace = 'front' | 'back';
+const SIDE_WORD: Record<MediaFace, string> = { front: 'del frente', back: 'del dorso' };
 type MediaKind = 'image' | 'audio';
 type PaintPhase = 'idle' | 'painting' | 'preview' | AiImageOutcome;
 
@@ -45,18 +46,18 @@ export function illustrationRequest(
 export function illustrationFailureMessage(outcome: AiImageOutcome): string {
   switch (outcome) {
     case 'unavailable':
-      return "The paints aren't out today.";
+      return 'Hoy no están las pinturas.';
     case 'cap':
-      return "That's enough painting for today — the dial is on the Keeper's Desk.";
+      return 'Por hoy alcanza de pintar — el dial está en el Escritorio del Keeper.';
     case 'failed':
-      return "The paint didn't take — try a different prompt.";
+      return 'La pintura no agarró — probá con otra descripción.';
   }
 }
 
 export function illustrationButtonState(phase: PaintPhase) {
   return phase === 'painting'
-    ? { disabled: true, label: 'painting…' }
-    : { disabled: false, label: 'Generate' };
+    ? { disabled: true, label: 'pintando…' }
+    : { disabled: false, label: 'Generar' };
 }
 
 export function previewDraft(
@@ -113,7 +114,7 @@ export function NotePreview({
         className="note-preview-flip"
         onClick={onFlip}
       >
-        {shown ? 'Show front' : 'Flip to the back'}
+        {shown ? 'Mostrar el frente' : 'Dar vuelta al dorso'}
       </button>
 
       {multiple ? (
@@ -121,18 +122,18 @@ export function NotePreview({
           <button
             type="button"
             className="note-preview-step"
-            aria-label="Previous card"
+            aria-label="Tarjeta anterior"
             onClick={() =>
               onStep((index - 1 + cards.length) % cards.length)
             }
           >
             <Icon name="chevLeft" />
           </button>
-          <span>Card {index + 1} of {cards.length}</span>
+          <span>Tarjeta {index + 1} de {cards.length}</span>
           <button
             type="button"
             className="note-preview-step"
-            aria-label="Next card"
+            aria-label="Tarjeta siguiente"
             onClick={() => onStep((index + 1) % cards.length)}
           >
             <Icon name="chev" />
@@ -147,14 +148,14 @@ export function NotePreview({
           aria-pressed="true"
           onClick={onClose}
         >
-          Preview
+          Vista previa
         </button>
         <button
           type="button"
           className="cta quiet note-preview-close"
           onClick={onClose}
         >
-          Back to fields
+          Volver a los campos
         </button>
       </div>
     </div>
@@ -198,7 +199,7 @@ export function NoteEditor({
     const el = body.current;
     if (!el) return;
     const { selectionStart: a, selectionEnd: b } = el;
-    if (a === b) { setProblem('select a word first, then tap Make a blank'); return; }
+    if (a === b) { setProblem('primero elegí una palabra y después tocá Hacer un hueco'); return; }
     const next = (ordinals[ordinals.length - 1] ?? 0) + 1;
     const updated = `${text.slice(0, a)}{{c${next}::${text.slice(a, b)}}}${text.slice(b)}`;
     setText(updated);
@@ -214,7 +215,7 @@ export function NoteEditor({
       setMedia((m) => withMediaItem(m, where, what, row.id));
       setProblem('');
     } catch (err) {
-      setProblem(err instanceof Error ? err.message : 'that file did not go');
+      setProblem(err instanceof Error ? err.message : 'ese archivo no se mandó');
     } finally {
       setBusy(false);
     }
@@ -229,7 +230,7 @@ export function NoteEditor({
       else await api.createNote(slug, payload);
       onDone();
     } catch (err) {
-      setProblem(err instanceof Error ? err.message : 'that did not save');
+      setProblem(err instanceof Error ? err.message : 'eso no se guardó');
     } finally {
       setBusy(false);
     }
@@ -253,20 +254,20 @@ export function NoteEditor({
       setPreviewShown(false);
     } catch (err) {
       setProblem(
-        err instanceof Error ? err.message : 'that preview did not open',
+        err instanceof Error ? err.message : 'esa vista previa no se abrió',
       );
     } finally {
       setBusy(false);
     }
   }
 
-  const frontLabel = kind === 'verse' ? 'Reference' : 'Front';
-  const backLabel = kind === 'cloze' ? 'The sentence' : kind === 'verse' ? 'The verse' : 'Back';
+  const frontLabel = kind === 'verse' ? 'Cita' : 'Frente';
+  const backLabel = kind === 'cloze' ? 'La frase' : kind === 'verse' ? 'El versículo' : 'Dorso';
   const canGenerate = me.role === 'admin';
 
   return (
     <div className="touch">
-      <Masthead title={note ? 'Edit a card' : 'A new card'} sub={note ? 'everyone sees this change' : 'shared with the whole house'} />
+      <Masthead title={note ? 'Editar una tarjeta' : 'Una tarjeta nueva'} sub={note ? 'todos ven este cambio' : 'compartida con toda la casa'} />
 
       {previewCards?.length ? (
         <div className="pad">
@@ -289,7 +290,7 @@ export function NoteEditor({
       ) : (
       <div className="pad stack">
         <div className="card">
-          <p className="label">What kind?</p>
+          <p className="label">¿De qué tipo?</p>
           <div className="kinds">
             {KINDS.map((k) => (
               <button
@@ -314,12 +315,12 @@ export function NoteEditor({
                 style={{ marginTop: 0 }}
                 value={kind === 'verse' ? reference : prompt}
                 onChange={(e) => (kind === 'verse' ? setReference(e.target.value) : setPrompt(e.target.value))}
-                placeholder={kind === 'verse' ? 'Psalm 46:10' : 'the question'}
+                placeholder={kind === 'verse' ? 'Salmo 46:10' : 'la pregunta'}
               />
             </>
           ) : null}
 
-          {kind === 'cloze' ? <p className="label ng-front-label">Front media</p> : null}
+          {kind === 'cloze' ? <p className="label ng-front-label">Multimedia del frente</p> : null}
           <MediaRow
             side="front"
             media={media}
@@ -337,17 +338,17 @@ export function NoteEditor({
             rows={kind === 'cloze' || kind === 'verse' ? 5 : 3}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={kind === 'cloze' ? 'Be still, and know that I am God.' : 'the answer'}
+            placeholder={kind === 'cloze' ? 'Estad quietos, y conoced que yo soy Dios.' : 'la respuesta'}
           />
 
           {kind === 'cloze' ? (
             <>
               <div style={{ height: 10 }} />
-              <button className="cta quiet" onClick={blankIt}>Make a blank of the selected words</button>
+              <button className="cta quiet" onClick={blankIt}>Hacer un hueco con las palabras elegidas</button>
               <p className="meta" style={{ marginTop: 10 }}>
                 {ordinals.length
-                  ? `${ordinals.length} blank${ordinals.length === 1 ? '' : 's'} → ${ordinals.length} card${ordinals.length === 1 ? '' : 's'}`
-                  : 'select a word above, then tap the button'}
+                  ? `${ordinals.length} ${ordinals.length === 1 ? 'hueco' : 'huecos'} → ${ordinals.length} ${ordinals.length === 1 ? 'tarjeta' : 'tarjetas'}`
+                  : 'elegí una palabra de arriba y después tocá el botón'}
               </p>
             </>
           ) : null}
@@ -362,20 +363,20 @@ export function NoteEditor({
         </div>
 
         <div className="card">
-          <p className="label">Tags</p>
+          <p className="label">Etiquetas</p>
           <input
             className="field"
             style={{ marginTop: 0 }}
             value={tags}
             onChange={(e) => setTags(e.target.value)}
-            placeholder="optional — japanese food"
+            placeholder="opcional — comida japonesa"
           />
         </div>
 
         {problem ? <p className="notice">{problem}</p> : null}
 
         <div className="note-editor-actions">
-          <button className="cta" onClick={save} disabled={busy}>{note ? 'Save it' : 'Add it'}</button>
+          <button className="cta" onClick={save} disabled={busy}>{note ? 'Guardar' : 'Agregar'}</button>
           <button
             type="button"
             className="cta quiet"
@@ -383,10 +384,10 @@ export function NoteEditor({
             onClick={() => void preview()}
             disabled={busy}
           >
-            Preview
+            Vista previa
           </button>
         </div>
-        <button className="cta quiet" onClick={onCancel}>Never mind</button>
+        <button className="cta quiet" onClick={onCancel}>Mejor no</button>
       </div>
       )}
     </div>
@@ -408,23 +409,23 @@ function MediaRow({
     <div className="attach">
       {slot.image ? (
         <div className="thumb">
-          <img src={`/api/media/${slot.image}`} alt={`${side} illustration`} />
-          <button className="pill" onClick={() => onClear('image')}>remove</button>
+          <img src={`/api/media/${slot.image}`} alt={`Ilustración ${SIDE_WORD[side]}`} />
+          <button className="pill" onClick={() => onClear('image')}>quitar</button>
         </div>
       ) : (
         <label className="pill file">
-          ＋ picture
+          ＋ imagen
           <input type="file" accept="image/*" onChange={(e) => onPick(side, 'image', e.target.files?.[0] ?? null)} />
         </label>
       )}
       {slot.audio ? (
         <div className="thumb">
           <audio controls src={`/api/media/${slot.audio}`} />
-          <button className="pill" onClick={() => onClear('audio')}>remove</button>
+          <button className="pill" onClick={() => onClear('audio')}>quitar</button>
         </div>
       ) : (
         <label className="pill file">
-          ＋ sound
+          ＋ sonido
           <input type="file" accept="audio/*" onChange={(e) => onPick(side, 'audio', e.target.files?.[0] ?? null)} />
         </label>
       )}
@@ -485,35 +486,35 @@ function ImageGenerator({
       <button
         type="button"
         className="pill ng-trigger"
-        aria-label={`Generate a ${side} illustration`}
+        aria-label={`Generar una ilustración ${SIDE_WORD[side]}`}
         onClick={() => setOpen(true)}
       >
-        ✦ Generate
+        ✦ Generar
       </button>
     );
   }
 
   return (
-    <section className="ng-panel" aria-label={`Generate a ${side} illustration`}>
+    <section className="ng-panel" aria-label={`Generar una ilustración ${SIDE_WORD[side]}`}>
       <div className="ng-heading">
-        <p className="label">Paint the {side}</p>
-        <button type="button" className="ng-close" onClick={() => setOpen(false)} aria-label="Close generator"><Icon name="close" /></button>
+        <p className="label">Pintar {side === 'front' ? 'el frente' : 'el dorso'}</p>
+        <button type="button" className="ng-close" onClick={() => setOpen(false)} aria-label="Cerrar el generador"><Icon name="close" /></button>
       </div>
 
       <label className="ng-field" htmlFor={`ng-${side}-prompt`}>
-        <span>What should the picture show?</span>
+        <span>¿Qué tiene que mostrar la imagen?</span>
         <textarea
           id={`ng-${side}-prompt`}
           className="field area"
           rows={3}
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="a warm scene beside the Sea of Galilee"
+          placeholder="una escena cálida junto al Mar de Galilea"
         />
       </label>
 
       <label className="ng-field" htmlFor={`ng-${side}-model`}>
-        <span>Painter</span>
+        <span>Pintor</span>
         <select
           id={`ng-${side}-model`}
           value={model}
@@ -530,12 +531,12 @@ function ImageGenerator({
           checked={houseStyle}
           onChange={(event) => setHouseStyle(event.target.checked)}
         />
-        <span>Use the Burrow house style</span>
+        <span>Usar el estilo de La Madriguera</span>
       </label>
 
       {phase === 'preview' && mediaId ? (
         <div className="ng-preview">
-          <img src={`/api/media/${mediaId}`} alt="Generated illustration preview" />
+          <img src={`/api/media/${mediaId}`} alt="Vista previa de la ilustración generada" />
           <div className="ng-actions">
             <button
               type="button"
@@ -546,10 +547,10 @@ function ImageGenerator({
                 setPhase('idle');
               }}
             >
-              Use it
+              Usarla
             </button>
             <button type="button" className="pill" onClick={() => void paint()}>
-              Paint again
+              Pintar de nuevo
             </button>
           </div>
         </div>

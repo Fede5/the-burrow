@@ -142,37 +142,37 @@ describe('ISC-69 · verse order, the screen (P8b)', () => {
       await s.settle();
       expect(rows(s.html())).toEqual(['1 Psalm 1:1', '2 Psalm 23:1', '3 John 3:16', '4 Romans 8:28', '5 Micah 6:8', '6 Isaiah 40:31']);
       const text = textOf(s.html());
-      expect(text).toContain('6 verses · 20 cards · 4 days at 6 a day');
-      expect(text).toContain('Psalm 1:1 Next new cards 4 cards · day 1');
-      expect(text).toContain('Psalm 23:1 4 cards · days 1–2');
-      expect(text).toContain('Isaiah 40:31 Waiting for a parent 0 cards');
+      expect(text).toContain('6 versículos · 20 tarjetas · 4 días a 6 por día');
+      expect(text).toContain('Psalm 1:1 Próximas tarjetas nuevas 4 tarjetas · día 1');
+      expect(text).toContain('Psalm 23:1 4 tarjetas · días 1–2');
+      expect(text).toContain('Isaiah 40:31 Esperando a un padre 0 tarjetas');
 
-      await s.press('Move John 3:16 to front');
+      await s.press('Mover John 3:16 al principio');
       expect(h.sent.filter((x) => x.method === 'PATCH')).toMatchObject([
         { path: '/api/m/scriptorium/study/decks/family-verses/order', body: { verse_id: h.verses[2]!.verseId, to: 0 }, status: 200 },
       ]);
       expect(rows(s.html()).slice(0, 3)).toEqual(['1 John 3:16', '2 Psalm 1:1', '3 Psalm 23:1']);
-      expect(textOf(s.html())).toContain("John 3:16 moved to 1. Everyone's next new cards come from it. Undo");
+      expect(textOf(s.html())).toContain("John 3:16 se movió a la posición 1. Las próximas tarjetas nuevas de todos salen de ahí. Deshacer");
       expect(listVerses(h.db, h.deckId).map((v) => v.reference).slice(0, 3)).toEqual(['John 3:16', 'Psalm 1:1', 'Psalm 23:1']);
 
-      await s.press('Undo');
+      await s.press('Deshacer');
       expect(rows(s.html()).slice(0, 3)).toEqual(['1 Psalm 1:1', '2 Psalm 23:1', '3 John 3:16']);
-      expect(textOf(s.html())).toContain('Move undone.');
-      expect(controlsOf(s.html())).not.toContain('button:Undo');
+      expect(textOf(s.html())).toContain('Cambio deshecho.');
+      expect(controlsOf(s.html())).not.toContain('button:Deshacer');
 
-      await s.press('Move Micah 6:8 up');
-      await s.press('Move Psalm 1:1 down');
+      await s.press('Subir Micah 6:8');
+      await s.press('Bajar Psalm 1:1');
       expect(rows(s.html()).slice(0, 5)).toEqual(['1 Psalm 23:1', '2 Psalm 1:1', '3 John 3:16', '4 Micah 6:8', '5 Romans 8:28']);
       // The first verse cannot go up, the last cannot go down.
-      await expect(s.press('Move Psalm 23:1 up')).rejects.toThrow('disabled');
-      await expect(s.press('Move Isaiah 40:31 down')).rejects.toThrow('disabled');
+      await expect(s.press('Subir Psalm 23:1')).rejects.toThrow('disabled');
+      await expect(s.press('Bajar Isaiah 40:31')).rejects.toThrow('disabled');
 
-      await s.press('Reposition Romans 8:28');
+      await s.press('Reubicar Romans 8:28');
       expect(s.html()).toContain('value="5"');
       await s.type('vo-place', '2');
-      await s.press('OK');
+      await s.press('Aceptar');
       expect(rows(s.html()).slice(0, 3)).toEqual(['1 Psalm 23:1', '2 Romans 8:28', '3 Psalm 1:1']);
-      expect(textOf(s.html())).toContain('Romans 8:28 repositioned to 2.');
+      expect(textOf(s.html())).toContain('Romans 8:28 se reubicó a la posición 2.');
       // Every move is one record row naming the parent; the order holds after reload.
       expect(listVerses(h.db, h.deckId).map((v) => v.reference)).toEqual(['Psalm 23:1', 'Romans 8:28', 'Psalm 1:1', 'John 3:16', 'Micah 6:8', 'Isaiah 40:31']);
       expect(h.db.query<{ n: number }, []>("SELECT COUNT(*) AS n FROM scriptorium_actions WHERE kind = 'order'").get()!.n).toBe(5);
@@ -187,8 +187,8 @@ describe('ISC-69 · verse order, the screen (P8b)', () => {
     try {
       const s = screen(() => VerseOrder({ slug: 'family-verses', go: () => {} }));
       await s.settle();
-      expect(textOf(s.html())).toBe('Decks Family Verses Verse order Only Daddy or Mommy can change the verse order. You meet new verses in the order they set, at your daily number.');
-      expect(controlsOf(s.html())).toEqual(['a:Decks']);
+      expect(textOf(s.html())).toBe('Mazos Family Verses Orden de los versículos Solo Papá o Mamá pueden cambiar el orden de los versículos. Conocés los versículos nuevos en el orden que ellos fijan, según tu número diario.');
+      expect(controlsOf(s.html())).toEqual(['a:Mazos']);
     } finally {
       h.restore();
     }

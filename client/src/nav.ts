@@ -12,9 +12,9 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'scripture', title: 'Scripture & memory', hrefs: ['/remembrall'] },
-  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings'] },
-  { id: 'together', title: 'Together', hrefs: ['/owlery', '/pensieve', '/family'] },
+  { id: 'scripture', title: 'Escritura y memoria', hrefs: ['/remembrall'] },
+  { id: 'house', title: 'La casa', hrefs: ['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings'] },
+  { id: 'together', title: 'Juntos', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
 /** The Keeper's door hangs at the foot, apart from the family's places. */
@@ -63,7 +63,7 @@ export function navIcon(href: string): IconName {
 
 /** Home is called Today everywhere the family reads it. */
 export function navLabel(item: Pick<NavItem, 'href' | 'label'>): string {
-  return item.href === '/' ? 'Today' : item.label;
+  return item.href === '/' ? 'Hoy' : item.label;
 }
 
 /**
@@ -73,8 +73,8 @@ export const MOBILE_PINNED_HREFS = ['/', '/remembrall', '/tasks', '/owlery'] as 
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
-  '/': 'Today',
+  '/': 'Hoy',
   '/remembrall': 'Anki',
-  '/tasks': 'Tasks',
-  '/owlery': 'Letters',
+  '/tasks': 'Tareas',
+  '/owlery': 'Cartas',
 };

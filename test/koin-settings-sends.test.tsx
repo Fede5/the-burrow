@@ -91,14 +91,14 @@ describe('a re-read that fails after the page has loaded stops the page (digest 
     on('PUT /api/m/tasks/koin/pay/t1', { kind: 'json', value: { id: 't1', pays: 3 } });
     const page = await mount(PaySection);
     try {
-      expect(page.button('Pay more for Water the made-up fern')).not.toBeNull();
-      await page.tap('Pay more for Water the made-up fern');
+      expect(page.button('Pagar más por Water the made-up fern')).not.toBeNull();
+      await page.tap('Pagar más por Water the made-up fern');
       expect(sent.filter((s) => s.method === 'PUT').map((s) => s.body)).toEqual([{ koin: 3 }]);
       // The re-read failed: no control is left to send the next change from the old 2.
-      expect(page.button('Pay more for Water the made-up fern')).toBeNull();
+      expect(page.button('Pagar más por Water the made-up fern')).toBeNull();
       expect(page.text()).toContain('The house is busy.');
-      expect(page.text()).toContain('Go back and open it again');
-      expect(page.text()).toContain('Water the made-up fern pays 3 Koin from the next tick.');
+      expect(page.text()).toContain('Volvé y abrila de nuevo');
+      expect(page.text()).toContain('Water the made-up fern paga 3 Koin desde la próxima tilde.');
     } finally {
       await page.done();
     }
@@ -111,16 +111,16 @@ describe('one change at a time on what jobs pay (digest #54)', () => {
     on('PUT /api/m/tasks/koin/pay/t1', { kind: 'hold' });
     const page = await mount(PaySection);
     try {
-      await page.tap('Pay more for Water the made-up fern');
-      expect(page.disabled('Pay more for Water the made-up fern')).toBe(true);
-      expect(page.disabled('Pay more for Feed the made-up goldfish')).toBe(true);
+      await page.tap('Pagar más por Water the made-up fern');
+      expect(page.disabled('Pagar más por Water the made-up fern')).toBe(true);
+      expect(page.disabled('Pagar más por Feed the made-up goldfish')).toBe(true);
       // A tap that lands anyway (the screen not yet drawn) sends nothing and frees nothing.
-      await page.tap('Pay more for Feed the made-up goldfish');
-      expect(page.disabled('Pay more for Water the made-up fern')).toBe(true);
+      await page.tap('Pagar más por Feed the made-up goldfish');
+      expect(page.disabled('Pagar más por Water the made-up fern')).toBe(true);
       expect(sent.filter((s) => s.method === 'PUT').map((s) => s.url)).toEqual(['/api/m/tasks/koin/pay/t1']);
       await page.release({ id: 't1', pays: 3 });
-      expect(page.disabled('Pay more for Water the made-up fern')).toBe(false);
-      expect(page.disabled('Pay more for Feed the made-up goldfish')).toBe(false);
+      expect(page.disabled('Pagar más por Water the made-up fern')).toBe(false);
+      expect(page.disabled('Pagar más por Feed the made-up goldfish')).toBe(false);
     } finally {
       await page.done();
     }
@@ -139,19 +139,19 @@ describe('a hand entry keeps its key until something about it changes (digest #5
       const change = reactProps(dom.container.querySelectorAll('input').find((i) => reactProps(i).type === 'text')!);
       const { act } = await import('react');
       await act(async () => { change.onChange({ currentTarget: { value: 'Helped a made-up neighbour' } }); });
-      await page.tap('Give Alma 5');
-      expect(page.text()).toContain('not sure');
+      await page.tap('Darle 5 a Alma');
+      expect(page.text()).toContain('no está segura');
       // The parent taps what is already picked, then sends again after the lost answer.
       await page.tap('u-alma');
       await page.tap('5');
-      await page.tap('Give');
-      await page.tap('Give Alma 5');
+      await page.tap('Dar');
+      await page.tap('Darle 5 a Alma');
       const keys = sent.filter((s) => s.method === 'POST').map((s) => s.body.request_key);
       expect(keys).toHaveLength(2);
       expect(keys[1]).toBe(keys[0]);
       // A real change is a new entry with a new key.
       await page.tap('10');
-      await page.tap('Give Alma 10');
+      await page.tap('Darle 10 a Alma');
       const after = sent.filter((s) => s.method === 'POST').map((s) => s.body.request_key);
       expect(after).toHaveLength(3);
       expect(after[2]).not.toBe(after[0]);
@@ -170,18 +170,18 @@ describe('a hand entry keeps its key until something about it changes (digest #5
       const change = reactProps(dom.container.querySelectorAll('input').find((i) => reactProps(i).type === 'text')!);
       const { act } = await import('react');
       await act(async () => { change.onChange({ currentTarget: { value: 'Made-up kindness' } }); });
-      await page.tap('Give Alma 5');
-      expect(page.disabled('Give')).toBe(true);
-      expect(page.disabled('Take')).toBe(true);
+      await page.tap('Darle 5 a Alma');
+      expect(page.disabled('Dar')).toBe(true);
+      expect(page.disabled('Sacar')).toBe(true);
       expect(page.disabled('10')).toBe(true);
       // Even a tap landing on another girl or direction while saving changes nothing and keeps the retry key.
       await page.tap('u-cora');
-      await page.tap('Take');
+      await page.tap('Sacar');
       await page.tap('10');
       const next = held.shift()!;
       next.reject(new TypeError('network dropped'));
       await act(async () => { for (let i = 0; i < 6; i += 1) await Bun.sleep(1); });
-      await page.tap('Give Alma 5');
+      await page.tap('Darle 5 a Alma');
       const posts = sent.filter((s) => s.method === 'POST');
       expect(posts).toHaveLength(2);
       expect(posts[1]!.body).toEqual(posts[0]!.body);
@@ -212,7 +212,7 @@ describe('ShopSection reloads the live price list after ambiguous create failure
     on('POST /api/m/tasks/koin/items', { kind: 'lost' });
     const page = await mount(ShopSection);
     try {
-      await page.tap('Add a thing');
+      await page.tap('Agregar algo');
       const reactProps = (el: TinyElement) => Object.entries(el).find(([key]) => key.startsWith('__reactProps$'))![1] as { type?: string; onChange: (e: unknown) => void };
       const inputs = dom.container.querySelectorAll('input');
       const { act } = await import('react');
@@ -222,11 +222,11 @@ describe('ShopSection reloads the live price list after ambiguous create failure
       });
       const picBtn = dom.container.querySelectorAll('button').find((b) => (b.getAttribute('class') ?? '').includes('koin-picture') && !!b.querySelector('[data-picture="popcorn"]'))!;
       await act(async () => { (Object.entries(picBtn).find(([k]) => k.startsWith('__reactProps$'))![1] as { onClick: () => void }).onClick(); });
-      await page.tap('Put it in the shop');
-      expect(page.text()).toContain('not sure');
+      await page.tap('Poner en la tienda');
+      expect(page.text()).toContain('no está segura');
       const readsBeforeBack = sent.filter((s) => s.method === 'GET' && s.url === FAMILY_PATH).length;
       expect(readsBeforeBack).toBe(2);
-      await page.tap('Back to the price list');
+      await page.tap('Volver a la lista de precios');
       const readsAfterBack = sent.filter((s) => s.method === 'GET' && s.url === FAMILY_PATH).length;
       expect(readsAfterBack).toBe(3);
       expect(page.text()).toContain('A made-up popcorn night');

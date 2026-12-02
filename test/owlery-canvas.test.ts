@@ -184,7 +184,7 @@ describe('owlery positioned text boxes', () => {
     expect(source).toContain('event.target !== event.currentTarget');
     expect(source).toContain('autoFocus={focusedTextBoxId === box.id}');
     expect(source).toContain('positionedTextAcceptsGrowth(');
-    expect(source).toContain('setNotice(\'The parchment is full — this letter is ready to fly.\')');
+    expect(source).toContain('setNotice(\'El pergamino está lleno — esta carta está lista para volar.\')');
     expect(source).not.toContain('className="ow-letter-text"');
     expect(canvasCss).toContain('.ow-positioned-text');
     expect(canvasCss).toContain('width: 70%;');
@@ -210,12 +210,12 @@ describe('owlery voice controls', () => {
 
     expect(html).toContain('class="ow-voice-recording"');
     expect(html).toContain('class="ow-tool ow-voice-finish"');
-    expect(html).toContain('⏹ Finish');
+    expect(html).toContain('⏹ Terminar');
     expect(html).toContain('0:50');
-    expect(html).toContain('0:10 left');
-    expect(html).toContain('✕ Discard');
+    expect(html).toContain('faltan 0:10');
+    expect(html).toContain('✕ Descartar');
     expect(html).not.toContain('aria-pressed');
-    expect(html).not.toContain('🎙 Voice');
+    expect(html).not.toContain('🎙 Voz');
   });
 
   test('a finished draft voice is a playable attachment with a visible remove control', () => {
@@ -229,12 +229,12 @@ describe('owlery voice controls', () => {
       }),
     );
 
-    expect(html).toContain('Your voice rides along · 0:08');
+    expect(html).toContain('Tu voz viaja con la carta · 0:08');
     expect(html).toContain('<audio');
     expect(html).toContain('controls=""');
-    expect(html).toContain('aria-label="Play your recorded voice"');
+    expect(html).toContain('aria-label="Reproducir tu voz grabada"');
     expect(html).toContain('src="/api/media/voice-finished"');
-    expect(html).toContain('<button class="ow-voice-remove" type="button" disabled="">✕ Remove voice</button>');
+    expect(html).toContain('<button class="ow-voice-remove" type="button" disabled="">✕ Quitar la voz</button>');
   });
 
   test('finish, discard, cap, and remove share stopRecording without touching letter content', () => {
@@ -249,7 +249,7 @@ describe('owlery voice controls', () => {
     expect(source).toContain('onClick={() => stopRecording(true)}');
     expect(source).toContain('onRemove={() => stopRecording(true)}');
     expect(source).toContain('setTimeout(() => stopRecording(false), 60_000)');
-    expect(source).toContain("recording ? 'Finish your recording first'");
+    expect(source).toContain("recording ? 'Primero terminá tu grabación'");
     expect(source.match(/sessionRef\.current/g)).toHaveLength(8);
     for (const contentSetter of [
       'setAudience',
@@ -540,8 +540,8 @@ describe('owlery draggable parchment', () => {
     expect(source).toContain('setTextBoxes((current) =>');
     expect(canvasCss).toContain('touch-action: none;');
     expect(canvasCss).toContain('min-width: 44px;');
-    expect(source).toContain('aria-label={`Move ${stamp.g} stamp`}');
-    expect(source).toContain('aria-label={`Remove ${stamp.g} stamp`}');
+    expect(source).toContain('aria-label={`Mover el sello ${stamp.g}`}');
+    expect(source).toContain('aria-label={`Quitar el sello ${stamp.g}`}');
     const stampShellRule = canvasCss.match(/\.ow-positioned-stamp-shell\s*\{([^}]*)\}/)?.[1] ?? '';
     const positionedStampRule = canvasCss.match(/\.ow-positioned-stamp\s*\{([^}]*)\}/)?.[1] ?? '';
     const stampMoveRule = canvasCss.match(/\.ow-stamp-drag-handle\s*\{([^}]*)\}/)?.[1] ?? '';

@@ -17,8 +17,8 @@ import { goTo, REMEMBRALL_PATHS } from './paths.ts';
 /** A day with Again at 30% or more is marked ▲ (the approved parents' page). */
 export const HARD_SHARE = 0.3;
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 function parts(day: string) {
   const d = new Date(`${day}T12:00:00Z`);
@@ -33,13 +33,13 @@ const hard = (d: StudyFamilyDay) => d.cards > 0 && (d.again_share ?? 0) >= HARD_
 
 /** Anki's Today line for one day (its Statistics window's words). */
 export function AnkiDayLine({ day, today }: { day: StudyFamilyDay; today: boolean }) {
-  const when = today ? 'today' : `on ${dayName(day.day)}`;
-  if (day.cards === 0) return <>{today ? 'No cards have been studied today.' : `No cards were studied ${when}.`}</>;
+  const when = today ? 'hoy' : `el ${dayName(day.day)}`;
+  if (day.cards === 0) return <>{today ? 'Hoy no se estudió ninguna tarjeta.' : `No se estudió ninguna tarjeta ${when}.`}</>;
   return (
     <>
-      Studied <b>{day.cards}</b> cards in <b>{day.minutes.toFixed(1)}</b> minutes {when} ({(day.ms / 1000 / day.cards).toFixed(1)}s/card).
+      Se estudiaron <b>{day.cards}</b> tarjetas en <b>{day.minutes.toFixed(1)}</b> minutos {when} ({(day.ms / 1000 / day.cards).toFixed(1)} s/tarjeta).
       <br />
-      Again count: <b>{day.again}</b> ({((day.again_share ?? 0) * 100).toFixed(2)}%).
+      Veces que fue Otra vez: <b>{day.again}</b> ({((day.again_share ?? 0) * 100).toFixed(2)}%).
     </>
   );
 }
@@ -76,18 +76,18 @@ function Week({ girl, days, from, to, title, picked, onPick }: { girl: Girl; day
   return (
     <div>
       <p className="fam-week-sum">
-        <b>{title}</b>: <span className="nw">{studied.length} of {span.length} days</span> · <span className="nw">{cards} cards</span> ·{' '}
-        <span className="nw">{minutes} min</span> · <span className="nw">Again {cards ? Math.round((100 * again) / cards) : 0}%</span>
+        <b>{title}</b>: <span className="nw">{studied.length} de {span.length} días</span> · <span className="nw">{cards} tarjetas</span> ·{' '}
+        <span className="nw">{minutes} min</span> · <span className="nw">Otra vez {cards ? Math.round((100 * again) / cards) : 0}%</span>
       </p>
-      <ol className="fam-strip" aria-label={`${dayName(days[from]!)} to ${dayName(days[to]!)}`}>
+      <ol className="fam-strip" aria-label={`${dayName(days[from]!)} a ${dayName(days[to]!)}`}>
         {span.map((d, k) => {
           const i = from + k;
           const p = parts(d.day);
-          const word = i === last ? 'Today' : p.weekday;
+          const word = i === last ? 'Hoy' : p.weekday;
           const off = d.cards === 0;
           const label = off
-            ? `${dayName(d.day)}: ${i === last ? 'not studied yet' : 'no study'}`
-            : `${dayName(d.day)}: ${d.cards} cards, ${Math.round(d.minutes)} minutes, Again ${percent(d)}%${hard(d) ? ', a hard day' : ''}`;
+            ? `${dayName(d.day)}: ${i === last ? 'todavía sin estudiar' : 'sin estudio'}`
+            : `${dayName(d.day)}: ${d.cards} tarjetas, ${Math.round(d.minutes)} minutos, Otra vez ${percent(d)}%${hard(d) ? ', un día difícil' : ''}`;
           return (
             <li key={d.day}>
               <button className={`fam-day${off ? ' is-off' : ''}`} type="button" aria-pressed={picked === i} aria-label={label} onClick={() => onPick(girl.id, i)}>
@@ -96,7 +96,7 @@ function Week({ girl, days, from, to, title, picked, onPick }: { girl: Girl; day
                 {off ? (
                   <>
                     <span className="dc" aria-hidden="true">—</span>
-                    <span className="dn">{i === last ? 'not yet' : 'none'}</span>
+                    <span className="dn">{i === last ? 'todavía no' : 'nada'}</span>
                   </>
                 ) : (
                   <>
@@ -125,8 +125,8 @@ function ChangeForm({ girl, changing, onValue, onSave, onCancel }: { girl: Girl;
         if (!bad) onSave();
       }}
     >
-      <h3 className="fam-change-title">{girl.name} · New cards/day</h3>
-      <p className="fam-change-intro">Only {girl.name}'s day changes. Leave a box blank for the deck's number.</p>
+      <h3 className="fam-change-title">{girl.name} · Tarjetas nuevas/día</h3>
+      <p className="fam-change-intro">Solo cambia el día de {girl.name}. Dejá un casillero en blanco para usar el número del mazo.</p>
       {girl.decks.map((d) => {
         const id = `fam-n-${girl.id}-${d.slug}`;
         const raw = changing.values[d.slug] ?? '';
@@ -147,15 +147,15 @@ function ChangeForm({ girl, changing, onValue, onSave, onCancel }: { girl: Girl;
               onChange={(e) => onValue(d.slug, e.target.value)}
             />
             <p className="meta ak-field-note">
-              {wrong ? 'Needs a whole number, 0 or more' : d.own_new_per_day === null ? `Now the deck's number: ${d.new_per_day} a day` : `Now theirs: ${d.own_new_per_day} a day`}
+              {wrong ? 'Necesita un número entero, 0 o más' : d.own_new_per_day === null ? `Ahora el del mazo: ${d.new_per_day} por día` : `Ahora el suyo: ${d.own_new_per_day} por día`}
             </p>
           </div>
         );
       })}
       {changing.error && <p className="ak-create-error" role="alert">{changing.error}</p>}
       <div className="ak-form-foot">
-        <button className="ak-btn" type="button" onClick={onCancel} disabled={changing.sending}>Cancel</button>
-        <button className="ak-btn primary" type="submit" disabled={changing.sending || bad}>Save</button>
+        <button className="ak-btn" type="button" onClick={onCancel} disabled={changing.sending}>Cancelar</button>
+        <button className="ak-btn primary" type="submit" disabled={changing.sending || bad}>Guardar</button>
       </div>
     </form>
   );
@@ -167,17 +167,17 @@ export function FamilyView(p: FamilyViewProps) {
   const last = family.days.length - 1;
   const decks = REMEMBRALL_PATHS.decks();
   return (
-    <section className="ak-page fam" aria-label="Stats">
+    <section className="ak-page fam" aria-label="Estadísticas">
       <div className="ak-page-head">
-        <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Decks</a>
-        <h1 className="ak-page-title">Stats</h1>
-        <p className="ak-ground-meta">Family: the last {family.days.length} days, {dayName(family.days[0]!)} to today. Each kid, all their decks, only the answers they gave themselves.</p>
+        <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Mazos</a>
+        <h1 className="ak-page-title">Estadísticas</h1>
+        <p className="ak-ground-meta">Familia: los últimos {family.days.length} días, de {dayName(family.days[0]!)} a hoy. Cada chico, todos sus mazos, solo las respuestas que dieron ellos mismos.</p>
         <ul className="fam-key">
-          <li>Each day shows <b>cards</b> answered (the big number), <b>m</b> minutes and <b>%</b> of answers that were Again.</li>
-          <li><b>▲</b> a day with Again at 30% or more. <b>none</b>: no study that day. Tap a day for Anki's line.</li>
+          <li>Cada día muestra las <b>tarjetas</b> respondidas (el número grande), los <b>m</b> minutos y el <b>%</b> de respuestas que fueron Otra vez.</li>
+          <li><b>▲</b> un día con Otra vez en 30% o más. <b>nada</b>: sin estudio ese día. Tocá un día para ver la línea de Anki.</li>
         </ul>
       </div>
-      {family.girls.length === 0 && <p className="ak-ground-meta">No kid studies a deck yet.</p>}
+      {family.girls.length === 0 && <p className="ak-ground-meta">Todavía ningún chico estudia un mazo.</p>}
       <div className="fam-girls">
         {family.girls.map((girl) => {
           const picked = p.picked[girl.id] ?? last;
@@ -189,29 +189,29 @@ export function FamilyView(p: FamilyViewProps) {
                 <span className="fam-girl-decks">{girl.decks.map((d) => d.name).join(', ')}</span>
               </div>
               <div className="fam-weeks">
-                <Week girl={girl} days={family.days} from={Math.max(0, last - 6)} to={last} title="This week" picked={picked} onPick={p.onPick} />
-                {last >= 7 && <Week girl={girl} days={family.days} from={0} to={last - 7} title="Last week" picked={picked} onPick={p.onPick} />}
+                <Week girl={girl} days={family.days} from={Math.max(0, last - 6)} to={last} title="Esta semana" picked={picked} onPick={p.onPick} />
+                {last >= 7 && <Week girl={girl} days={family.days} from={0} to={last - 7} title="La semana pasada" picked={picked} onPick={p.onPick} />}
               </div>
               <p className="fam-detail" aria-live="polite">
-                <b>{picked === last ? 'Today' : dayName(day.day)}</b>
+                <b>{picked === last ? 'Hoy' : dayName(day.day)}</b>
                 <br />
                 <AnkiDayLine day={day} today={picked === last} />
               </p>
               {girl.decks.length > 0 && (
                 <div className="fam-pace">
                   <p>
-                    New cards/day:{' '}
+                    Tarjetas nuevas/día:{' '}
                     {girl.decks.map((d, i) => (
                       <span key={d.slug}>
                         {i > 0 && ' · '}
                         {d.name} <b>{d.new_per_day}</b>
-                        {d.own_new_per_day !== null && ' (theirs)'}
+                        {d.own_new_per_day !== null && ' (propio)'}
                       </span>
                     ))}
                   </p>
                   {p.changing?.girl !== girl.id && (
-                    <button className="ak-link" type="button" aria-label={`Change ${girl.name}'s new cards a day`} onClick={() => p.onChange(girl)}>
-                      Change their new cards a day
+                    <button className="ak-link" type="button" aria-label={`Cambiar las tarjetas nuevas por día de ${girl.name}`} onClick={() => p.onChange(girl)}>
+                      Cambiar sus tarjetas nuevas por día
                     </button>
                   )}
                 </div>
@@ -221,7 +221,7 @@ export function FamilyView(p: FamilyViewProps) {
           );
         })}
       </div>
-      <p className="ak-ground-meta fam-foot">Answers a parent or an agent gave on a child's cards are never counted here. Only parents can open this page.</p>
+      <p className="ak-ground-meta fam-foot">Las respuestas que dio un padre o un agente en las tarjetas de un chico nunca se cuentan acá. Solo los padres pueden abrir esta página.</p>
     </section>
   );
 }
@@ -229,11 +229,11 @@ export function FamilyView(p: FamilyViewProps) {
 function Refusal({ go }: { go: (to: string) => void }) {
   const decks = REMEMBRALL_PATHS.decks();
   return (
-    <section className="ak-page" aria-label="Stats">
+    <section className="ak-page" aria-label="Estadísticas">
       <section className="card ak-refuse">
-        <p className="ak-refuse-line">This page is for Daddy and Mommy.</p>
-        <p className="meta">Your own decks are on the deck list.</p>
-        <a className="ak-btn" href={decks} onClick={goTo(go, decks)}>Back to my decks</a>
+        <p className="ak-refuse-line">Esta página es para Papá y Mamá.</p>
+        <p className="meta">Tus propios mazos están en la lista de mazos.</p>
+        <a className="ak-btn" href={decks} onClick={goTo(go, decks)}>Volver a mis mazos</a>
       </section>
     </section>
   );
@@ -284,21 +284,21 @@ export function FamilyStats({ me, go }: { me: Person; go: (to: string) => void }
       await load();
       if (live.current) setChanging(null);
     } catch {
-      if (live.current) setChanging({ ...changing, sending: false, error: 'Not saved: that did not reach the Burrow. Try again.' });
+      if (live.current) setChanging({ ...changing, sending: false, error: 'Sin guardar: no llegó a la Madriguera. Probá de nuevo.' });
     }
   }
 
   if (!parent) return <Refusal go={go} />;
   if (!family) {
     return (
-      <section className="ak-page" aria-label="Stats">
+      <section className="ak-page" aria-label="Estadísticas">
         {loadFailed ? (
           <p className="ak-failed" role="alert">
-            The parents' page did not load.{' '}
-            <button className="ak-link" type="button" onClick={() => void load()}>Try again</button>
+            No se cargó la página de los padres.{' '}
+            <button className="ak-link" type="button" onClick={() => void load()}>Intentá de nuevo</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the parents' page</p>
+          <p className="ak-loading" role="status">Abriendo la página de los padres</p>
         )}
       </section>
     );

@@ -286,14 +286,14 @@ describe('sign-in screen', () => {
         autoCapitalize: 'none',
         autoCorrect: 'off',
         spellCheck: false,
-        placeholder: 'first.last',
+        placeholder: 'nombre.apellido',
       },
       password: {
         type: 'password',
         name: 'password',
         autoComplete: 'current-password',
       },
-      submitText: 'Come in',
+      submitText: 'Entrar',
     });
   });
 

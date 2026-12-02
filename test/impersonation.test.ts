@@ -794,9 +794,9 @@ describe('impersonation client', () => {
 
     expect(html.length, 'banner render corpus is non-empty').toBeGreaterThan(0);
     expect(html).toContain('role="status"');
-    expect(html).toContain('You&#x27;re seeing the Burrow as');
+    expect(html).toContain('Estás viendo La Madriguera como');
     expect(html).toContain('<b>Nora</b>');
-    expect(html).toContain('Back to yourself');
+    expect(html).toContain('Volver a vos');
     expect(html).toMatch(/<button[^>]*type="button"/);
     expect(html).toContain('min-height:44px');
   });
@@ -869,7 +869,7 @@ describe('impersonation client', () => {
     );
     expect(enabledNonAdminButton.length, 'enabled non-admin button corpus is non-empty').toBeGreaterThan(0);
     expect(enabledNonAdminButton).toContain('onClick={() => void seeBurrowAs(editingPerson)}');
-    expect(enabledNonAdminButton).toContain('See the Burrow as {editingPerson.name}');
+    expect(enabledNonAdminButton).toContain('Ver la Madriguera como {editingPerson.name}');
     expect(enabledNonAdminButton).toContain('style={{ minHeight: 44 }}');
     expect(enabledNonAdminButton).toContain('disabled={pending}');
   });

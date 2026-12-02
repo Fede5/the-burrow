@@ -12,13 +12,13 @@ export function TasksTodayCard({initial,deskHead=false,phoneTitle,hideZones=null
   return <div className="tasks-phone">
     {problem?<p ref={el=>placeNotice(el)} className="tasks-message page-notice" role="alert">{problem}</p>:null}
     <p className="tasks-message" role="status">{voice}</p>
-    {today?<TasksListView today={hideZones?withoutZoneItems(today,hideZones):today} actions={{saving,onMark:mark,onHear:hear}} deskHead={deskHead} phoneTitle={phoneTitle}/>:<p role="status">Opening your list…</p>}
+    {today?<TasksListView today={hideZones?withoutZoneItems(today,hideZones):today} actions={{saving,onMark:mark,onHear:hear}} deskHead={deskHead} phoneTitle={phoneTitle}/>:<p role="status">Abriendo tu lista…</p>}
   </div>;
 }
 export function Tasks({me,go}:{me:Person;go:(href:string)=>void}) {
   return <div className="tasks-page">
-    <DeskMasthead heading="Yours today" title="Tasks" sub="Yours today"/>
-    {me.role==='admin'?<nav className="tasks-bar"><button className="btn btn-quiet" onClick={()=>go('/tasks/family')}>Family lists</button></nav>:null}
+    <DeskMasthead heading="Lo tuyo de hoy" title="Tareas" sub="Lo tuyo de hoy"/>
+    {me.role==='admin'?<nav className="tasks-bar"><button className="btn btn-quiet" onClick={()=>go('/tasks/family')}>Listas de la familia</button></nav>:null}
     <TasksTodayCard key={me.id} deskHead/>
   </div>;
 }

@@ -39,7 +39,7 @@ export function PensieveHomeRow({
               </span>
             ))}
             {model.more > 0 ? (
-              <span className="pv-strip-more">+{model.more}<br />more</span>
+              <span className="pv-strip-more">+{model.more}<br />más</span>
             ) : null}
           </span>
           <span className="pv-hmeta">{model.meta}</span>

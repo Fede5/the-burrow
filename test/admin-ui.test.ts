@@ -48,7 +48,7 @@ describe('keeper desk client policy', () => {
     expect(visibleScopeOptions(options)).toEqual(options.slice(0, 2));
     expect(labelsForScopes(['memory:write', 'gone:read'], options)).toEqual([
       'The Remembrall — write',
-      'retired scope',
+      'permiso retirado',
     ]);
   });
 
@@ -99,17 +99,17 @@ describe('keeper desk client policy', () => {
       onStandingChange: () => undefined,
     }));
 
-    expect(html).toContain('Rooms this guest can enter');
+    expect(html).toContain('Ambientes a los que puede entrar este invitado');
     expect(html).toContain('The Remembrall');
     expect(html).toContain("Marauder&#x27;s Map");
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toMatch(/<input(?=[^>]*value="map")(?=[^>]*checked="")[^>]*>/);
-    expect(html).toContain('Disable this guest');
+    expect(html).toContain('Deshabilitar a este invitado');
   });
 
   test('guest creation, one-time reveal, and family separation stay explicit', () => {
-    expect(adminSource).toContain('Guests');
-    expect(adminSource).toContain('Add a guest');
+    expect(adminSource).toContain('Invitados');
+    expect(adminSource).toContain('Agregar un invitado');
     expect(adminSource).toContain("role: 'guest'");
     expect(adminSource).toContain("glyph: '🕯'");
     expect(adminSource).toContain('guestModuleOptions(scopeOptions)');
@@ -119,7 +119,7 @@ describe('keeper desk client policy', () => {
       /api\.adminCreatePerson\(\{[\s\S]*personDraft\(adding\)[\s\S]*setSecretFlow\(\{[\s\S]*step: 'revealed'/,
     );
     expect(adminSource).toContain("step: 'revealed'");
-    expect(adminSource).toContain("Once this panel closes, The Burrow cannot show it again.");
+    expect(adminSource).toContain('Cuando se cierre este panel, La Madriguera no la puede mostrar de nuevo.');
   });
 
   test('guest types, mutations, Home tolerance, and the admin render gate are wired', () => {
@@ -153,16 +153,16 @@ describe('keeper desk client policy', () => {
     expect(new Set(copy).size).toBe(5);
     expect(copy.every((line) => line.includes('Nora'))).toBe(true);
     expect(copy[0]).toContain('Family Verses');
-    expect(copy[0]).toContain('review history stays');
-    expect(copy[4]).toContain('every due date stays');
+    expect(copy[0]).toContain('historial de repasos se mantiene');
+    expect(copy[4]).toContain('cada fecha de vencimiento queda donde está');
   });
 
   test('session ages stay readable at the minute, hour and day scales', () => {
     const at = Date.parse('2026-07-27T12:00:00.000Z');
-    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('just now');
-    expect(ageSince('2026-07-27T11:55:00.000Z', at)).toBe('5 minutes');
-    expect(ageSince('2026-07-27T09:00:00.000Z', at)).toBe('3 hours');
-    expect(ageSince('2026-07-24T12:00:00.000Z', at)).toBe('3 days');
+    expect(ageSince('2026-07-27T11:59:40.000Z', at)).toBe('recién');
+    expect(ageSince('2026-07-27T11:55:00.000Z', at)).toBe('5 minutos');
+    expect(ageSince('2026-07-27T09:00:00.000Z', at)).toBe('3 horas');
+    expect(ageSince('2026-07-24T12:00:00.000Z', at)).toBe('3 días');
   });
 
   test('a new person gets an editable lowercase first-word username suggestion', () => {
@@ -183,7 +183,7 @@ describe('keeper desk client policy', () => {
   test('create and edit expose usernames while every sign-in control is password-only', () => {
     expect(adminSource.length).toBeGreaterThan(1_000);
     expect(apiSource.length).toBeGreaterThan(1_000);
-    expect(adminSource).toContain('<Field label="Username">');
+    expect(adminSource).toContain('<Field label="Usuario">');
     expect(adminSource).toContain("onChange('username', event.currentTarget.value)");
     expect(adminSource).toContain('username: person.username');
     expect(adminSource).toContain('username: form.username');
@@ -207,9 +207,9 @@ describe('keeper desk client policy', () => {
 
     expect(adminSource.match(/minLength=\{8\}/g)).toHaveLength(2);
     expect(adminSource.match(/\.secret\.length < 8/g)).toHaveLength(2);
-    expect(adminSource.match(/at least 8 characters/g)?.length).toBeGreaterThanOrEqual(4);
-    expect(adminSource).toContain('<Field label="First password · at least 8 characters" wide>');
-    expect(adminSource).toContain('<span>New password · at least 8 characters</span>');
+    expect(adminSource.match(/al menos 8 caracteres/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(adminSource).toContain('<Field label="Primera contraseña · al menos 8 caracteres" wide>');
+    expect(adminSource).toContain('<span>Contraseña nueva · al menos 8 caracteres</span>');
 
     expect(adminSource).not.toContain('Signs in with');
     expect(adminSource).not.toContain('auth_kind ===');
@@ -272,17 +272,17 @@ describe('keeper desk client policy', () => {
   });
 
   test("the Remembrall pairs tricky-card policy before the gate, then hands a grown-up the new-verses dial", () => {
-    const leechDial = adminSource.indexOf('When a card becomes tricky');
-    const gateDial = adminSource.indexOf('When the next level appears');
+    const leechDial = adminSource.indexOf('Cuándo una tarjeta se vuelve difícil');
+    const gateDial = adminSource.indexOf('Cuándo aparece el próximo nivel');
     expect(leechDial).toBeGreaterThan(-1);
     expect(gateDial).toBeGreaterThan(leechDial);
-    expect(adminSource).toContain("value={plural(prefs.gate_days, 'day')}");
-    expect(adminSource).toContain('When a card becomes tricky');
+    expect(adminSource).toContain("value={plural(prefs.gate_days, 'día')}");
+    expect(adminSource).toContain('Cuándo una tarjeta se vuelve difícil');
     // Successor to the retired `ladderBlockerDiagnosis(...)` assertion: since
     // tracked issue there are no blockers to diagnose, and what now sits beside the
     // gate is the grown-up's new-verses dial. Same strength — the label, its
     // placement after the gate, the exact patch it sends, and its range.
-    const versesDial = adminSource.indexOf('New verses a day');
+    const versesDial = adminSource.indexOf('Versículos nuevos por día');
     expect(versesDial).toBeGreaterThan(gateDial);
     expect(adminSource).toContain('value={String(prefs.new_verses_per_day)}');
     expect(adminSource).toContain(
@@ -322,15 +322,15 @@ describe('keeper desk client policy', () => {
   test('a climbed rung, the rung she is on, and a rung ahead are three distinct rows', () => {
     expect(ladderRungPresentation({ status: 'done' })).toEqual({
       className: 'ad-ladder-rung-done',
-      status: 'climbed',
+      status: 'superado',
     });
     expect(ladderRungPresentation({ status: 'current' })).toEqual({
       className: 'ad-ladder-rung-current',
-      status: 'current rung',
+      status: 'escalón actual',
     });
     expect(ladderRungPresentation({ status: 'ahead' })).toEqual({
       className: 'ad-ladder-rung-ahead',
-      status: 'not yet',
+      status: 'todavía no',
     });
     expect(adminSource).toContain('ladderRungPresentation(rung)');
     expect(cssSource).toMatch(
@@ -360,15 +360,15 @@ describe('keeper desk client policy', () => {
       LadderRungRow({ rung: { ...base, status: 'current' } }),
     );
     expect(ahead).toContain('class="ad-ladder-rung-ahead"');
-    expect(ahead).toContain('not yet');
-    expect(ahead).not.toContain('climbed');
+    expect(ahead).toContain('todavía no');
+    expect(ahead).not.toContain('superado');
     expect(done).toContain('class="ad-ladder-rung-done"');
-    expect(done).toContain('climbed');
+    expect(done).toContain('superado');
     expect(current).toContain('class="ad-ladder-rung-current"');
-    expect(current).toContain('current rung');
+    expect(current).toContain('escalón actual');
     // The rung's own index IS its level — no separate card level any more.
     for (const html of [ahead, done, current]) {
-      expect(html).toContain('Level 2');
+      expect(html).toContain('Nivel 2');
       expect(html).toContain('Psalm 46:10 blank #2');
     }
   });
@@ -384,7 +384,7 @@ describe('keeper desk client policy', () => {
   });
 
   test('the Keeper names an empty ladder and keeps every new cream-card status readable', () => {
-    expect(adminSource).toContain('No verse passages are on this shelf yet.');
+    expect(adminSource).toContain('Todavía no hay pasajes de versículos en este estante.');
 
     const ladderCss = cssSource.match(/\.ad-ladder-list[\s\S]*?(?=\.ad-bulk-grid)/)?.[0] ?? '';
     const shelfCss = cssSource.match(/\.rm-growing-passages[\s\S]*?(?=\.field\.area)/)?.[0] ?? '';

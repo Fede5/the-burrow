@@ -29,8 +29,8 @@ const ANSWERS: Record<string, unknown> = {
 };
 
 /** The words and fields of the old dials, each a thing the switch takes away. */
-const OLD = ['Guided learning', 'guided-settings', 'Minutes a day', 'Save minutes', 'How often to remember', 'When the next level appears',
-  'New verses a day', 'Passage ladders', 'ad-ladder', 'Level 2 of 5', 'shelf, one at a time'];
+const OLD = ['Aprendizaje guiado', 'guided-settings', 'Minutos por día', 'Guardar minutos', 'Con qué frecuencia recordar', 'Cuándo aparece el próximo nivel',
+  'Versículos nuevos por día', 'Escaleras de pasajes', 'ad-ladder', 'Nivel 2 de 5', 'de a uno'];
 
 const realFetch = globalThis.fetch;
 const realStorage = (globalThis as { localStorage?: unknown }).localStorage;
@@ -68,11 +68,11 @@ describe("the Keeper's Desk memory settings (ISC-85)", () => {
     const SwitchedDesk = () => Admin({ remembrall: 'decks' });
     const markup = renderToStaticMarkup(createElement(SwitchedDesk));
     for (const word of OLD) expect(markup, word).not.toContain(word);
-    expect(markup).not.toMatch(/minutes? a day/i);
+    expect(markup).not.toMatch(/minutos por día/i);
     expect(markup).not.toContain('max="60"');
-    expect(markup).not.toContain('aria-label="Guided learning"');
+    expect(markup).not.toContain('aria-label="Aprendizaje guiado"');
     // The area says where a deck's options and a person's numbers live now.
-    expect(markup).toContain('Decks live in the Remembrall now');
+    expect(markup).toContain('Los mazos ahora viven en el Remembrall');
     expect(markup).toContain('href="/remembrall"');
     expect(markup).toContain('href="/remembrall/stats"');
     expect(requests).toEqual([]);

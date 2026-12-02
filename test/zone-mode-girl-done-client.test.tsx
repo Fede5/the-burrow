@@ -120,13 +120,13 @@ describe('C47 the parents’ home card', () => {
     expect(names(html)).toEqual([label('Eli'), label('Maya'), label('Eli')]);
     for (const b of doneButtons(html)) expect(b.inner).toBe('Listo<span aria-hidden="true">✓</span>');
     // The controls are still there, unchanged.
-    expect(html).toContain('Restart');
-    expect(html).toContain('Stop');
+    expect(html).toContain('Reiniciar');
+    expect(html).toContain('Parar');
   });
   test('locked after the buzzer: a Done beside each girl whose zones keep it locked, beside the Unlock', () => {
     const html = home(buzzer(LOCK));
     expect(names(html)).toEqual([label('Maya'), label('Eli')]);
-    expect(html).toContain('Unlock');
+    expect(html).toContain('Desbloquear');
     expect(html.indexOf(label('Maya'))).toBeGreaterThan(html.indexOf('Maya</b> still has'));
   });
   test('no Done once the lock lifted', () => {
@@ -137,7 +137,7 @@ describe('C47 the parents’ home card', () => {
 describe('C47 a girl never sees it', () => {
   test('her countdown, and her locked home, carry no Done', () => {
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: ELI, session: session(), serverNow: T0 + 6 * MIN, today: TODAY, onMark: NOOP }));
-    expect(html).toContain('Zone mode');
+    expect(html).toContain('Modo zonas');
     expect(html).not.toContain('zone-done');
     expect(html).not.toContain('Mark all of');
     const locked = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));

@@ -38,8 +38,8 @@ export function whenWords(iso: string, now: Date): string {
   const next = new Date(`${today}T12:00:00Z`);
   next.setUTCDate(next.getUTCDate() + 1);
   const tomorrow = next.toISOString().slice(0, 10);
-  const suffix = day === today ? '' : day === tomorrow ? ' tomorrow' : ` on ${clock.date}`;
-  return `${clock.time} ${clock.half}${suffix}`;
+  const suffix = day === today ? '' : day === tomorrow ? ' mañana' : ` el ${clock.date}`;
+  return `${clock.time} ${clock.half}`.trim() + suffix;
 }
 
 export function NoteSection({ go }: WallSettingsSectionProps) {
@@ -54,7 +54,7 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
     const asked = order.ask();
     call<NoteRead>(ROUTE).then(
       (answer) => { if (order.show(asked)) setRead(answer); },
-      () => { if (order.current(asked)) setProblem('The note could not be read. Try again in a moment.'); },
+      () => { if (order.current(asked)) setProblem('No se pudo leer la nota. Probá de nuevo en un rato.'); },
     );
   }, [order]);
 
@@ -86,10 +86,10 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
     try {
       const answer = await call<NoteRead>(`${ROUTE}/restore`, { method: 'POST', body: JSON.stringify({ sheet }) });
       if (order.show(asked)) setRead(answer);
-      setDone('The note is back on the wall.');
+      setDone('La nota volvió a la pared.');
     } catch (error) {
       if (order.current(asked)) {
-        setProblem('It could not be brought back. It may be more than a day since it was cleared.');
+        setProblem('No se pudo traer de vuelta. Puede que haya pasado más de un día desde que se borró.');
         const status = (error as { status?: unknown } | null)?.status;
         if (status === 404) {
           const refreshed = order.ask();
@@ -105,47 +105,47 @@ export function NoteSection({ go }: WallSettingsSectionProps) {
   };
 
   return (
-    <section className="ws-note" aria-label="The note">
+    <section className="ws-note" aria-label="La nota">
       <header className="ws-note-bar">
-        <button type="button" className="btn btn-quiet ws-note-back" onClick={() => go(HUB)}>Back</button>
+        <button type="button" className="btn btn-quiet ws-note-back" onClick={() => go(HUB)}>Volver</button>
         <div>
-          <h1>The note</h1>
-          <p>the family&rsquo;s note on the kitchen wall</p>
+          <h1>La nota</h1>
+          <p>la nota de la familia en la pared de la cocina</p>
         </div>
       </header>
 
-      {read === null && !problem ? <p className="ws-note-words">Reading the note.</p> : null}
+      {read === null && !problem ? <p className="ws-note-words">Leyendo la nota.</p> : null}
       {problem ? <p className="ws-note-words" role="alert">{problem}</p> : null}
       {done ? <p className="ws-note-words" role="status">{done}</p> : null}
 
       {read ? (
         <>
           <div className="card ws-note-card">
-            <h2>On the wall now</h2>
+            <h2>En la pared ahora</h2>
             {onWall.length ? (
               <span className="ws-note-sheet"><NoteSheet strokes={onWall} className="ws-note-ink" /></span>
             ) : (
-              <p className="ws-note-words">There is no note on the wall.</p>
+              <p className="ws-note-words">No hay ninguna nota en la pared.</p>
             )}
           </div>
 
           <div className="card ws-note-card">
-            <h2>The last note cleared</h2>
+            <h2>La última nota borrada</h2>
             {cleared ? (
               <>
                 <span className="ws-note-sheet"><NoteSheet strokes={clearedStrokes} className="ws-note-ink" /></span>
                 <p className="ws-note-words">
                   {expired
-                    ? `Cleared at ${whenWords(cleared.cleared_at, now)}. It can no longer be brought back.`
-                    : `Cleared at ${whenWords(cleared.cleared_at, now)}. It can be brought back until ${whenWords(cleared.until, now)}.`}
+                    ? `Se borró a las ${whenWords(cleared.cleared_at, now)}. Ya no se puede traer de vuelta.`
+                    : `Se borró a las ${whenWords(cleared.cleared_at, now)}. Se puede traer de vuelta hasta las ${whenWords(cleared.until, now)}.`}
                 </p>
                 <button type="button" className="btn ws-note-restore" data-note-restore="" disabled={busy || expired} onClick={() => { if (!expired) void bringBack(cleared.sheet); }}>
-                  {busy ? 'Bringing it back' : 'Bring it back'}
+                  {busy ? 'Trayéndola de vuelta' : 'Traerla de vuelta'}
                 </button>
-                <p className="ws-note-small">The note on the wall now is kept as the last cleared note, so nothing is lost.</p>
+                <p className="ws-note-small">La nota que está ahora en la pared queda guardada como la última borrada, así no se pierde nada.</p>
               </>
             ) : (
-              <p className="ws-note-words">No cleared note to bring back. A note cleared at the wall can be brought back here for a day.</p>
+              <p className="ws-note-words">No hay ninguna nota borrada para traer de vuelta. Una nota borrada en la pared se puede traer de vuelta desde acá durante un día.</p>
             )}
           </div>
         </>

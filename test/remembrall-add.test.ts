@@ -123,8 +123,8 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
     expect(built.length).toBeGreaterThan(8);
     // Every card offers Delete; every cloze card offers "Change what it hides".
     const controls = controlsOf(s.html());
-    expect(controls.filter((c) => c.startsWith('button:Delete')).length).toBe(built.length);
-    expect(controls.filter((c) => c === 'button:Change what it hides').length).toBe(built.filter((c) => c.kind === 'cloze').length);
+    expect(controls.filter((c) => c.startsWith('button:Borrar')).length).toBe(built.length);
+    expect(controls.filter((c) => c === 'button:Cambiar lo que oculta').length).toBe(built.filter((c) => c.kind === 'cloze').length);
 
     // Delete: the second single-word card.
     const words = built.filter((c) => c.group === 'words');
@@ -132,7 +132,7 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
     s.props().onDelete(victim);
     await s.settle();
     expect(cardsOn(s.props()).length).toBe(built.length - 1);
-    expect(textOf(s.html())).toContain('Card deleted');
+    expect(textOf(s.html())).toContain('Tarjeta borrada');
 
     // Change: the first phrase card now hides "God of hope" (words 2 to 4), picked word by word.
     const phrase = cardsOn(s.props()).find((c) => c.group === 'phrases')!;
@@ -144,7 +144,7 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
       s.props().onToggleWord(i);
       await s.settle();
     }
-    expect(textOf(s.html())).toContain('Hides God of hope');
+    expect(textOf(s.html())).toContain('Oculta God of hope');
     s.props().onPickDone();
     await s.settle();
     const changed = cardsOn(s.props()).find((c) => c.changed)!;
@@ -161,7 +161,7 @@ describe('ISC-58 · before saving, the adder can delete a card, change the words
     await s.settle();
     const mine = cardsOn(s.props()).filter((c) => c.added);
     expect(mine.map((c) => c.span)).toEqual([{ from: 9, to: 11 }]);
-    expect(textOf(s.html())).toContain('You changed 1, deleted 1, added 1.');
+    expect(textOf(s.html())).toContain('Cambiaste 1, borraste 1, agregaste 1.');
 
     // Save writes exactly that pile.
     s.props().onSave();
@@ -185,10 +185,10 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
     s.props().onDelete(cardsOn(s.props()).find((c) => c.kind === 'reversed')!);
     await s.settle();
     expect(s.props().faces).toBeNull();
-    const saveButton = () => controlsOf(s.html()).find((c) => c === 'button:Save');
-    expect(saveButton()).toBe('button:Save');
-    expect(s.html()).toMatch(/<button class="ak-btn primary" type="button" disabled="">Save<\/button>/);
-    expect(textOf(s.html())).toContain('That did not reach the Burrow. Try again.');
+    const saveButton = () => controlsOf(s.html()).find((c) => c === 'button:Guardar');
+    expect(saveButton()).toBe('button:Guardar');
+    expect(s.html()).toMatch(/<button class="ak-btn primary" type="button" disabled="">Guardar<\/button>/);
+    expect(textOf(s.html())).toContain('No llegó a la Madriguera. Probá de nuevo.');
     s.props().onSave();
     await s.settle();
     expect(h.sent.filter((x) => x.path.endsWith('/verses')).length).toBe(0);
@@ -196,7 +196,7 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
     s.props().onRetry();
     await s.settle();
     expect(s.props().faces).not.toBeNull();
-    expect(s.html()).toMatch(/<button class="ak-btn primary" type="button">Save<\/button>/);
+    expect(s.html()).toMatch(/<button class="ak-btn primary" type="button">Guardar<\/button>/);
 
     const shown = s.props().faces!.map((note) => note.map((f) => ({ ...f })));
     const sentPile = structuredClone(toPile(s.props().draft!));
@@ -217,7 +217,7 @@ describe('ISC-60 · no card of an unsaved pile appears in a deck list number or 
     const s = await adder(h, ALEX, true);
     await s.build();
     expect(textOf(s.html())).toContain(NOT_SAVED_LINE);
-    expect(textOf(s.html())).toContain('not saved');
+    expect(textOf(s.html())).toContain('Nada de esta pila cuenta');
     s.props().onDelete(cardsOn(s.props())[0]!);
     await s.settle();
     expect((await h.call(ALEX, 'GET', '/study/decks')).body.decks).toEqual(before);
@@ -226,7 +226,7 @@ describe('ISC-60 · no card of an unsaved pile appears in a deck list number or 
     const after = (await h.call(ALEX, 'GET', '/study/decks')).body.decks;
     const fv = (rows: any[]) => rows.find((d) => d.slug === 'family-verses').counts.new;
     expect(fv(after)).toBeGreaterThan(fv(before));
-    expect(textOf(s.html())).toContain('exactly as shown');
+    expect(textOf(s.html())).toContain('tal cual se ven');
   });
 });
 
@@ -239,15 +239,15 @@ describe('ISC-61 · the editor shows a painted picture the adder can accept, rep
     expect(ai.paints).toBe(1);
     const first = s.props().picture.media!;
     expect(first).toMatch(/^[0-9a-f]{64}$/);
-    const picture = () => controlsOf(s.html()).filter((c) => ['button:Accept', 'button:✓Accepted', 'button:Accepted', 'button:Repaint', 'button:Remove'].includes(c));
-    expect(picture()).toEqual(['button:Accept', 'button:Repaint', 'button:Remove']);
+    const picture = () => controlsOf(s.html()).filter((c) => ['button:Aceptar', 'button:✓Aceptada', 'button:Aceptada', 'button:Repintar', 'button:Quitar'].includes(c));
+    expect(picture()).toEqual(['button:Aceptar', 'button:Repintar', 'button:Quitar']);
     expect(s.html()).toContain(`src="/api/media/${first}"`);
-    expect(textOf(s.html())).toContain('Offered');
+    expect(textOf(s.html())).toContain('Ofrecida');
 
     // Accept: pressed, the word changes; nothing is painted.
     s.props().onPicture('accept');
     await s.settle();
-    expect(s.html()).toMatch(/aria-pressed="true"[^>]*>Accepted<\/button>/);
+    expect(s.html()).toMatch(/aria-pressed="true"[^>]*>Aceptada<\/button>/);
     // Repaint: a new painting, the old one named for the server to forget.
     s.props().onPicture('repaint');
     await s.settle();
@@ -259,7 +259,7 @@ describe('ISC-61 · the editor shows a painted picture the adder can accept, rep
     // Remove: the whole-verse card goes without, and saves without.
     s.props().onPicture('remove');
     await s.settle();
-    expect(textOf(s.html())).toContain('Removed');
+    expect(textOf(s.html())).toContain('Quitada');
     expect(s.props().faces!.flat().some((f) => f.front.includes('[img:'))).toBe(false);
     s.props().onSave();
     await s.settle();
@@ -282,8 +282,8 @@ describe('ISC-61 · the editor shows a painted picture the adder can accept, rep
     const g = await adder(house(), MAYA, false);
     await g.build();
     expect(ai.paints).toBe(1);
-    expect(textOf(g.html())).toContain('A painted picture is a parent’s to ask for.');
-    expect(g.html()).toMatch(/disabled="">Repaint<\/button>/);
+    expect(textOf(g.html())).toContain('Pedir una imagen pintada le toca a un padre.');
+    expect(g.html()).toMatch(/disabled="">Repintar<\/button>/);
   });
 });
 
@@ -302,12 +302,12 @@ describe('ISC-56, ISC-57 · the word picker hides whole words in one run, never 
     // "the" alone (word 1): refused, with the word named.
     s.props().onToggleWord(1);
     await s.settle();
-    expect(textOf(s.html())).toContain('A card can\'t hide only “the”. Hide a word that carries the verse too.');
-    expect(s.html()).toMatch(/disabled="">Add<\/button>/);
+    expect(textOf(s.html())).toContain('Una tarjeta no puede ocultar solo “the”. Ocultá también una palabra que lleve el sentido del versículo.');
+    expect(s.html()).toMatch(/disabled="">Agregar<\/button>/);
     // "the" and "hope" (words 1 and 4): not one run.
     s.props().onToggleWord(4);
     await s.settle();
-    expect(textOf(s.html())).toContain('A card hides words that sit next to each other.');
+    expect(textOf(s.html())).toContain('Una tarjeta oculta palabras que están una al lado de la otra.');
     s.props().onPickDone();
     await s.settle();
     expect(cardsOn(s.props()).some((c) => c.added)).toBe(false);
@@ -344,9 +344,9 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types (scree
       await s.settle();
       return textOf(s.html());
     };
-    expect(await add('basic', { front: 'Invented front?', back: 'Invented back.' })).toContain('Added. 1 card in Catechism.');
-    expect(await add('basic_reversed', { front: 'Invented word', back: 'Its invented meaning' })).toContain('Added. 2 cards in Catechism.');
-    expect(await add('cloze', { text: 'An {{c1::invented}} line with {{c2::two}} blanks.', extra: 'Invented extra' })).toContain('Added. 2 cards in Catechism.');
+    expect(await add('basic', { front: 'Invented front?', back: 'Invented back.' })).toContain('Agregada. 1 tarjeta en Catechism.');
+    expect(await add('basic_reversed', { front: 'Invented word', back: 'Its invented meaning' })).toContain('Agregada. 2 tarjetas en Catechism.');
+    expect(await add('cloze', { text: 'An {{c1::invented}} line with {{c2::two}} blanks.', extra: 'Invented extra' })).toContain('Agregada. 2 tarjetas en Catechism.');
     expect(h.sent.filter((x) => x.path.endsWith('/study/decks/catechism/notes')).map((x) => [x.body.kind, x.status])).toEqual([
       ['basic', 200],
       ['basic_reversed', 200],

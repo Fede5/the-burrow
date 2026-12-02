@@ -44,7 +44,7 @@ export function NarrationPlay({ src, prepare, onPrepared }: {
       if (!mounted.current) return;
       setPlaying(false);
       // A phone forgets the tap while the voice is being made; that is a ready clip, not a failure.
-      setError(justMade ? "Daddy's voice is ready. Tap Play." : 'The audio could not play. Try Play again.');
+      setError(justMade ? 'La voz de papá está lista. Tocá Reproducir.' : 'No se pudo reproducir el audio. Probá Reproducir de nuevo.');
     }
   }
   useEffect(() => {
@@ -79,7 +79,7 @@ export function NarrationPlay({ src, prepare, onPrepared }: {
       if (!url || !mounted.current) return;
       await play(audio);
     } catch (cause) {
-      if (mounted.current) setError(cause instanceof Error ? cause.message : 'Narration could not be made. Try later.');
+      if (mounted.current) setError(cause instanceof Error ? cause.message : 'No se pudo hacer la narración. Probá más tarde.');
     } finally {
       if (!queued) finish();
     }
@@ -89,12 +89,12 @@ export function NarrationPlay({ src, prepare, onPrepared }: {
     <button className="narration-play" type="button" aria-pressed={playing} disabled={making}
       onPointerDown={event => event.stopPropagation()}
       onClick={() => toggle()}>
-      {making ? "making Daddy's voice…" : playing ? 'Pause' : 'Play'}
+      {making ? 'preparando la voz de papá…' : playing ? 'Pausar' : 'Reproducir'}
     </button>
     <audio ref={audioRef} src={audioSource} preload="none"
       onPlay={() => { const audio = audioRef.current; if (audio) claimAudio(audio); setPlaying(true); }}
       onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
-      onError={() => { setPlaying(false); setError('The audio could not play. Try Play again.'); }} />
+      onError={() => { setPlaying(false); setError('No se pudo reproducir el audio. Probá Reproducir de nuevo.'); }} />
     {error ? <p className="narration-status" role="status">{error}</p> : null}
   </div>;
 }

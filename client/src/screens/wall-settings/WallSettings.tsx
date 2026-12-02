@@ -12,8 +12,8 @@ export function WallSettings({ me, page, go }: { me: Person; page: string; go: (
   const open = page === 'hub' ? null : on.find((section) => section.id === page);
   if (open) return <open.Section me={me} go={go} />;
   return (
-    <section className="wall-settings" aria-label="The kitchen wall">
-      <h1>The kitchen wall</h1>
+    <section className="wall-settings" aria-label="La pared de la cocina">
+      <h1>La pared de la cocina</h1>
       <ul className="wall-settings-list">
         {on.map((section) => (
           <li key={section.id}>

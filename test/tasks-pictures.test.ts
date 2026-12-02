@@ -111,7 +111,7 @@ describe('the keyword pick (ISC-71, ISC-72)', () => {
     expect(html.match(/class="btn btn-quiet tasks-picture-pick"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html.match(/<img class="tasks-kit-img" src="\/wall\/kit\/task\/[a-z-]+\.svg"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html).toMatch(/aria-label="Darles de comer a los perros" aria-pressed="true"/);
-    expect(html).toContain('picked from the name');
+    expect(html).toContain('elegido según el nombre');
     expect(html).not.toContain('Custom task picture');
     expect(html.match(/aria-pressed="true"><span class="tasks-kit-picture"/g)).toHaveLength(1);
     expect(draw('piano', 'Feed the dogs')).toMatch(/aria-label="Piano" aria-pressed="true"/);
@@ -142,11 +142,11 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
 
   test('ISC-73: her list opens on the current part under its word, the other parts one tap away as word buttons', () => {
     const html = list(today(older));
-    expect(html).toContain('<h2 class="twl-part-word">Afternoon</h2>');
+    expect(html).toContain('<h2 class="twl-part-word">Tarde</h2>');
     expect(html).toMatch(/<p class="twl-part-sub"><b>ahora<\/b> 1 de 4 hechas<\/p>/);
     const others = [...html.matchAll(/<button type="button" class="btn btn-quiet twl-other" data-part="(\w+)">/g)].map((m) => m[1]);
     expect(others).toEqual(['morning', 'evening']);
-    expect(html).toContain('<b>Morning</b><span>1 por hacer</span>');
+    expect(html).toContain('<b>Mañana</b><span>1 por hacer</span>');
     // Only the shown part's tasks are rows; the morning's and the evening's wait behind their buttons.
     const rows = [...html.matchAll(/class="twl-row[^"]*" data-task="([^"]+)"/g)].map((m) => m[1]);
     expect(rows).toEqual(['a1:afternoon', 'a2:afternoon', 'a3:afternoon', 't1:anytime']);
@@ -176,8 +176,8 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     for (const size of [...sizes(one), ...sizes(two)]) expect(size).toBeGreaterThanOrEqual(96);
     // Her picture reads the task aloud to her; the tick is its own box, its state in words.
     expect(one).toContain('aria-label="Escuchar Tidy toys con la voz de Papá"');
-    expect(one).toContain('aria-label="Tildar Tidy toys · Afternoon"');
-    expect(one).toContain('aria-label="Destildar Shoes away · Afternoon"');
+    expect(one).toContain('aria-label="Tildar Tidy toys · Tarde"');
+    expect(one).toContain('aria-label="Destildar Shoes away · Tarde"');
     // Seven or more in one part go to a second page, six to a page, never smaller.
     const eight = [...five, item('y6', 'Bath time', 'bath', 'afternoon'), item('y7', 'Brush hair', 'hair', 'afternoon'), item('y8', 'Get dressed', 'dressed', 'afternoon')];
     const paged = list(today(eight, true));
@@ -197,10 +197,10 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
       expect(html).toContain('<i>C</i>');
     }
     const full = renderToStaticMarkup(createElement(TasksBoardView, { board, onFace: noop, onParent: noop }));
-    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
+    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="hecha"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
-    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
+    expect(full).toContain('<span class="tasks-flame" aria-label="hábito, racha viva">racha</span>');
     const pin = renderToStaticMarkup(createElement(TaskPin, { person: { id: 'p-cora', name: 'Cora', glyph: '🦊' }, onOpened: noop, onBack: noop }));
     expect(pin).not.toContain('🦊');
     expect(pin).toContain('<span class="tasks-person-mark" data-person="p-cora" data-size="96" role="img" aria-label="Cora"><i>C</i></span>');

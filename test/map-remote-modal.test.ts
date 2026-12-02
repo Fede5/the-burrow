@@ -214,7 +214,7 @@ describe("Marauder's Map remote media pin", () => {
     if (!control) throw new Error('the remote media pin did not render');
 
     expect(renderToStaticMarkup(control)).toContain('map-device-remote-badge');
-    expect(control.props['aria-label']).toBe('Open the remote for Study music');
+    expect(control.props['aria-label']).toBe('Abrir el control remoto de Study music');
     control.props.onClick();
     expect(remoteOpens).toEqual([REMOTE_MEDIA_DEVICE]);
     expect(mediaOpens).toEqual([]);
@@ -229,7 +229,7 @@ describe("Marauder's Map remote media pin", () => {
     if (!control) throw new Error('the media pin did not render');
 
     expect(renderToStaticMarkup(control)).not.toContain('map-device-remote-badge');
-    expect(control.props['aria-label']).toBe('Open now playing for Study music');
+    expect(control.props['aria-label']).toBe('Abrir lo que suena en Study music');
     control.props.onClick();
     expect(mediaOpens).toEqual([REMOTE_MEDIA_DEVICE]);
   });
@@ -321,7 +321,7 @@ describe("Marauder's Map remote modal", () => {
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('aria-labelledby="map-remote-modal-title"');
     expect(html).toContain('id="map-remote-modal-title"');
-    expect(html).toContain('Close ×');
+    expect(html).toContain('Cerrar ×');
   });
 
   test('only a direct backdrop click closes the modal', () => {
@@ -357,7 +357,7 @@ describe("Marauder's Map remote modal", () => {
       problem: 'Let’s give the house a moment.',
     }));
 
-    expect(html).toContain('Ask the Keeper to let you drive the TV');
+    expect(html).toContain('Pedile al Keeper que te deje manejar la tele');
     expect(html).toContain('class="map-remote-problem"');
     expect(html).toContain('role="alert"');
     expect(html).toContain('Let’s give the house a moment.');

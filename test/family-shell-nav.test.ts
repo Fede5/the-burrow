@@ -30,7 +30,7 @@ describe('ISC-357 pinned mobile navigation (five slots since the 2026-09-26 rede
     const html = renderMobileNav('/');
     expect(html.match(/class="family-mobile-nav-item/g)?.length).toBe(5);
     const labels = [...html.matchAll(/<span class="nm">([^<]*)<\/span>/g)].map((m) => m[1]);
-    expect(labels).toEqual(['Today', 'Anki', 'Tasks', 'Letters', 'More']);
+    expect(labels).toEqual(['Hoy', 'Anki', 'Tareas', 'Cartas', 'Más']);
     // Every slot carries a drawn icon, not an emoji glyph.
     expect(html.match(/<svg class="i ico"/g)?.length).toBe(5);
     for (const item of NAV) expect(html).not.toContain(item.glyph);
@@ -40,7 +40,7 @@ describe('ISC-357 pinned mobile navigation (five slots since the 2026-09-26 rede
   test('the open sheet lists every server navigation entry, each with a drawn icon', () => {
     const html = renderMobileNav('/', true);
     expect(html).toContain('class="family-more-backdrop"');
-    expect(html).toContain('aria-label="Swipe down or tap to close the More menu"');
+    expect(html).toContain('aria-label="Deslizá hacia abajo o tocá para cerrar el menú Más"');
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     const sheet = html.slice(html.indexOf('class="family-more-nav"'));

@@ -859,7 +859,7 @@ describe('C44 · the surfaces agree in words', () => {
     expect(widget.years.map((y: { year: number }) => y.year)).toEqual([2024, 2020, 2012]); // 2016 holds only a video
     expect(widget.dayYears).toHaveLength(today.years.length);
     const row = pensieveHomeRow(widget);
-    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (Halloweens|years of this day), 2012 to 2024$/);
+    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (Halloweens|años de este día), 2012 a 2024$/);
   });
 
   test('C44: each year counts its videos apart, so the page names photos and videos separately', async () => {
@@ -867,7 +867,7 @@ describe('C44 · the surfaces agree in words', () => {
     const today = (await h.json(`${P}/today`)).body as { total: number; years: { year: number; count: number; videos: number }[] };
     expect(today.years.map((y) => [y.year, y.count, y.videos])).toEqual([[2024, 5, 0], [2020, 1, 0], [2016, 1, 1], [2012, 2, 1]]);
     const videos = today.years.reduce((sum, y) => sum + y.videos, 0);
-    expect(photosAndVideos(today.total, videos)).toBe('7 photos, 2 videos');
+    expect(photosAndVideos(today.total, videos)).toBe('7 fotos, 2 videos');
   });
 
   test('C44: with more than eight years, the home keeps the years whose photo has a named person', async () => {
@@ -886,7 +886,7 @@ describe('C44 · the surfaces agree in words', () => {
     const row = pensieveHomeRow(widget);
     if (row.kind !== 'photos') throw new Error('expected photos');
     expect(row.strip.map((p) => p.year)).toEqual([2024, 2020, 1990]);
-    expect(row.meta).toMatch(/^16 (Halloweens|years of this day), 1990 to 2024$/);
+    expect(row.meta).toMatch(/^16 (Halloweens|años de este día), 1990 a 2024$/);
   });
 });
 

@@ -55,10 +55,10 @@ test('target words are hidden without leaking into accessible text; punctuation 
   const markup = html(<GuidedPassage task={task()} />);
   expect(markup).toContain('Now the God of hope');
   expect(markup).not.toContain('believing');
-  expect(markup).toContain('Missing word');
+  expect(markup).toContain('Palabra que falta');
   expect(markup).toContain('</span>, so that');
   const cued = task({ cue: true, positions: plan.words.map((_, i) => i === target.start ? 'first-letter' : 'visible') });
-  expect(html(<GuidedPassage task={cued} />)).toContain('first letter b');
+  expect(html(<GuidedPassage task={cued} />)).toContain('primera letra b');
   const answer = task({ phase: 'answer', showWords: true, positions: plan.words.map(() => 'visible') });
   expect(html(<GuidedPassage task={answer} />)).toContain('class="guided-answer-word">believing</span>,');
 });
@@ -66,62 +66,62 @@ test('target words are hidden without leaking into accessible text; punctuation 
 test('shared curriculum identifies phrases, including every word of a multiword blank', () => {
   const phrase = plan.targets.find(t => t.kind === 'phrase')!;
   const t = task({ targetKey: phrase.key, positions: plan.words.map((_, i) => i >= phrase.start && i < phrase.end ? 'blank' : 'visible') });
-  expect(guidedInstruction(t)).toBe('Say the missing phrase aloud.');
-  expect(html(<GuidedPassage task={t} />).match(/Missing word/g)).toHaveLength(phrase.end - phrase.start);
+  expect(guidedInstruction(t)).toBe('Decí en voz alta la frase que falta.');
+  expect(html(<GuidedPassage task={t} />).match(/Palabra que falta/g)).toHaveLength(phrase.end - phrase.start);
 });
 
 test('first-letter whole-passage practice and unaided recall are distinct', () => {
   const supported = task({ kind: 'supported', targetKey: null, cue: true, positions: plan.words.map(() => 'first-letter') });
   const supportedHtml = html(practice(view({ task: supported })));
-  expect(supportedHtml).toContain('Use the first letters to say the passage.');
-  expect(supportedHtml).toContain('First letters are here to help.');
+  expect(supportedHtml).toContain('Usá las primeras letras para decir el pasaje.');
+  expect(supportedHtml).toContain('Las primeras letras están para ayudarte.');
   expect(supportedHtml).toContain('N t G o h f y');
   expect(supportedHtml).not.toContain('class="guided-blank"');
   expect(supportedHtml).not.toContain('believing');
   const recall = task({ kind: 'recall', targetKey: null, positions: plan.words.map(() => 'blank') });
   const recallHtml = html(practice(view({ task: recall })));
-  expect(recallHtml).toContain('Try the passage from memory.');
-  expect(recallHtml).not.toContain('Missing word');
+  expect(recallHtml).toContain('Probá el pasaje de memoria.');
+  expect(recallHtml).not.toContain('Palabra que falta');
   expect(recallHtml).not.toContain('Now the God');
   const answer = html(practice(view({ task: { ...recall, phase: 'answer', showWords: true, positions: plan.words.map(() => 'visible') } })));
-  expect(answer).toContain('I remembered it'); expect(answer).toContain('I needed help'); expect(answer).toContain('Now the God');
+  expect(answer).toContain('Me acordé'); expect(answer).toContain('Necesité ayuda'); expect(answer).toContain('Now the God');
 });
 
 test('each task phase has its proper named actions; feedback never offers another grade', () => {
-  expect(html(practice(view({ task: task({ kind: 'read', showWords: true, positions: plan.words.map(() => 'visible') }) })))).toContain('Ready to try');
-  expect(html(practice(view()))).toContain('Help me');
+  expect(html(practice(view({ task: task({ kind: 'read', showWords: true, positions: plan.words.map(() => 'visible') }) })))).toContain('Listo para probar');
+  expect(html(practice(view()))).toContain('Ayudame');
   const answer = html(practice(view({ task: task({ phase: 'answer', showWords: true }) })));
-  expect(answer).toContain('I said it'); expect(answer).toContain('I missed it'); expect(answer).not.toContain('Help me');
+  expect(answer).toContain('Lo dije'); expect(answer).toContain('Me equivoqué'); expect(answer).not.toContain('Ayudame');
   const feedback = task({ phase: 'feedback', outcome: 'help', showWords: true });
   const markup = html(practice(view({ task: feedback })));
-  expect(markup).toContain('Continue'); expect(markup).not.toContain('I said it');
-  expect(markup).toContain('Read along with support.'); expect(markup).toContain(escaped(guidedFeedback(feedback)));
-  expect(guidedFeedback(task({ kind: 'supported', phase: 'feedback', outcome: 'success' }))).toContain('not an unaided memory check');
+  expect(markup).toContain('Continuar'); expect(markup).not.toContain('Lo dije');
+  expect(markup).toContain('Leelo con ayuda.'); expect(markup).toContain(escaped(guidedFeedback(feedback)));
+  expect(guidedFeedback(task({ kind: 'supported', phase: 'feedback', outcome: 'success' }))).toContain('no una prueba de memoria sin ayuda');
 });
 
 const feedbackCases: Array<{ name: string; patch: Partial<GuidedTask>; line: string }> = [
-  { name: 'first success', patch: { outcome: 'success' }, line: "Keep this same small target. We'll try it again after other words; no extra blanks yet." },
-  { name: 'success rest', patch: { outcome: 'success', targetResult: 'rested_successes' }, line: 'You recalled these same words twice, with other practice in between. Leave them here for today; check them another day before making the task harder.' },
-  { name: 'first miss', patch: { outcome: 'miss' }, line: "Say the highlighted words while they're visible. We'll try this same target after other practice, with its first letter to help." },
-  { name: 'first help', patch: { outcome: 'help' }, line: "Say the highlighted words while they're visible. We'll try this same target after other practice, with its first letter to help." },
-  { name: 'miss rest', patch: { outcome: 'miss', targetResult: 'rested_misses' }, line: "Let's leave these words for today. We'll return with support another day." },
-  { name: 'help rest', patch: { outcome: 'help', targetResult: 'rested_misses' }, line: "Let's leave these words for today. We'll return with support another day." },
-  { name: 'learned on a later day', patch: { outcome: 'success', targetResult: 'learned' }, line: 'You remembered these words on a new day. Next time a little more of the passage will be hidden.' },
-  { name: 'placed from prior learning', patch: { outcome: 'success', targetResult: 'placed', firstEver: true }, line: 'You remembered these words. Next time a little more of the passage will be hidden.' },
-  { name: 'recall remembered', patch: { kind: 'recall', outcome: 'success' }, line: 'You recalled the passage without help. This informs its next review.' },
-  { name: 'recall needed help', patch: { kind: 'recall', outcome: 'miss' }, line: 'Read the passage with support. This brings back guided practice and does not count as unaided recall.' },
-  { name: 'recall read with support', patch: { kind: 'recall', outcome: 'help' }, line: 'Read the passage with support. This brings back guided practice and does not count as unaided recall.' },
-  { name: 'first-letter success', patch: { kind: 'supported', outcome: 'success' }, line: 'The first letters helped you practise the whole passage. This is supported practice, not an unaided memory check.' },
-  { name: 'first-letter miss', patch: { kind: 'supported', outcome: 'miss' }, line: 'Read along with the full passage. Keep this support while the words become familiar.' },
-  { name: 'first-letter help', patch: { kind: 'supported', outcome: 'help' }, line: 'Read along with the full passage. Keep this support while the words become familiar.' },
-  { name: 'read', patch: { kind: 'read', outcome: 'ready' }, line: 'Now try a small part, with the surrounding words here to help.' },
+  { name: 'first success', patch: { outcome: 'success' }, line: "Seguí con este mismo objetivo chiquito. Lo probamos de nuevo después de otras palabras; todavía sin más huecos." },
+  { name: 'success rest', patch: { outcome: 'success', targetResult: 'rested_successes' }, line: 'Recordaste estas mismas palabras dos veces, con otra práctica en el medio. Dejalas acá por hoy; comprobalas otro día antes de hacer la tarea más difícil.' },
+  { name: 'first miss', patch: { outcome: 'miss' }, line: "Decí las palabras resaltadas mientras se ven. Probamos este mismo objetivo después de otra práctica, con su primera letra de ayuda." },
+  { name: 'first help', patch: { outcome: 'help' }, line: "Decí las palabras resaltadas mientras se ven. Probamos este mismo objetivo después de otra práctica, con su primera letra de ayuda." },
+  { name: 'miss rest', patch: { outcome: 'miss', targetResult: 'rested_misses' }, line: "Dejemos estas palabras por hoy. Volvemos con ayuda otro día." },
+  { name: 'help rest', patch: { outcome: 'help', targetResult: 'rested_misses' }, line: "Dejemos estas palabras por hoy. Volvemos con ayuda otro día." },
+  { name: 'learned on a later day', patch: { outcome: 'success', targetResult: 'learned' }, line: 'Recordaste estas palabras en un día nuevo. La próxima vez se va a esconder un poco más del pasaje.' },
+  { name: 'placed from prior learning', patch: { outcome: 'success', targetResult: 'placed', firstEver: true }, line: 'Recordaste estas palabras. La próxima vez se va a esconder un poco más del pasaje.' },
+  { name: 'recall remembered', patch: { kind: 'recall', outcome: 'success' }, line: 'Recordaste el pasaje sin ayuda. Esto cuenta para su próximo repaso.' },
+  { name: 'recall needed help', patch: { kind: 'recall', outcome: 'miss' }, line: 'Leé el pasaje con ayuda. Esto trae de vuelta la práctica guiada y no cuenta como recordar sin ayuda.' },
+  { name: 'recall read with support', patch: { kind: 'recall', outcome: 'help' }, line: 'Leé el pasaje con ayuda. Esto trae de vuelta la práctica guiada y no cuenta como recordar sin ayuda.' },
+  { name: 'first-letter success', patch: { kind: 'supported', outcome: 'success' }, line: 'Las primeras letras te ayudaron a practicar todo el pasaje. Esto es práctica con ayuda, no una prueba de memoria sin ayuda.' },
+  { name: 'first-letter miss', patch: { kind: 'supported', outcome: 'miss' }, line: 'Leé junto con el pasaje completo. Mantené esta ayuda mientras las palabras se vuelven familiares.' },
+  { name: 'first-letter help', patch: { kind: 'supported', outcome: 'help' }, line: 'Leé junto con el pasaje completo. Mantené esta ayuda mientras las palabras se vuelven familiares.' },
+  { name: 'read', patch: { kind: 'read', outcome: 'ready' }, line: 'Ahora probá una parte chiquita, con las palabras de alrededor para ayudarte.' },
 ];
 for (const { name, patch, line } of feedbackCases) test(`feedback: ${name} uses the approved line`, () => {
   const feedback = task({ phase: 'feedback', showWords: true, ...patch });
   expect(guidedFeedback(feedback)).toBe(line);
   const markup = html(practice(view({ task: feedback })));
   expect(markup).toContain(escaped(line));
-  expect(markup).not.toContain('in this example'); expect(markup).not.toContain('In the app');
+  expect(markup).not.toContain('en este ejemplo'); expect(markup).not.toContain('En la app');
   expect(guidedFeedback({ ...feedback, phase: 'question' })).toBe('');
 });
 
@@ -129,24 +129,24 @@ for (const reason of ['nothing ready', 'ten minutes done'] as const) {
   for (const allowance of [1, 10]) for (const remaining of [0, 1, 12]) test(`stop: ${reason}, ${allowance} minutes, ${remaining} due recalls`, () => {
     const stopped = view({ task: null, stop: { reason, unservedDueRecalls: remaining }, spentMs: allowance * 60000, minutesLeft: 0 });
     const markup = html(practice(stopped, allowance));
-    const expected = reason === 'ten minutes done' ? `About ${allowance} ${allowance === 1 ? 'minute' : 'minutes'} is a good place to pause.`
-      : "Everything that's ready today is done. More opens tomorrow.";
+    const expected = reason === 'ten minutes done' ? `Unos ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'} es un buen momento para hacer una pausa.`
+      : "Todo lo que estaba listo para hoy está hecho. Mañana se abre más.";
     expect(markup).toContain(escaped(expected)); expect(markup).not.toContain(reason);
-    expect(markup).toContain(`${allowance} of ${allowance} ${allowance === 1 ? 'minute' : 'minutes'} used`);
-    expect(markup).toContain(`about ${allowance} ${allowance === 1 ? 'minute' : 'minutes'}`);
+    expect(markup).toContain(`${allowance} de ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'} usados`);
+    expect(markup).toContain(`unos ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'}`);
     expect(markup).not.toContain('1 minutes'); expect(markup).not.toContain('due recalls left');
-    if (remaining) expect(markup).toContain(`${remaining} ${remaining === 1 ? 'passage' : 'passages'} still waiting for a memory check.`);
-    else expect(markup).not.toContain('still waiting for a memory check');
-    expect(markup).not.toContain('Finish for now');
-    expect(html(practice({ ...stopped, task: task({ phase: 'feedback', outcome: 'success' }) }))).toContain('Continue');
+    if (remaining) expect(markup).toContain(`${remaining} ${remaining === 1 ? 'pasaje' : 'pasajes'} todavía esperando una prueba de memoria.`);
+    else expect(markup).not.toContain('todavía esperando una prueba de memoria');
+    expect(markup).not.toContain('Terminar por ahora');
+    expect(html(practice({ ...stopped, task: task({ phase: 'feedback', outcome: 'success' }) }))).toContain('Continuar');
   });
 }
 
 test('pause and resume keep their plain labels; the allowance is not inferred from elapsed time', () => {
   const paused = html(practice(view({ finished: true })));
-  expect(paused).toContain('Finished for now'); expect(paused).toContain('Resume'); expect(paused).not.toContain('Show answer');
-  expect(html(practice(view({ spentMs: 0 })))).toContain('0 of 10 minutes used');
-  expect(html(practice(view({ spentMs: 630000 })))).toContain('10 of 10 minutes used');
+  expect(paused).toContain('Terminado por ahora'); expect(paused).toContain('Retomar'); expect(paused).not.toContain('Mostrar la respuesta');
+  expect(html(practice(view({ spentMs: 0 })))).toContain('0 de 10 minutos usados');
+  expect(html(practice(view({ spentMs: 630000 })))).toContain('10 de 10 minutos usados');
 });
 
 test('answers get fresh keys and exact revisions; retries retain the command unchanged', async () => {
@@ -193,19 +193,19 @@ for (const finished of [false, true]) test(`I6: opening shows a neutral state th
   const screen = mounted(() => GuidedReview({ initial, allowance: 10, hasCards: false, onLeave() {}, onModeChanged() {} }));
   const opening = () => {
     const markup = html(screen.render());
-    expect(markup).toContain('Opening your practice');
-    for (const line of ['A good place to stop', 'Nothing is ready', 'Load current task', 'Finished for now', 'Resume', 'Show answer']) {
+    expect(markup).toContain('Abriendo tu práctica');
+    for (const line of ['A good place to stop', 'Nothing is ready', 'Load current task', 'Terminado por ahora', 'Resume', 'Mostrar la respuesta']) {
       expect(markup).not.toContain(line);
     }
   };
   try {
     opening(); await screen.flush(); opening(); expect(starts).toBe(1);
     reject(new Error('offline')); await screen.flush(); opening();
-    expect(html(screen.render())).toContain('Try again');
+    expect(html(screen.render())).toContain('Probar de nuevo');
     screen.render().props.onRetry(); await screen.flush(); opening(); expect(starts).toBe(2);
     resolve(view()); await screen.flush();
     const markup = html(screen.render());
-    expect(markup).not.toContain('Opening your practice'); expect(markup).toContain('Show answer');
+    expect(markup).not.toContain('Abriendo tu práctica'); expect(markup).toContain('Mostrar la respuesta');
     expect(screen.render().props.view.finished).toBe(false);
   } finally { screen.close(); api.guidedStart = original; }
 });
@@ -243,7 +243,7 @@ test('ISC-45: opening the mounted guided screen POSTs start; reloading resumes t
       expect(paused.finished).toBe(true);
       const resumed = mounted(() => GuidedReview({ initial: paused, allowance: 10, hasCards: false, onLeave() {}, onModeChanged() {} }));
       try {
-        expect(html(resumed.render())).toContain('Opening your practice');
+        expect(html(resumed.render())).toContain('Abriendo tu práctica');
         await resumed.flush();
         expect(resumed.render().props.view.finished).toBe(false);
         expect(resumed.render().props.view.task).toEqual(revealed.task);
@@ -308,7 +308,7 @@ test('pending and failed answers preserve the complete view; duplicate clicks su
     start.props.onAction('success'); start.props.onAction('success');
     expect(sent).toHaveLength(1); expect(screen.render().props.busy).toBe(true); expect(screen.render().props.view).toEqual(initial);
     reject(new Error('offline')); await screen.flush();
-    const failed = screen.render(); expect(failed.props.view).toEqual(initial); expect(failed.props.error).toContain('Try again');
+    const failed = screen.render(); expect(failed.props.view).toEqual(initial); expect(failed.props.error).toContain('Probá de nuevo');
     failed.props.onAction('miss'); expect(sent).toHaveLength(1);
     api.guidedAnswer = async (...args) => { sent.push(args); return accepted; };
     failed.props.onRetry(); await screen.flush();
@@ -403,7 +403,7 @@ test('Keeper settings send only the chosen fields; members see On/Off and minute
     find(keeper.render(), e => e.type === 'form')!.props.onSubmit({ preventDefault() {} }); await keeper.flush();
     expect(patches).toEqual([[{ guided_learning: true }, 'child'], [{ guided_minutes: 60 }, 'child']]);
     member.render(); await member.flush(); const markup = html(member.render());
-    expect(markup).toContain('On · 60 minutes a day'); expect(markup).not.toContain('<button'); expect(markup).not.toContain('<input');
+    expect(markup).toContain('Sí · 60 minutos por día'); expect(markup).not.toContain('<button'); expect(markup).not.toContain('<input');
     expect(people).toEqual(['child', undefined]);
   } finally { keeper.close(); member.close(); api.guidedPrefs = original.get; api.setGuidedPrefs = original.set; }
 });
@@ -417,7 +417,7 @@ test('late settings response for an unmounted person cannot update a newly selec
   try {
     old.render(); await old.flush(); old.close(); next.render(); await next.flush();
     resolve({ guided_learning: true, guided_minutes: 60 }); await next.flush();
-    expect(html(next.render())).toContain('Off · 2 minutes a day');
+    expect(html(next.render())).toContain('No · 2 minutos por día');
   } finally { next.close(); api.guidedPrefs = original; }
 });
 

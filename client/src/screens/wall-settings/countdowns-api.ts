@@ -34,8 +34,8 @@ export const countdownsApi = {
   show: (id: string) => send(`${BASE}/hidden/${encodeURIComponent(id)}`, 'DELETE'),
 };
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
 /** A YYYY-MM-DD day as the page's date tile shows it: "NOV" over "26". */
 export function dayTile(day: string): { month: string; day: string } {
@@ -59,7 +59,7 @@ export function lastDay(today: string): string {
 
 /** Who a row is from, in words: who added it, Pat, or that it came by itself. */
 export function fromWords(row: CountdownsPage['countdowns'][number]): string {
-  if (row.auto) return row.hidden ? 'comes by itself · hidden from the wall' : 'comes by itself';
-  if (row.via === 'voice') return 'said to Pat';
-  return row.added_by ? `added by ${row.added_by}` : 'added on a phone';
+  if (row.auto) return row.hidden ? 'viene sola · oculta en la pared' : 'viene sola';
+  if (row.via === 'voice') return 'dicho a Pat';
+  return row.added_by ? `agregada por ${row.added_by}` : 'agregada desde un celular';
 }

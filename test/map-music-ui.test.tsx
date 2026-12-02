@@ -8,11 +8,11 @@ const device = { entity_id: 'media_player.starter_kitchen', kind: 'media', displ
 test('music card opens with an explicit room destination and disabled commands until current permission/state arrives', () => {
   const html = renderToStaticMarkup(<MapMusicModal device={device} onClose={() => {}} />);
   expect(html).toContain('role="dialog"'); expect(html).toContain('aria-modal="true"');
-  expect(html).toContain('These controls change the real house speakers.');
-  expect(html).toContain('<option value="room" selected="">This room');
-  expect(html).toContain('All mapped speakers'); expect(html).toContain('Search Spotify songs and playlists');
-  expect(html).toContain('<button type="button" disabled="">Resume this room</button>');
-  expect(html).toContain('<button type="button" disabled="">Pause this room</button>');
+  expect(html).toContain('Estos controles cambian los parlantes de verdad de la casa.');
+  expect(html).toContain('<option value="room" selected="">Este cuarto');
+  expect(html).toContain('Todos los parlantes del mapa'); expect(html).toContain('Buscar canciones y playlists en Spotify');
+  expect(html).toContain('<button type="button" disabled="">Reanudar este cuarto</button>');
+  expect(html).toContain('<button type="button" disabled="">Pausar este cuarto</button>');
 });
 test('Map music uses root shared routes, safely encodes queries, and passes request cancellation', async () => {
   const original = globalThis.fetch; const calls: Array<{ path: string; init: RequestInit }> = [];
@@ -42,10 +42,10 @@ test('a music choice pins the reviewed topology and cannot silently target chang
   expect(mapMusicSelectionBody(device.entity_id, null, 'changed-topology', 'room', false)).toBeNull();
 });
 test('destination preview matches availability and the explicit TV takeover choice', () => {
-  expect(mapMusicDestinationLabel(device, false)).toBe('Kitchen speaker · included');
-  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, false)).toBe('Kitchen speaker · TV or line-in audio · excluded');
-  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · TV or line-in audio will be replaced');
-  expect(mapMusicDestinationLabel({ ...device, state: 'unavailable', extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · unavailable · excluded');
+  expect(mapMusicDestinationLabel(device, false)).toBe('Kitchen speaker · incluido');
+  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, false)).toBe('Kitchen speaker · audio de la tele o de la entrada de línea · excluido');
+  expect(mapMusicDestinationLabel({ ...device, extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · se va a reemplazar el audio de la tele o de la entrada de línea');
+  expect(mapMusicDestinationLabel({ ...device, state: 'unavailable', extra: { tv_audio: true } }, true)).toBe('Kitchen speaker · no disponible · excluido');
 });
 test('music rerenders preserve modal and catalogue scroll and recover focus when the command is disabled or an item is replaced', () => {
   const focusCalls: Array<{ target: string; options: FocusOptions }> = [];

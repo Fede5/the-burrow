@@ -502,9 +502,9 @@ export function PageMark(props: { readonly visit: VisitId }): null {
 
 function sinceWords(since: number): string {
   try {
-    return new Date(since).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return new Date(since).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   } catch {
-    return 'a little while ago';
+    return 'hace un ratito';
   }
 }
 
@@ -517,8 +517,8 @@ export function EarlierCopyLine(): JSX.Element | null {
   return (
     <p className="earlier-copy" role="status">
       {copy.why === 'failed'
-        ? `The Burrow can't be reached right now. This is an earlier copy from ${when}.`
-        : `Still checking with the Burrow. This is an earlier copy from ${when}.`}
+        ? `No se puede llegar a La Madriguera ahora. Esta es una copia anterior de las ${when}.`
+        : `Todavía estamos consultando a La Madriguera. Esta es una copia anterior de las ${when}.`}
     </p>
   );
 }

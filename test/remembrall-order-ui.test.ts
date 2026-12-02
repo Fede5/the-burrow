@@ -62,12 +62,12 @@ describe('Remembrall in-order client', () => {
   test('Keeper gets a real 44px switch on every deck, members get none', () => {
     const on = shelfRow(ordered, keeper);
     const off = shelfRow(ordinary, keeper);
-    expect(on).toContain('In order: On');
-    expect(on).toContain('Parts open one at a time. The next opens when the one before is halfway learned.');
-    expect(on).toMatch(/<button[^>]*aria-pressed="true"[^>]*>In order: On<\/button>/);
-    expect(off).toMatch(/<button[^>]*aria-pressed="false"[^>]*>In order: Off<\/button>/);
-    expect(off).not.toContain('Parts open one at a time.');
-    expect(shelfRow(ordered, child)).not.toContain('In order:');
+    expect(on).toContain('En orden: Sí');
+    expect(on).toContain('Las partes se abren de a una. La siguiente se abre cuando la anterior está aprendida a la mitad.');
+    expect(on).toMatch(/<button[^>]*aria-pressed="true"[^>]*>En orden: Sí<\/button>/);
+    expect(off).toMatch(/<button[^>]*aria-pressed="false"[^>]*>En orden: No<\/button>/);
+    expect(off).not.toContain('Las partes se abren de a una.');
+    expect(shelfRow(ordered, child)).not.toContain('En orden:');
     const pressed: Deck[] = [];
     const tree = DeckRow({
       deck: ordered, me: keeper, ladder: [], first: true, go: () => undefined,
@@ -175,27 +175,27 @@ describe('Remembrall in-order client', () => {
   test('a studying in-order deck names its first waiting part, while other rows stay plain', () => {
     const later = { ...passage, note_id: 'note_third', passage_key: 'stanza-three', reference: 'She Walks in Beauty · stanza 3' };
     const html = shelfRow(ordered, child, [passage, later]);
-    expect(html).toContain('Next: She Walks in Beauty · stanza 2. Opens when She Walks in Beauty · stanza 1 is halfway learned');
-    expect(html).not.toContain('stanza 3. Opens');
-    expect(shelfRow(ordinary, child, [passage])).not.toContain('Next:');
-    expect(shelfRow(ordered, child, [])).not.toContain('Next:');
-    expect(shelfRow({ ...ordered, studying: 0 }, child, [passage])).not.toContain('Next:');
+    expect(html).toContain('Sigue: She Walks in Beauty · stanza 2. Se abre cuando She Walks in Beauty · stanza 1 esté aprendida a la mitad');
+    expect(html).not.toContain('stanza 3. Se abre');
+    expect(shelfRow(ordinary, child, [passage])).not.toContain('Sigue:');
+    expect(shelfRow(ordered, child, [])).not.toContain('Sigue:');
+    expect(shelfRow({ ...ordered, studying: 0 }, child, [passage])).not.toContain('Sigue:');
     expect(shelfRow(ordered, child, [{ ...passage, waiting_for: { ...waiting, reason: 'tomorrow' } }]))
-      .toContain('Next: She Walks in Beauty · stanza 2. Opens tomorrow');
+      .toContain('Sigue: She Walks in Beauty · stanza 2. Se abre mañana');
   });
 
   test('Keeper ladder substitutes waiting copy and leaves an ordinary level intact', () => {
     const halfway = renderToStaticMarkup(createElement(LadderPassageRow, { passage }));
-    expect(halfway).toContain('Opens when She Walks in Beauty · stanza 1 is halfway learned');
-    expect(halfway).not.toContain('Level 0 of 8');
+    expect(halfway).toContain('Se abre cuando She Walks in Beauty · stanza 1 esté aprendida a la mitad');
+    expect(halfway).not.toContain('Nivel 0 de 8');
     const tomorrow = renderToStaticMarkup(createElement(LadderPassageRow, {
       passage: { ...passage, waiting_for: { ...waiting, reason: 'tomorrow' } },
     }));
-    expect(tomorrow).toContain('Opens tomorrow');
+    expect(tomorrow).toContain('Se abre mañana');
     const normal = renderToStaticMarkup(createElement(LadderPassageRow, {
       passage: { ...passage, waiting_for: undefined },
     }));
-    expect(normal).toContain('Level 0 of 8 · growing');
-    expect(normal).not.toContain('Opens');
+    expect(normal).toContain('Nivel 0 de 8 · creciendo');
+    expect(normal).not.toContain('Se abre');
   });
 });

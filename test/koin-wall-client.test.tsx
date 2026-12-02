@@ -200,9 +200,9 @@ test('what a task pays stands beside it on her list at the wall: pays on an open
   const actions = { onMark: noop, onHear: noop };
   const open = render(createElement(TaskRow, { item, readAloud: false, actions, links: false }));
   // Restated for the picture kit: the coin beside what it pays is the kit's, in its 40 px box.
-  expect(open).toContain(`<span class="tasks-pays" aria-label="pays 5 Burrow Koin"><small>pays</small><span class="tasks-pays-mark" data-picture="koin" aria-hidden="true">${PIC('root', 'koin', 40)}</span><b>5</b></span>`);
+  expect(open).toContain(`<span class="tasks-pays" aria-label="paga 5 Koin de La Madriguera"><small>paga</small><span class="tasks-pays-mark" data-picture="koin" aria-hidden="true">${PIC('root', 'koin', 40)}</span><b>5</b></span>`);
   const done = render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions, links: false }));
-  expect(done).toContain('<small>earned</small>');
+  expect(done).toContain('<small>ganaste</small>');
   expect(render(createElement(TaskRow, { item: { ...(item as object), pays: null } as never, readAloud: false, actions, links: false }))).not.toContain('tasks-pays');
 });
 

@@ -83,7 +83,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
     const ready = all[0]!;
     expect(ready.props.className).toBe('cta');
     expect(ready.props.type).toBe('button');
-    expect(ready.props['aria-label']).toBe('Ready');
+    expect(ready.props['aria-label']).toBe('Listo');
     expect(ready.props.children).toBe('Ready');
 
     const html = renderToStaticMarkup(tree);
@@ -94,7 +94,7 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
     }
     // It reads the passage whole, says the reference, and asks nothing.
     expect(html).toContain('Hebrews 1:3-4');
-    expect(html).toContain('read it out loud');
+    expect(html).toContain('leelo en voz alta');
     expect(html).toContain('Being made so much better than the angels');
 
     // `shown` cannot change a rung that asks nothing — there is nothing to
@@ -150,16 +150,16 @@ describe('The Remembrall answers a verse by note and a card by id', () => {
   });
 
   test('a verse masthead says which rung; a card still counts through the day', () => {
-    expect(reviewSub(READ_CARD, 0, 11)).toBe('Family Verses · Level 0 of 9');
-    expect(reviewSub(CLOZE_CARD, 4, 11)).toBe('Family Verses · Level 3 of 9');
+    expect(reviewSub(READ_CARD, 0, 11)).toBe('Family Verses · Nivel 0 de 9');
+    expect(reviewSub(CLOZE_CARD, 4, 11)).toBe('Family Verses · Nivel 3 de 9');
     expect(reviewSub({ ...CLOZE_CARD, level: 9 }, 4, 11)).toBe(
-      'Family Verses · Level 9 of 9',
+      'Family Verses · Nivel 9 de 9',
     );
     // A card has no ladder, so it counts. The first argument is how many she
     // has ALREADY answered — `at` cannot count any more, because the queue is
     // refetched after every answer and the index is 0 again each time.
-    expect(reviewSub(PLAIN_CARD, 0, 11)).toBe('Catechism · 1 of 11');
-    expect(reviewSub(PLAIN_CARD, 10, 11)).toBe('Catechism · 11 of 11');
+    expect(reviewSub(PLAIN_CARD, 0, 11)).toBe('Catechism · 1 de 11');
+    expect(reviewSub(PLAIN_CARD, 10, 11)).toBe('Catechism · 11 de 11');
   });
 
   test('the masthead counts by answers given, and the welcome shows once', () => {

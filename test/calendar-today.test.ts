@@ -45,9 +45,10 @@ const SYNCED_AT = '2026-08-29T19:40:00.000Z';
  * is not simply the implementation copied into the assertion, and it stays
  * correct in a CI container running UTC.
  */
-const LOCAL_CLOCK = new Intl.DateTimeFormat('en-US', {
-  hour: 'numeric',
+const LOCAL_CLOCK = new Intl.DateTimeFormat('es-AR', {
+  hour: '2-digit',
   minute: '2-digit',
+  hourCycle: 'h23',
   timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 });
 
@@ -242,7 +243,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(html.length).toBeGreaterThan(0);
     expect(html).toContain('data-href="/calendar"');
-    expect(html).toContain('<span class="home-hk">Today</span>');
+    expect(html).toContain('<span class="home-hk">Hoy</span>');
     expect(html).not.toContain('🗓');
 
     // The pill's sentence is the server's, rendered verbatim and marked by kind.
@@ -269,7 +270,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // Clock labels are the server's; an all-day event says so instead.
     expect(html).toContain('>14:00<');
     expect(html).toContain('>17:00<');
-    expect(html).toContain('>all day<');
+    expect(html).toContain('>todo el día<');
 
     // A timed event with no clock label makes no claim about when it is —
     // it never borrows "all day" from the events that really are.
@@ -278,7 +279,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
       events: [{ ...FAMILY_TIMED, start_label: null }],
     });
     expect(unlabelled).toContain('Soccer practice');
-    expect(unlabelled).not.toContain('all day');
+    expect(unlabelled).not.toContain('todo el día');
     expect(unlabelled).not.toContain('cal-when');
 
     // A read-only mirror: nothing on this row is a control of its own.
@@ -323,14 +324,14 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const absent = homeHtml(null);
 
     // Connected with nothing on it still says whether Dad is free.
-    expect(empty).toContain('Nothing on the calendar today');
+    expect(empty).toContain('Hoy no hay nada en el calendario');
     expect(empty).toContain('Dad is free');
-    expect(empty).not.toContain("The Calendar isn't connected yet");
+    expect(empty).not.toContain('El Calendario todavía no está conectado');
 
     // Nobody has wired a feed: one quiet line, no pill, no list, no alarm.
-    expect(unconnected).toContain('The Calendar isn&#x27;t connected yet');
+    expect(unconnected).toContain('El Calendario todavía no está conectado');
     expect(unconnected).toContain('data-cal-state="not_connected"');
-    expect(unconnected).not.toContain('Nothing on the calendar today');
+    expect(unconnected).not.toContain('Hoy no hay nada en el calendario');
     expect(unconnected).not.toContain('data-cal-pill=');
     expect(unconnected).not.toContain('role="alert"');
     expect(unconnected).not.toMatch(/error|failed|problem|could not/i);
@@ -355,42 +356,42 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const never = homeHtml({ ...DAY, synced_at: null, stale: true });
     const expectedClock = LOCAL_CLOCK.format(new Date(SYNCED_AT));
 
-    expect(fresh).toContain('synced 4 min ago');
+    expect(fresh).toContain('sincronizado hace 4 min');
     expect(fresh).toContain('data-cal-stale="false"');
 
-    expect(stale).toContain(`last checked ${expectedClock}`);
+    expect(stale).toContain(`última revisión ${expectedClock}`);
     expect(stale).toContain('data-cal-stale="true"');
-    expect(stale).not.toContain('min ago');
-    expect(stale).not.toContain('synced ');
-    expect(expectedClock).toMatch(/^\d{1,2}:\d{2}\s?(AM|PM)$/);
+    expect(stale).not.toContain('hace ');
+    expect(stale).not.toContain('sincronizado ');
+    expect(expectedClock).toMatch(/^\d{2}:\d{2}$/);
 
-    expect(never).toContain('never synced');
-    expect(never).not.toContain('last checked');
-    expect(never).not.toContain('min ago');
+    expect(never).toContain('todavía no se sincronizó');
+    expect(never).not.toContain('última revisión');
+    expect(never).not.toContain('hace ');
 
     // The clock is read from synced_at, not printed from a constant.
     const other = '2026-08-29T17:05:00.000Z';
     const otherClock = LOCAL_CLOCK.format(new Date(other));
     expect(otherClock).not.toBe(expectedClock);
     expect(homeHtml({ ...DAY, synced_at: other, stale: true })).toContain(
-      `last checked ${otherClock}`,
+      `última revisión ${otherClock}`,
     );
 
-    expect(calendarSyncLine({ synced_at: null, stale: false })).toBe('never synced');
-    expect(calendarSyncLine({ synced_at: 'not a date', stale: false })).toBe('never synced');
+    expect(calendarSyncLine({ synced_at: null, stale: false })).toBe('todavía no se sincronizó');
+    expect(calendarSyncLine({ synced_at: 'not a date', stale: false })).toBe('todavía no se sincronizó');
     expect(calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, NOW)).toBe(
-      'synced 4 min ago',
+      'sincronizado hace 4 min',
     );
     expect(
       calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, new Date(SYNCED_AT)),
-    ).toBe('synced just now');
+    ).toBe('sincronizado recién');
     expect(calendarSyncLine({ synced_at: SYNCED_AT, stale: true }, NOW)).toBe(
-      `last checked ${expectedClock}`,
+      `última revisión ${expectedClock}`,
     );
     // A clock that has run backwards is not a reason to claim the future.
     expect(
       calendarSyncLine({ synced_at: SYNCED_AT, stale: false }, new Date('2026-08-29T19:00:00.000Z')),
-    ).toBe('synced just now');
+    ).toBe('sincronizado recién');
   });
 
   test('the wall shows the same day, headed by the pill, and nothing when there is no block', () => {
@@ -399,13 +400,13 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const unconnectedWall = panelHtml(NOT_CONNECTED);
 
     expect(wall.length).toBeGreaterThan(0);
-    expect(wall).toContain('<section class="cal-panel" aria-label="The Calendar">');
+    expect(wall).toContain('<section class="cal-panel" aria-label="El Calendario">');
     expect(wall).toContain('cal-pill cal-pill-ground');
     expect(wall).toContain('Dad is busy until 15:00');
     expect(wall).toContain('Nora turns nine');
     expect(wall).toContain('ThreatLocker sync');
     expect(wall).toContain('Dad · work');
-    expect(wall).toContain('synced 4 min ago');
+    expect(wall).toContain('sincronizado hace 4 min');
     // The pill is the headline: it precedes every event on the wall.
     expect(wall.indexOf('Dad is busy until 15:00')).toBeLessThan(
       wall.indexOf('Nora turns nine'),
@@ -415,9 +416,9 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     expect(wall).not.toContain('<input');
     expect(wall).not.toContain('data-href');
 
-    expect(emptyWall).toContain('Nothing on the calendar today');
+    expect(emptyWall).toContain('Hoy no hay nada en el calendario');
     expect(emptyWall).toContain('Dad is free');
-    expect(unconnectedWall).toContain('The Calendar isn&#x27;t connected yet');
+    expect(unconnectedWall).toContain('El Calendario todavía no está conectado');
     expect(unconnectedWall).not.toContain('data-cal-pill=');
 
     expect(panelHtml(null)).toBe('');
@@ -485,8 +486,8 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(homeWithout.length).toBeGreaterThan(0);
     expect(panelWithout.length).toBeGreaterThan(0);
-    expect(homeWithout).toContain('Read Proverbs 3');
-    expect(homeWithout).toContain('Narration');
+    expect(homeWithout).toContain('Leé Proverbs 3');
+    expect(homeWithout).toContain('Narración');
     expect(homeWithout).not.toContain('data-href="/calendar"');
     // With the calendar present the other lines are untouched; the day is added after them.
     const withCalendar = homeFor(DAY);

@@ -211,42 +211,42 @@ describe('C26 control gating: Start when idle, +5 / Restart / Stop while running
   test('idle: one Start button, the minutes, and today’s last roll call', () => {
     const html = renderToStaticMarkup(createElement(ZoneHomeCard, { me: SAM, view: ended('swept', T0 + 27 * MIN, true), skew: 0, onView: NOOP }));
     expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain('Start zone mode');
-    expect(html).toContain('30 minutes.');
-    expect(html).toContain('Earlier today · ended 07:37');
+    expect(html).toContain('Empezar el modo zonas');
+    expect(html).toContain('30 minutos.');
+    expect(html).toContain('Antes, hoy · terminó 07:37');
     expect(html).toContain('Barrido a las 07:37');
     for (const [, name, glyph] of GIRLS) { expect(html).toContain(`>${name}<`); expect(html).toContain(glyph); }
-    expect(html.match(/done 07:14/g)).toHaveLength(6);
+    expect(html.match(/listo 07:14/g)).toHaveLength(6);
     expect(html.match(/<svg class="seal"/g)).toHaveLength(6);
   });
 
   test('a buzzer roll call says who did not finish, in words', () => {
     const html = renderToStaticMarkup(createElement(ZoneHomeCard, { me: SAM, view: ended('buzzer', T0 + 30 * MIN, true), skew: 0, onView: NOOP }));
-    expect(html.match(/not finished/g)).toHaveLength(4);
+    expect(html.match(/sin terminar/g)).toHaveLength(4);
     expect(html).toContain('El tiempo se acabó a las 07:40');
   });
 
   test('running: the clock, time left, every girl’s state, the house, and +5, Restart, Stop', () => {
     const v = running();
     const html = renderToStaticMarkup(createElement(ZoneHomeCard, { me: SAM, view: v, skew: Date.parse(v.session!.now) - Date.now(), onView: NOOP }));
-    expect(html).toContain('Zone mode is on · morning');
+    expect(html).toContain('El modo zonas está activo · mañana');
     expect(html).toContain('role="timer"');
     expect(html).toContain('>23:41<');
-    expect(html).toContain('ends <b>07:40</b>');
+    expect(html).toContain('termina <b>07:40</b>');
     expect(html).toContain('Empezó a las 07:10 por vos, desde acá');
-    expect(html).toContain('3 left'); expect(html).toContain('1 left');
-    expect(html.match(/✓ done/g)).toHaveLength(2);
+    expect(html).toContain('faltan 3'); expect(html).toContain('faltan 1');
+    expect(html.match(/✓ listo/g)).toHaveLength(2);
     expect(html).toContain('<b>Pat</b> lo anunció');
     expect(html).toContain('<b>Música</b> todavía no se eligió');
     const buttons = [...html.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(m => m[1]!.replace(/<[^>]+>/g, '').replace(/\u00a0|&nbsp;/g, ' ').trim());
     // + a parent's Done beside each girl with zones open: Maya, Leo, Nora, Maya (C47).
-    expect(buttons).toEqual(['Listo✓', 'Listo✓', 'Listo✓', 'Listo✓', '+5 min', 'Restart', 'Stop']);
+    expect(buttons).toEqual(['Listo✓', 'Listo✓', 'Listo✓', 'Listo✓', '+5 min', 'Reiniciar', 'Parar']);
   });
 
   test('a girl’s home page carries no controls', () => {
     const v = running({}, false);
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: LEO, session: v.session!, serverNow: Date.parse(v.session!.now), today: LEO_TODAY, onMark: NOOP }));
-    for (const word of ['Start', 'Stop', 'Restart', '+5']) expect(html).not.toContain(`>${word}`);
+    for (const word of ['Empezar', 'Parar', 'Reiniciar', '+5']) expect(html).not.toContain(`>${word}`);
     // Her only buttons are her own zones' tick boxes.
     const labels = [...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map(m => m[1]);
     expect(labels).toEqual(['Tick Front Porch', 'Untick Kitchen']);
@@ -262,13 +262,13 @@ describe('C28 a girl sees the countdown and her own open zones, ticked through t
     const v = running({}, false);
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: LEO, session: v.session!, serverNow: Date.parse(v.session!.now), today: LEO_TODAY, onMark: NOOP }));
     expect(html).toContain('>23:41<');
-    expect(html).toContain('Your zones');
-    expect(html).toContain('<b>1 left</b> of 2');
+    expect(html).toContain('Tus zonas');
+    expect(html).toContain('<b>faltan 1</b> de 2');
     expect(html).toContain('>Front Porch<');
     expect(html).not.toContain('Make your bed');
     expect(html).not.toContain('Front Porch zone');
-    expect(html).toContain('Next call: <b>mitad del tiempo cuando falten 15</b>');
-    expect(html).toContain('>You<');
+    expect(html).toContain('Próxima llamada: <b>mitad del tiempo cuando falten 15</b>');
+    expect(html).toContain('>Vos<');
   });
 
   test('her open zone shows its painted picture, never the picture key as a word (#48)', () => {
@@ -285,8 +285,8 @@ describe('C28 a girl sees the countdown and her own open zones, ticked through t
     const v = running({}, false);
     const done: TasksToday = { ...LEO_TODAY, items: LEO_TODAY.items.map(i => (i.id === 'p' ? { ...i, done: true, state: 'done' as const } : i)) };
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: LEO, session: v.session!, serverNow: Date.parse(v.session!.now), today: done, onMark: NOOP }));
-    expect(html).toContain('All zones done');
-    expect(html).toContain('You finished your zones!');
+    expect(html).toContain('Todas las zonas listas');
+    expect(html).toContain('¡Terminaste tus zonas!');
     expect(html).toContain('<svg class="seal"');
   });
 
@@ -444,11 +444,11 @@ describe('C25 the settings form sends only what changed; empty music means voice
     expect(zoneSettingsPatch(saved, draft())).toEqual({});
     expect(zoneSettingsPatch(saved, draft({ minutes: '25', music: '  ' }))).toEqual({ minutes: 25, music: null });
     expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, finished: '{name} is DONE!' } }))).toEqual({ lines: { finished: '{name} is DONE!' } as ZoneSettings['lines'] });
-    expect(zoneSettingsPatch(saved, draft({ minutes: '4' }))).toBe('Minutes must be a whole number from 5 to 120.');
-    expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, stop: ' ' } }))).toBe('Every line needs some words.');
+    expect(zoneSettingsPatch(saved, draft({ minutes: '4' }))).toBe('Los minutos tienen que ser un número entero de 5 a 120.');
+    expect(zoneSettingsPatch(saved, draft({ lines: { ...saved.lines, stop: ' ' } }))).toBe('Cada línea necesita algunas palabras.');
   });
   test('the form says what an empty music field means, and lives in the Tasks keeper desk', () => {
-    expect(source('client/src/screens/ZoneSettings.tsx')).toContain('Empty means voice and lights only.');
+    expect(source('client/src/screens/ZoneSettings.tsx')).toContain('Vacío significa solo voz y luces.');
     expect(source('client/src/screens/TasksKeeper.tsx')).toContain('<ZoneSettingsSection request={request}/>');
   });
 });

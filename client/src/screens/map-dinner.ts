@@ -41,7 +41,7 @@ export function createDinnerCallControl(options: Options) {
         const result = await options.send();
         publish('idle', result.message);
       } catch {
-        publish('idle', "The house didn't answer.");
+        publish('idle', "La casa no respondió.");
       } finally { busy = false; }
     },
     dispose() { disposed = true; clear(); armedUntil = null; },

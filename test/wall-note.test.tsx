@@ -164,14 +164,14 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
 describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
   test('the section is a parent\'s page section that reads the note first', () => {
     const page = renderToStaticMarkup(createElement(NoteSection, { me: { id: 'u-sam', role: 'admin' } as never, go: () => {} }));
-    expect(page).toContain('<h1>The note</h1>');
-    expect(page).toContain('Reading the note.');
+    expect(page).toContain('<h1>La nota</h1>');
+    expect(page).toContain('Leyendo la nota.');
   });
 
   test('when a note was cleared and until when it can come back, in the house\'s words', () => {
     const now = new Date('2026-11-22T15:00:00.000Z'); // 9:00 AM in the house
-    expect(whenWords('2026-11-22T15:14:00.000Z', now)).toBe('09:14 ');
-    expect(whenWords('2026-11-23T15:14:00.000Z', now)).toBe('09:14  tomorrow');
+    expect(whenWords('2026-11-22T15:14:00.000Z', now)).toBe('09:14');
+    expect(whenWords('2026-11-23T15:14:00.000Z', now)).toBe('09:14 mañana');
   });
 
   test('its Back goes to the hub sections.ts names', async () => {
@@ -190,10 +190,10 @@ describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
   test('whenWords uses calendar day shift across DST fall-back and spring-forward transitions', () => {
     // Fall back day (Nov 1, 2026 in America/Chicago): 12:30 AM CDT -> 25h day, +86_400_000 ms is still Nov 1 CST.
     const fallBack = new Date('2026-11-01T05:30:00.000Z');
-    expect(whenWords('2026-11-02T15:00:00.000Z', fallBack)).toBe('09:00  tomorrow');
+    expect(whenWords('2026-11-02T15:00:00.000Z', fallBack)).toBe('09:00 mañana');
     // Spring forward day (Mar 14, 2027 in America/Chicago): 23h day.
     const springForward = new Date('2027-03-14T06:30:00.000Z');
-    expect(whenWords('2027-03-15T14:00:00.000Z', springForward)).toBe('09:00  tomorrow');
+    expect(whenWords('2027-03-15T14:00:00.000Z', springForward)).toBe('09:00 mañana');
   });
 
   test('NoteSection disables Bring it back once the restore window has expired', async () => {
@@ -217,7 +217,7 @@ describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
       const btn = dom.container.querySelector('[data-note-restore]')!;
       const props = Object.entries(btn).find(([k]) => k.startsWith('__reactProps$'))![1] as { disabled?: boolean };
       expect(props.disabled).toBe(true);
-      expect(dom.container.textContent).toContain('no longer be brought back');
+      expect(dom.container.textContent).toContain('Ya no se puede traer de vuelta');
     } finally {
       await act(async () => { root.unmount(); });
       setSystemTime();

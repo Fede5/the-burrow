@@ -181,7 +181,7 @@ for (const maintaining of [false, true]) {
       expect(loaded.passages[f.notes[0]].stage).toBe('learning');
       const waiting = verseLadder(f.db, f.me).find(p => p.note_id === f.notes[1])!.waiting_for!;
       expect(waiting).toMatchObject({ note_id: f.notes[0], reason: 'supported' });
-      expect(waitingLine(waiting)).toContain('with first letters');
+      expect(waitingLine(waiting)).toContain('con las primeras letras');
       // Exhaust today's targets without learning them. Tomorrow is still gated.
       for (let i = 0; i < 20 && current().task; i++) answer('help');
       expect(state().passages[f.notes[1]].stage).toBe('new');

@@ -81,17 +81,17 @@ export type DinnerSectionViewProps = {
 export function DinnerSectionView(props: DinnerSectionViewProps) {
   const { page, problem, editing, draft, busy } = props;
   return (
-    <section className="wall-settings dinner-page" aria-label="Dinner">
+    <section className="wall-settings dinner-page" aria-label="Cena">
       <div className="dinner-bar">
-        <button type="button" className="dinner-back" onClick={props.onBack}>Back</button>
+        <button type="button" className="dinner-back" onClick={props.onBack}>Volver</button>
         <div className="dinner-title">
-          <h1>Dinner</h1>
-          <p>one line a day</p>
+          <h1>Cena</h1>
+          <p>una línea por día</p>
         </div>
       </div>
       {problem ? <p className="dinner-problem" role="alert">{problem}</p> : null}
       {!page ? (
-        problem ? null : <p className="dinner-loading">Reading the days ahead…</p>
+        problem ? null : <p className="dinner-loading">Leyendo los días que vienen…</p>
       ) : (
         <ol className="dinner-days">
           {page.days.map((row) => {
@@ -108,7 +108,7 @@ export function DinnerSectionView(props: DinnerSectionViewProps) {
                     onSubmit={(event) => { event.preventDefault(); if (line && !busy) props.onSave(row.day, line); }}
                   >
                     <label className="dinner-field">
-                      <span>Dinner {tonight ? 'tonight' : `for ${name}`}</span>
+                      <span>Cena {tonight ? 'de esta noche' : `para el ${name}`}</span>
                       <input
                         type="text"
                         value={draft}
@@ -121,16 +121,16 @@ export function DinnerSectionView(props: DinnerSectionViewProps) {
                       />
                     </label>
                     {page.recent.length ? (
-                      <div className="dinner-chips" aria-label="Had before">
+                      <div className="dinner-chips" aria-label="Ya comidos antes">
                         {page.recent.map((dish) => (
                           <button key={dish} type="button" className="dinner-chip" disabled={busy} onClick={() => props.onDraft(dish)}>{dish}</button>
                         ))}
                       </div>
                     ) : null}
                     <div className="dinner-actions">
-                      <button type="button" className="dinner-chip" disabled={busy} onClick={props.onCancel}>Cancel</button>
-                      {row.dish ? <button type="button" className="dinner-chip" disabled={busy} onClick={() => props.onClear(row.day)}>Clear</button> : null}
-                      <button type="submit" className="dinner-chip dinner-done" disabled={busy || !line}>{busy ? 'Saving…' : 'Done'}</button>
+                      <button type="button" className="dinner-chip" disabled={busy} onClick={props.onCancel}>Cancelar</button>
+                      {row.dish ? <button type="button" className="dinner-chip" disabled={busy} onClick={() => props.onClear(row.day)}>Borrar</button> : null}
+                      <button type="submit" className="dinner-chip dinner-done" disabled={busy || !line}>{busy ? 'Guardando…' : 'Listo'}</button>
                     </div>
                   </form>
                 </li>
@@ -138,14 +138,14 @@ export function DinnerSectionView(props: DinnerSectionViewProps) {
             }
             return (
               <li key={row.day} className="dinner-row" data-dinner-day={row.day} data-tonight={tonight || undefined}>
-                <button type="button" className="dinner-open" disabled={busy} onClick={() => props.onOpen(row.day)} aria-label={`${name}: ${row.dish ?? 'nothing yet'}. Change it`}>
+                <button type="button" className="dinner-open" disabled={busy} onClick={() => props.onOpen(row.day)} aria-label={`${name}: ${row.dish ?? 'todavía nada'}. Cambiarla`}>
                   <span className="dinner-tile" aria-hidden="true"><i>{tile.weekday}</i><b>{tile.date}</b></span>
                   <span className="dinner-text">
-                    {tonight ? <span className="dinner-tonight">Tonight</span> : null}
-                    {row.dish ? <b>{row.dish}</b> : <span className="dinner-none">Nothing yet</span>}
-                    {row.dish && row.via === 'voice' ? <span className="dinner-pat"><i aria-hidden="true" />said to Pat</span> : null}
+                    {tonight ? <span className="dinner-tonight">Esta noche</span> : null}
+                    {row.dish ? <b>{row.dish}</b> : <span className="dinner-none">Todavía nada</span>}
+                    {row.dish && row.via === 'voice' ? <span className="dinner-pat"><i aria-hidden="true" />dicho a Pat</span> : null}
                   </span>
-                  <span className="dinner-change" aria-hidden="true">Change</span>
+                  <span className="dinner-change" aria-hidden="true">Cambiar</span>
                 </button>
               </li>
             );
@@ -210,7 +210,7 @@ export function DinnerSection({ go }: WallSettingsSectionProps) {
     if (day < currentToday) {
       setEditing(null);
       setDraft('');
-      setProblem('that day has gone by');
+      setProblem('ese día ya pasó');
       return;
     }
     setBusy(true);
@@ -241,7 +241,7 @@ export function DinnerSection({ go }: WallSettingsSectionProps) {
         if (day < currentToday) {
           setEditing(null);
           setDraft('');
-          setProblem('that day has gone by');
+          setProblem('ese día ya pasó');
           return;
         }
         const dish = pageRef.current?.days.find((row) => row.day === day)?.dish ?? '';

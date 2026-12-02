@@ -118,7 +118,7 @@ test('ISC-6: Owlery masks guest senders and retained recipients, retaining self 
 
 test('ISC-377: Owlery captions name a masked sender Someone and retain roster names', () => {
   const roster = new Map([['fixture-sam', { name: 'Sam' }]]);
-  expect(owleryClient.owlerySenderName('', roster)).toBe('Someone');
+  expect(owleryClient.owlerySenderName('', roster)).toBe('Alguien');
   expect(owleryClient.owlerySenderName('fixture-sam', roster)).toBe('Sam');
   expect(owleryClient.owlerySenderName('fixture-unknown', roster)).toBe('fixture-unknown');
 });
@@ -162,10 +162,10 @@ test('ISC-377: Owlery masks retained guest audiences and carriers, preserving re
 
 test('ISC-377: Owlery recipient captions use Someone and missing carriers use an owl', () => {
   const roster = new Map([['fixture-alex', { name: 'Alex' }]]);
-  expect(owleryClient.owleryAudienceName('', roster)).toBe('Someone');
-  expect(owleryClient.owleryAudienceName('everyone', roster)).toBe('everyone');
+  expect(owleryClient.owleryAudienceName('', roster)).toBe('Alguien');
+  expect(owleryClient.owleryAudienceName('everyone', roster)).toBe('todos');
   expect(owleryClient.owleryAudienceName('fixture-alex', roster)).toBe('Alex');
-  expect(owleryClient.owleryCarrierName(null)).toBe('an owl');
+  expect(owleryClient.owleryCarrierName(null)).toBe('una lechuza');
   expect(owleryClient.owleryCarrierName('Fixture owl')).toBe('Fixture owl');
 });
 

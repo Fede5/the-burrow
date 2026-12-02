@@ -209,7 +209,7 @@ const gradeLabels = (html: string) => [...html.matchAll(/<span class="ak-ease">(
 const gradeTimes = (html: string) => [...html.matchAll(/<span class="ak-time">([^<]*)<\/span>/g)].map((m) => textOf(m[1]!));
 const shownCounts = (html: string) =>
   Object.fromEntries(
-    [...html.matchAll(/<li class="ak-count[^"]*" data-q="(new|learn|due)"[^>]*><b>(\d+)<\/b>(New|Learn|Due)<\/li>/g)].map((m) => [m[1], Number(m[2])]),
+    [...html.matchAll(/<li class="ak-count[^"]*" data-q="(new|learn|due)"[^>]*><b>(\d+)<\/b>(Nuevas|Aprender|Para hoy)<\/li>/g)].map((m) => [m[1], Number(m[2])]),
   );
 const answersSent = (h: ReturnType<typeof studyHouse>) => h.sent.filter((s) => s.method === 'POST' && s.path.startsWith('/api/m/scriptorium/study/answer'));
 
@@ -229,7 +229,7 @@ describe('the study screen (client half)', () => {
     h.signIn(MAYA);
     const s = await h.study(fv.slug);
     const html = s.html();
-    expect(controlsOf(html).filter((c) => c === 'button:Show Answer')).toHaveLength(1);
+    expect(controlsOf(html).filter((c) => c === 'button:Mostrar la respuesta')).toHaveLength(1);
     expect(html).not.toContain('ak-grade');
     expect(textOf(html)).toContain('Front 1');
     expect(textOf(html)).not.toContain('Back 1');
@@ -243,7 +243,7 @@ describe('the study screen (client half)', () => {
     await s.settle();
     const html = s.html();
     expect(gradeLabels(html)).toEqual(['Again', 'Hard', 'Good', 'Easy']);
-    expect(controlsOf(html)).not.toContain('button:Show Answer');
+    expect(controlsOf(html)).not.toContain('button:Mostrar la respuesta');
     expect(textOf(html)).toContain('Front 1 Back 1');
   });
 
@@ -295,9 +295,9 @@ describe('the study screen (client half)', () => {
     expect(shownCounts(html)).toEqual({ new: 3, learn: 0, due: 0 });
     // Each number sits beside its own word; the current card's number is underlined (a class and
     // aria-current), never told apart by colour or place alone.
-    expect(html).toContain('<li class="ak-count is-current" data-q="new" aria-current="true"><b>3</b>New</li>');
-    expect(html).toContain('<li class="ak-count" data-q="learn"><b>0</b>Learn</li>');
-    expect(html).toContain('<li class="ak-count" data-q="due"><b>0</b>Due</li>');
+    expect(html).toContain('<li class="ak-count is-current" data-q="new" aria-current="true"><b>3</b>Nuevas</li>');
+    expect(html).toContain('<li class="ak-count" data-q="learn"><b>0</b>Aprender</li>');
+    expect(html).toContain('<li class="ak-count" data-q="due"><b>0</b>Para hoy</li>');
   });
 
   test("the end of the deck reads Anki's congratulations line exactly", async () => {
@@ -309,8 +309,8 @@ describe('the study screen (client half)', () => {
     s.view().props.onGrade(4);
     await s.settle();
     const html = s.html();
-    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('Congratulations! You have finished this deck for now.');
-    expect(textOf(html)).toBe('Decks Family Verses Congratulations! You have finished this deck for now. Undo');
+    expect(/<p class="ak-congrats-line">([^<]*)<\/p>/.exec(html)?.[1]).toBe('¡Felicitaciones! Terminaste este mazo por ahora.');
+    expect(textOf(html)).toBe('Mazos Family Verses ¡Felicitaciones! Terminaste este mazo por ahora. Deshacer');
   });
 
   test('the study screen holds only the allowed text and controls', async () => {
@@ -318,8 +318,8 @@ describe('the study screen (client half)', () => {
     // Maya may not edit a shared card: her screen has no Edit.
     h.signIn(MAYA);
     let s = await h.study(fv.slug);
-    expect(textOf(s.html())).toBe('Family Verses 3 New 0 Learn 0 Due Front 1 Show Answer Undo More');
-    expect(controlsOf(s.html())).toEqual(['button:Show Answer', 'button:Undo', 'button:More']);
+    expect(textOf(s.html())).toBe('Family Verses 3 Nuevas 0 Aprender 0 Para hoy Front 1 Mostrar la respuesta Deshacer Más');
+    expect(controlsOf(s.html())).toEqual(['button:Mostrar la respuesta', 'button:Deshacer', 'button:Más']);
     s.view().props.onReveal();
     await s.settle();
     s.view().props.onMenu();
@@ -327,9 +327,9 @@ describe('the study screen (client half)', () => {
     const controls = controlsOf(s.html());
     expect(controls.slice(0, 3)).toEqual(['button:<1m Again', 'button:<6m Hard', 'button:<10m Good']);
     expect(controls[3]).toMatch(/^button:\d+d Easy$/);
-    expect(controls.slice(4)).toEqual(['button:Undo', 'button:More', 'button:Bury Card', 'button:Suspend Card', 'button:Reset Card', 'button:Set Due Date']);
+    expect(controls.slice(4)).toEqual(['button:Deshacer', 'button:Más', 'button:Bury Card', 'button:Suspend Card', 'button:Reset Card', 'button:Set Due Date']);
     expect(textOf(s.html())).toMatch(
-      /^Family Verses 3 New 0 Learn 0 Due Front 1 Back 1 <1m Again <6m Hard <10m Good \d+d Easy Undo More Bury Card Suspend Card Reset Card Set Due Date$/,
+      /^Family Verses 3 Nuevas 0 Aprender 0 Para hoy Front 1 Back 1 <1m Again <6m Hard <10m Good \d+d Easy Deshacer Más Bury Card Suspend Card Reset Card Set Due Date$/,
     );
     s.ui.close();
 
@@ -337,7 +337,7 @@ describe('the study screen (client half)', () => {
     h.signIn(ALEX);
     const went: string[] = [];
     s = await h.study(fv.slug, (to) => went.push(to));
-    expect(controlsOf(s.html())).toEqual(['button:Show Answer', 'button:Undo', 'button:Edit', 'button:More']);
+    expect(controlsOf(s.html())).toEqual(['button:Mostrar la respuesta', 'button:Deshacer', 'button:Editar', 'button:Más']);
     s.view().props.onEdit();
     expect(went).toEqual([`/remembrall/notes/${encodeURIComponent(s.view().props.view.card.note_id)}/edit?deck=${fv.slug}`]);
   });
@@ -363,8 +363,8 @@ describe('the study screen (client half)', () => {
     s.view().props.onGrade(4);
     await s.settle();
     seen.push(s.html());
-    expect(seen[2]).toContain('Not saved');
-    expect(seen[3]).toContain('Congratulations!');
+    expect(seen[2]).toContain('No se guardó');
+    expect(seen[3]).toContain('¡Felicitaciones!');
     for (const html of seen) expect(html).not.toMatch(/<(input|textarea|select)\b|contenteditable|draggable/i);
   });
 

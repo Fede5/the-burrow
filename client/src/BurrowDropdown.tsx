@@ -78,7 +78,7 @@ export function burrowDropdownOutside(root: { contains(node: unknown): boolean }
   return !!root && !root.contains(target);
 }
 
-export function BurrowDropdown({ label, options, value, onChange, placeholder = 'Choose', disabled = false, className }: BurrowDropdownProps) {
+export function BurrowDropdown({ label, options, value, onChange, placeholder = 'Elegí', disabled = false, className }: BurrowDropdownProps) {
   const id = useId();
   const labelId = `${id}-label`, buttonId = `${id}-button`, listId = `${id}-list`;
   const selected = options.findIndex(option => option.id === value);

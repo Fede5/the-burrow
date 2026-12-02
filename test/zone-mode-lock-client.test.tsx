@@ -86,11 +86,11 @@ describe('C45 the parents’ home card', () => {
     const html = renderToStaticMarkup(createElement(ZoneHomeCard, { me: SAM, view: buzzer(LOCK), skew: 0, onView: NOOP }));
     expect(html).toContain(ZONE_LOCK_LINE);
     expect(html).toContain('data-zone="locked"');
-    expect(html).toContain('<b>Maya</b> still has Living Room y Backyard');
-    expect(html).toContain('<b>Nora</b> still has Study');
-    expect(html).not.toContain('<b>Leo</b> still has');
-    expect(html).toContain('Unlock</button>');
-    expect(html).toContain('Start zone mode');
+    expect(html).toContain('<b>Maya</b> todavía tiene Living Room y Backyard');
+    expect(html).toContain('<b>Nora</b> todavía tiene Study');
+    expect(html).not.toContain('<b>Leo</b> todavía tiene');
+    expect(html).toContain('Desbloquear</button>');
+    expect(html).toContain('Empezar el modo zonas');
     expect(buttons(html)).toBe(4); // Unlock, Start, + a parent's Done beside Maya and Nora (C47)
     expect(html.match(/aria-label="Marcar todas las zonas de [^"]+"/g)).toEqual(['aria-label="Marcar todas las zonas de Maya como hechas"', 'aria-label="Marcar todas las zonas de Nora como hechas"']);
     // Words AND a lock symbol, never colour alone.
@@ -101,7 +101,7 @@ describe('C45 the parents’ home card', () => {
     const asking = renderToStaticMarkup(createElement(ZoneLockBlock, { lock: LOCK, canUnlock: true, asking: true }));
     expect(asking).toContain('¿Desbloquear la tele y las computadoras ahora?');
     expect(asking).toContain('Sí, desbloquear');
-    expect(asking).toContain('Keep it locked');
+    expect(asking).toContain('Dejarlo bloqueado');
     expect(asking).not.toContain('zm-unlock');
     expect(buttons(asking)).toBe(2);
   });
@@ -119,11 +119,11 @@ describe('C45 a girl’s home', () => {
   test('the same sentence above her ordinary list, with no Unlock; what she still owes in words', () => {
     const maya = renderToStaticMarkup(createElement(ZoneLockedHome, { me: MAYA, lock: LOCK }));
     expect(maya).toContain(ZONE_LOCK_LINE);
-    expect(maya).toContain('Finish your zones on your Tasks list to unlock them.');
+    expect(maya).toContain('Terminá tus zonas en tu lista de Tareas para desbloquearlas.');
     expect(maya).not.toContain('<button');
     const leo = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));
     expect(leo).toContain(ZONE_LOCK_LINE);
-    expect(leo).toContain('Your zones are done. They unlock when every zone is done.');
+    expect(leo).toContain('Tus zonas están listas. Se desbloquean cuando todas las zonas estén listas.');
   });
 
   test('her ordinary list keeps her zones: the locked slot hides nothing', () => {

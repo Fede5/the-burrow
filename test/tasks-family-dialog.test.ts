@@ -15,8 +15,8 @@ test('family habits have prominent labelled streaks and an honest quiet zero sta
   const [habit, zero] = family.lists[0].habits;
   habit.streak = 4; zero.streak = 0;
   const html = render(createElement(TasksFamilyView, { family, go: () => {} }));
-  expect(html).toContain('🔥 4 days');
-  expect(html).toContain('no streak yet');
+  expect(html).toContain('🔥 4 días');
+  expect(html).toContain('todavía sin racha');
   expect(html).not.toMatch(/🔥\s*0/);
   expect(html).toContain('tasks-family-streak');
 });
@@ -34,7 +34,7 @@ test('family rows are individual buttons beside a separate parent-page link, and
   expect(links).toHaveLength(4);
   for (const link of links) expect(link).not.toMatch(/<button|<a\s[^>]*<a/);
   expect(html).toContain('Living Room</span>');
-  expect(html).toContain('Edit Living Room zone for Leo');
+  expect(html).toContain('Editar Living Room zone de Leo');
   expect(JSON.stringify(family)).toBe(before);
 });
 
@@ -45,7 +45,7 @@ test('the family pop-up uses the existing accessible overlay and has an always-v
   }));
   expect(html).toContain('role="dialog"');
   expect(html).toContain('aria-modal="true"');
-  expect(html).toContain('Change task for Fixture child');
-  expect(html).toContain('Close');
+  expect(html).toContain('Cambiar tarea de Fixture child');
+  expect(html).toContain('Cerrar');
   expect(html).toContain('role="status"');
 });

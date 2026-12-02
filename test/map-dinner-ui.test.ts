@@ -32,16 +32,16 @@ const html = (state: MapState) => renderToStaticMarkup(createElement(MapView, { 
 
 test('B1016-ISC-11 the parent Map renders a dinner button; member and guest Maps contain no dinner control', () => {
   const parent = html({ ...BASE, dinner: { ready: true } });
-  expect(parent).toContain('aria-label="Dinner call"');
-  expect(parent).toContain('Call dinner</button>');
+  expect(parent).toContain('aria-label="Llamado a cenar"');
+  expect(parent).toContain('Llamar a cenar</button>');
   expect(parent).not.toContain('Tap again to call dinner');
   for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Dinner call|Call dinner|map-dinner/);
 });
 
 test('B1016-ISC-7 the parent Map keeps a dormant dinner button disabled with honest words', () => {
   const markup = html({ ...BASE, dinner: { ready: false } });
-  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Call dinner<\/button>/);
-  expect(markup).toContain('Not set up');
+  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Llamar a cenar<\/button>/);
+  expect(markup).toContain('Sin configurar');
 });
 
 test('B1016-ISC-11 the dinner API wrapper sends one POST to the dedicated route', async () => {
@@ -94,26 +94,26 @@ test('B1016-ISC-11 pending calls disable the button and repeated taps cannot sen
   try {
     await f.control.press();
     const armed = renderToStaticMarkup(createElement(DinnerCallView, { ready: true, state: f.state() }));
-    expect(armed).toContain('Tap again to call dinner</button>');
+    expect(armed).toContain('Tocá de nuevo para llamar a cenar</button>');
     pending = f.control.press();
     await f.control.press();
     expect(f.calls()).toBe(1);
     expect(f.state().phase).toBe('sending');
     const sending = renderToStaticMarkup(createElement(DinnerCallView, { ready: true, state: f.state() }));
-    expect(sending).toMatch(/<button[^>]*disabled=""[^>]*>Calling dinner…<\/button>/);
+    expect(sending).toMatch(/<button[^>]*disabled=""[^>]*>Llamando a cenar…<\/button>/);
   } finally { release(); await pending; f.control.dispose(); }
 });
 
 test.each(['not_set_up', 'failed', 'entity_cooldown', 'actor_budget'] as const)(
   'B1016-ISC-7/9 shows the server refusal inline (%s)', async result => {
-    const message = result === 'not_set_up' ? 'Dinner call is not set up.' : "The house didn't answer.";
+    const message = result === 'not_set_up' ? 'Dinner call is not set up.' : "La casa no respondió.";
     const f = controlFixture(async () => ({ ok: false, result, message }));
     try {
       await f.control.press(); await f.control.press();
       expect(f.state()).toEqual({ phase: 'idle', message });
       const markup = renderToStaticMarkup(createElement(DinnerCallView, { ready: true, state: f.state() }));
       expect(markup).toContain('role="status"');
-      expect(markup).toContain(result === 'not_set_up' ? message : 'The house didn&#x27;t answer.');
+      expect(markup).toContain(result === 'not_set_up' ? message : 'La casa no respondió.');
     } finally { f.control.dispose(); }
   },
 );
@@ -122,7 +122,7 @@ test('B1016-ISC-9 a network failure gives a safe inline answer', async () => {
   const f = controlFixture(async () => { throw new Error('private upstream detail'); });
   try {
     await f.control.press(); await f.control.press();
-    expect(f.state()).toEqual({ phase: 'idle', message: "The house didn't answer." });
+    expect(f.state()).toEqual({ phase: 'idle', message: "La casa no respondió." });
   } finally { f.control.dispose(); }
 });
 

@@ -96,37 +96,37 @@ describe('ISC-65 · adding a verse produces two to four drafted meaning question
   test('Save says how many were drafted and where they wait; Waiting for a parent shows each one marked Draft', async () => {
     const h = house(3);
     const s = await addVerse(h);
-    expect(textOf(s.html())).toContain('Meaning: 3 questions are drafted for Romans 15:13. They wait for a parent to approve, and are not in this pile.');
-    expect(controlsOf(s.html())).toContain('a:Waiting for a parent');
+    expect(textOf(s.html())).toContain('Significado: hay 3 preguntas redactadas para Romans 15:13. Esperan que un padre las apruebe, y no están en esta pila.');
+    expect(controlsOf(s.html())).toContain('a:Esperando a un padre');
     expect(s.html()).toContain('href="/remembrall/decks/family-verses/waiting"');
 
     const w = await waiting(h, SAM);
     expect(w.props().drafts.length).toBe(3);
     const html = w.html();
     expect(textOf(html)).toContain(RULE_LINE);
-    expect(textOf(html)).toContain('Romans 15:13 · 3 waiting');
-    expect(html.match(/<span class="ak-tag draft">Draft<\/span>/g)!.length).toBe(3);
+    expect(textOf(html)).toContain('Romans 15:13 · 3 esperando');
+    expect(html.match(/<span class="ak-tag draft">Borrador<\/span>/g)!.length).toBe(3);
     for (let i = 1; i <= 3; i += 1) {
       expect(textOf(html)).toContain(`Invented question 1.${i}?`);
       expect(textOf(html)).toContain(`Invented answer 1.${i}.`);
     }
-    expect(controlsOf(html).filter((c) => c === 'button:Approve').length).toBe(3);
+    expect(controlsOf(html).filter((c) => c === 'button:Aprobar').length).toBe(3);
   });
 
   test('when nothing usable is drafted the screen says so, and a parent can Draft again', async () => {
     const h = house(1, 2);
     const s = await addVerse(h);
-    expect(textOf(s.html())).toContain('Meaning: no questions were drafted for Romans 15:13.');
-    expect(controlsOf(s.html())).toContain('button:Draft again');
+    expect(textOf(s.html())).toContain('Significado: no se redactó ninguna pregunta para Romans 15:13.');
+    expect(controlsOf(s.html())).toContain('button:Redactar de nuevo');
     s.props().onDraftAgain();
     await s.settle();
     expect(h.ai.writes).toBe(2);
-    expect(textOf(s.html())).toContain('Meaning: 2 questions are drafted for Romans 15:13.');
+    expect(textOf(s.html())).toContain('Significado: hay 2 preguntas redactadas para Romans 15:13.');
     // A girl's Save drafts too; she is not offered Draft again.
     const g = house(0);
     const girl = await addVerse(g, MAYA, false);
-    expect(textOf(girl.html())).toContain('Daddy or Mommy can ask for them again.');
-    expect(controlsOf(girl.html())).not.toContain('button:Draft again');
+    expect(textOf(girl.html())).toContain('Papá o Mamá pueden pedirlas de nuevo.');
+    expect(controlsOf(girl.html())).not.toContain('button:Redactar de nuevo');
   });
 });
 
@@ -152,7 +152,7 @@ describe('ISC-66 · Alex and Sam can approve a draft; everyone else is refused (
     await w.settle();
     expect(w.props().drafts.map((d) => d.id)).not.toContain(first.id);
     expect(w.props().drafts.length).toBe(2);
-    expect(textOf(w.html())).toContain(`Approved · 1 Approved ${first.question} Now a New card in Romans 15:13’s pile`);
+    expect(textOf(w.html())).toContain(`Aprobadas · 1 Aprobada ${first.question} Ahora es una tarjeta nueva en la pila de Romans 15:13`);
     expect(getMeaningDraft(h.db, first.id)).toMatchObject({ status: 'approved', approved_by: SAM });
     // Alex, on his own screen, sees the two still waiting.
     const c = await waiting(h, ALEX);
@@ -168,7 +168,7 @@ describe('ISC-67 · a parent can edit a draft\'s question and answer before appr
     const d = w.props().drafts[1]!;
     w.props().onEdit(d);
     await w.settle();
-    expect(controlsOf(w.html())).toEqual(expect.arrayContaining(['textarea:' + d.question, 'textarea:' + d.answer, 'button:Save', 'button:Cancel']));
+    expect(controlsOf(w.html())).toEqual(expect.arrayContaining(['textarea:' + d.question, 'textarea:' + d.answer, 'button:Guardar', 'button:Cancelar']));
     // A question is one line: the server says so and the editor stays.
     w.props().onEditing({ id: d.id, question: 'Two\nlines?', answer: d.answer });
     await w.settle();
@@ -183,7 +183,7 @@ describe('ISC-67 · a parent can edit a draft\'s question and answer before appr
     expect(w.props().editing).toBeNull();
     expect(getMeaningDraft(h.db, d.id)).toMatchObject({ question: 'What does an invented word mean?', answer: 'An invented answer,\nin two lines.', edited_by: ALEX, status: 'draft' });
     expect(w.html()).toContain('An invented answer,<br/>in two lines.');
-    expect(textOf(w.html())).toContain('Changed by a parent');
+    expect(textOf(w.html())).toContain('Cambiado por un padre');
   });
 
   test('Delete asks once; Keep it keeps the draft, Delete deletes it', async () => {
