@@ -238,7 +238,7 @@ describe('Illuminator editor UI', () => {
   test('generation is absent for members and offered on both faces to admins', () => {
     const memberMarkup = editor(member);
 
-    expect(memberMarkup).not.toContain('✦ Generate');
+    expect(memberMarkup).not.toContain('✦ Generar');
 
     for (const kind of ['basic', 'basic_reversed', 'cloze', 'verse'] as NoteKind[]) {
       const adminMarkup = editor(admin, {
@@ -251,20 +251,20 @@ describe('Illuminator editor UI', () => {
         media: null,
         cards: 1,
       });
-      expect(adminMarkup.match(/✦ Generate/g)).toHaveLength(2);
-      expect(adminMarkup).toContain('aria-label="Generate a front illustration"');
-      expect(adminMarkup).toContain('aria-label="Generate a back illustration"');
+      expect(adminMarkup.match(/✦ Generar/g)).toHaveLength(2);
+      expect(adminMarkup).toContain('aria-label="Generar una ilustración del frente"');
+      expect(adminMarkup).toContain('aria-label="Generar una ilustración del dorso"');
     }
   });
 
   test('painting state disables its action and names the in-flight work', () => {
     expect(illustrationButtonState('idle')).toEqual({
       disabled: false,
-      label: 'Generate',
+      label: 'Generar',
     });
     expect(illustrationButtonState('painting')).toEqual({
       disabled: true,
-      label: 'painting…',
+      label: 'pintando…',
     });
   });
 
@@ -286,13 +286,13 @@ describe('Illuminator editor UI', () => {
 
   test('provider outcomes stay in house voice', () => {
     expect(illustrationFailureMessage('unavailable')).toBe(
-      "The paints aren't out today.",
+      'Hoy no están las pinturas.',
     );
     expect(illustrationFailureMessage('cap')).toBe(
-      "That's enough painting for today — the dial is on the Keeper's Desk.",
+      'Por hoy alcanza de pintar — el dial está en el Escritorio del Keeper.',
     );
     expect(illustrationFailureMessage('failed')).toBe(
-      "The paint didn't take — try a different prompt.",
+      'La pintura no agarró — probá con otra descripción.',
     );
   });
 
@@ -326,7 +326,7 @@ describe('The Illuminator review screen', () => {
     );
     expect(deckBrowserSource).toContain("me.role === 'admin'");
     expect(deckBrowserSource).toContain('href="/illuminator"');
-    expect(deckBrowserSource).toContain('✦ The Illuminator');
+    expect(deckBrowserSource).toContain('✦ El Illuminator');
 
     const memberDeck = renderToStaticMarkup(
       createElement(DeckBrowser, {
@@ -342,9 +342,9 @@ describe('The Illuminator review screen', () => {
         go: () => {},
       }),
     );
-    expect(memberDeck).not.toContain('✦ The Illuminator');
+    expect(memberDeck).not.toContain('✦ El Illuminator');
     expect(adminDeck).toContain('href="/illuminator"');
-    expect(adminDeck).toContain('✦ The Illuminator');
+    expect(adminDeck).toContain('✦ El Illuminator');
   });
 
   test('the fake API flow resolves the passage before generating its draft', async () => {
@@ -380,19 +380,19 @@ describe('The Illuminator review screen', () => {
 
     expect(markup).toContain('<sup class="il-vnum">6</sup>');
     expect(markup).toContain('<sup class="il-vnum">7</sup>');
-    expect(markup).toContain('KJV · The family Bible');
-    expect(markup).toContain('This passage is new');
+    expect(markup).toContain('KJV · La Biblia de la familia');
+    expect(markup).toContain('Este pasaje es nuevo');
   });
 
   test('cards stay in the mockup order and expose edit, set-aside, and restore states', () => {
     const groups = groupIlluminatorComponents(draft.payload.components);
     expect(groups.map((group) => group.label)).toEqual([
-      'Recite',
-      'The ladder',
-      'First letters',
-      'Chain & scramble',
-      'The illumination',
-      'Good questions',
+      'Recitar',
+      'La escalera',
+      'Primeras letras',
+      'Cadena y desorden',
+      'La iluminación',
+      'Buenas preguntas',
     ]);
 
     const markup = illuminatorView();
@@ -401,16 +401,16 @@ describe('The Illuminator review screen', () => {
     expect(headings.every((index) => index >= 0)).toBe(true);
     expect(headings).toEqual([...headings].sort((a, b) => a - b));
     expect(markup).toContain('class="il-card il-card-aside"');
-    expect(markup).toContain('↩ restore');
-    expect(markup).toContain('✕ set aside');
-    expect(markup.match(/✎ edit/g)).toHaveLength(1);
+    expect(markup).toContain('↩ restaurar');
+    expect(markup).toContain('✕ descartar');
+    expect(markup.match(/✎ editar/g)).toHaveLength(1);
 
     const editing = illuminatorView(draft, passage, 'question:1');
     expect(editing).toContain('name="question-prompt"');
     expect(editing).toContain('name="question-answer"');
-    expect(editing).toContain('Question');
-    expect(editing).toContain('Answer');
-    expect(editing).toContain('save');
+    expect(editing).toContain('Pregunta');
+    expect(editing).toContain('Respuesta');
+    expect(editing).toContain('guardar');
     expect(
       questionEditPatch(
         'question:1',
@@ -486,7 +486,7 @@ describe('The Illuminator review screen', () => {
     expect(markup.match(/il-learner-nonmember/g)).toHaveLength(2);
     expect(
       markup.match(
-        /Not studying this deck yet — she joins from her own shelf, not here/g,
+        /Todavía no estudia este mazo: se suma desde su propio estante, no desde acá/g,
       ),
     ).toHaveLength(4);
     expect(approvedLearnerIds(draft)).toEqual([
@@ -559,22 +559,22 @@ describe('The Illuminator review screen', () => {
     const markup = illuminatorView(withoutAi);
 
     expect(markup).toContain(
-      'The question writer wasn’t available today. The scripture cards are still ready.',
+      'El redactor de preguntas no estuvo disponible hoy. Las tarjetas de la Escritura siguen listas.',
     );
     expect(markup).toContain(
-      'The paints aren’t out today. This set can still be approved without an illumination.',
+      'Hoy no están las pinturas. Este conjunto igual se puede aprobar sin iluminación.',
     );
-    expect(markup).toContain('↻ paint again');
-    expect(markup).toContain('Paint it your way');
+    expect(markup).toContain('↻ pintar de nuevo');
+    expect(markup).toContain('Pintalo a tu manera');
   });
 
   test('the custom painting prompt renders beside every repaint affordance', () => {
     // With art present it sits on the illumination card; with art missing it
     // sits under the paint-again section — both paths carry the input.
     const withArt = illuminatorView();
-    expect(withArt).toContain('Paint it your way');
+    expect(withArt).toContain('Pintalo a tu manera');
     expect(withArt).toContain(
-      'your words go to the painter exactly as written',
+      'tus palabras le llegan al pintor tal cual las escribas',
     );
   });
 
@@ -588,9 +588,9 @@ describe('The Illuminator review screen', () => {
     };
     const markup = illuminatorView(single);
 
-    expect(markup).toContain('1 card · 1 kind');
-    expect(markup).toContain('Approve 1 card → the family deck');
-    expect(markup).not.toContain('1 cards');
-    expect(markup).not.toContain('1 kinds');
+    expect(markup).toContain('1 tarjeta · 1 tipo');
+    expect(markup).toContain('Aprobar 1 tarjeta → el mazo de la familia');
+    expect(markup).not.toContain('1 tarjetas');
+    expect(markup).not.toContain('1 tipos');
   });
 });
