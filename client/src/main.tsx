@@ -55,7 +55,7 @@ function neutralScreen(reload: () => void): HTMLElement {
   screen.className = 'app';
   screen.setAttribute('role', 'status');
   const words = document.createElement('p');
-  words.textContent = 'Opening the Burrow again…';
+  words.textContent = 'Abriendo La Madriguera otra vez…';
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';

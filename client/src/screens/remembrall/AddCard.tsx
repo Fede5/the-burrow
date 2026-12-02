@@ -33,7 +33,7 @@ export type AddCardViewProps = {
 export function AddCardView(p: AddCardViewProps) {
   const type = p.types.find((t) => t.kind === p.kind) ?? p.types[0];
   return (
-    <section className="ak-add-screen" aria-label="Add">
+    <section className="ak-add-screen" aria-label="Agregar">
       <header className="pe-head">
         <p className="pe-crumbs">
           <a href={p.decks} onClick={p.onDecks}>Mazos</a> · {p.deck.name}

@@ -210,7 +210,7 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsf" aria-label="Faces">
+    <section className="wsf" aria-label="Caras">
       <div className="wsf-bar">
         <BackButton label="Volver a la pared de la cocina" onBack={() => go('/wall-settings')} />
         <div className="wsf-title"><h1>Caras</h1><p>en cada evento y lista</p></div>

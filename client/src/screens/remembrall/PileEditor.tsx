@@ -415,7 +415,7 @@ export function PileEditorView(p: PileEditorViewProps) {
             </div>
           ) : (
             <div className="pe-add-foot">
-              <p className="meta">A Cloze card of your own, hiding the words you tap. It joins this pile.</p>
+              <p className="meta">Una tarjeta de huecos propia, que esconde las palabras que toques. Se suma a este mazo.</p>
               <button className="ak-btn" type="button" onClick={() => p.onPick(null)}>Agregar una tarjeta</button>
             </div>
           )}

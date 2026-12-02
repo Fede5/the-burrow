@@ -466,7 +466,7 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
             return (
               <li key={girl.user_id} className={`zg-face${done ? ' done' : ''}${me_ ? ' me' : ''}`}>
                 <span className="zg-av" aria-hidden="true">{girl.glyph}{done ? <Seal /> : null}</span>
-                <span className="zg-fn">{me_ ? 'You' : girl.name}</span>
+                <span className="zg-fn">{me_ ? 'Vos' : girl.name}</span>
                 <span className="zg-fs">{done ? '✓ listo' : `faltan ${leftCount}`}</span>
               </li>
             );

@@ -285,7 +285,7 @@ export function composeRecipients(
     ...people
       .filter((person) => person.id !== meId)
       .map(({ id, name, glyph }) => ({ id, name, glyph })),
-    { id: 'everyone', name: 'Everyone', glyph: '❧' },
+    { id: 'everyone', name: 'Todos', glyph: '❧' },
   ];
 }
 
@@ -1634,7 +1634,7 @@ function ComposeView({
           {carriedStamp}
         </span>
       ) : null}
-      <Masthead title="Send a letter" />
+      <Masthead title="Mandar una carta" />
       <div className="pad">
         <button
           className="ow-back"
