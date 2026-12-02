@@ -187,7 +187,7 @@ export function ladderRungPresentation(
   rung: Pick<LadderPassage['rungs'][number], 'status'>,
 ): { className: string; status: string } {
   if (rung.status === 'done') {
-    return { className: 'ad-ladder-rung-done', status: 'climbed' };
+    return { className: 'ad-ladder-rung-done', status: 'superado' };
   }
   if (rung.status === 'current') {
     return { className: 'ad-ladder-rung-current', status: 'escalón actual' };
