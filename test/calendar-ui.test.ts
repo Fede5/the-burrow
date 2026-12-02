@@ -218,12 +218,12 @@ describe('The Calendar — the month page', () => {
     expect(grid.to).toBe('2026-12-05');
     expect(grid.weeks).toHaveLength(5);
     expect(grid.weeks.flat()).toHaveLength(35);
-    expect(monthTitle({ year: 2026, month: 10 })).toBe('November 2026');
-    expect(html).toContain('>The Calendar<');
-    expect(html).toContain('>November 2026<');
+    expect(monthTitle({ year: 2026, month: 10 })).toBe('Noviembre 2026');
+    expect(html).toContain('>El Calendario<');
+    expect(html).toContain('>Noviembre 2026<');
     expect(html.match(/data-cal-day="/g) ?? []).toHaveLength(35);
-    expect(html).toContain('>Sun</span>');
-    expect(html).toContain('>Sat</span>');
+    expect(html).toContain('>Dom</span>');
+    expect(html).toContain('>Sáb</span>');
     expect(cellFor(html, '2026-11-05')).toContain('data-today="true"');
     expect(cellFor(html, '2026-11-04')).toContain('data-today="false"');
     // Leading/trailing days are dimmed, never dropped.
@@ -305,8 +305,8 @@ describe('The Calendar — the month page', () => {
     expect(busy).toContain('>Sponsor call 1<');
     expect(busy).toContain('>Sponsor call 2<');
     expect(busy).not.toContain('>Sponsor call 3<');
-    expect(busy).toContain('+2 more');
-    expect(cellFor(monthHtml(RANGE), '2026-11-11')).not.toContain('more<');
+    expect(busy).toContain('+2 más');
+    expect(cellFor(monthHtml(RANGE), '2026-11-11')).not.toContain('más<');
   });
 
   test('opening a day prints its events with times, place and feed label', () => {
@@ -316,17 +316,17 @@ describe('The Calendar — the month page', () => {
     expect(html).toContain('data-cal-detail="2026-11-07"');
     expect(html).toContain('class="cal-detail-time">10:30 PM – 12:30 AM<');
     expect(html).toContain('class="cal-detail-where">I-30<');
-    expect(html).toContain('aria-label="Close this day"');
+    expect(html).toContain('aria-label="Cerrar este día"');
     // A backdrop exists only on glass; the desk shows the same node as a column.
     expect(html).toContain('class="cal-detail-backdrop touch-only"');
-    expect(quiet).toContain('Nothing on this day.');
+    expect(quiet).toContain('No hay nada este día.');
 
     const work = monthHtml(RANGE, { selected: '2026-11-01' });
     expect(work).toContain('class="cal-detail-time">2:00 PM – 3:00 PM<');
     expect(work).toContain('class="cal-detail-feed">Dad · work · <');
     expect(monthHtml(RANGE, { selected: '2026-11-02' }))
-      .toContain('class="cal-detail-time">All day<');
-    expect(eventTimeLabel(EVENTS[1]!)).toBe('All day');
+      .toContain('class="cal-detail-time">Todo el día<');
+    expect(eventTimeLabel(EVENTS[1]!)).toBe('Todo el día');
     expect(eventTimeLabel(EVENTS[0]!)).toBe('2:00 PM – 3:00 PM');
   });
 
@@ -349,7 +349,7 @@ describe('The Calendar — four honest connection states', () => {
     {
       name: 'nothing connected',
       kind: 'none',
-      text: "The Calendar isn't connected yet",
+      text: 'El Calendario todavía no está conectado',
       input: {
         feeds: [
           { ...FAMILY, state: 'not_connected' as const, last_synced_at: null, stale: true },
@@ -363,7 +363,7 @@ describe('The Calendar — four honest connection states', () => {
     {
       name: 'connected but never synced',
       kind: 'never',
-      text: 'never synced yet',
+      text: 'todavía no se sincronizó',
       input: {
         feeds: [{ ...FAMILY, last_synced_at: null, stale: true }],
         synced_at: null,
@@ -374,7 +374,7 @@ describe('The Calendar — four honest connection states', () => {
     {
       name: 'stale',
       kind: 'stale',
-      text: 'last checked 8:40 AM — may be out of date',
+      text: 'última revisión 08:40 — puede estar desactualizado',
       input: {
         feeds: [{ ...FAMILY, last_synced_at: '2026-11-05T14:40:00.000Z', stale: true }],
         synced_at: '2026-11-05T14:40:00.000Z',
@@ -385,7 +385,7 @@ describe('The Calendar — four honest connection states', () => {
     {
       name: 'fresh',
       kind: 'fresh',
-      text: 'synced 4 min ago',
+      text: 'sincronizado hace 4 min',
       input: {
         feeds: [FAMILY],
         synced_at: '2026-11-05T14:56:00.000Z',
@@ -442,12 +442,12 @@ describe('The Calendar — four honest connection states', () => {
   test('a server that never answers reads as not connected yet, never as an error', () => {
     const html = monthHtml(null, { reachable: false });
 
-    expect(html).toContain(escaped("The Calendar isn't connected yet"));
+    expect(html).toContain(escaped('El Calendario todavía no está conectado'));
     expect(html).toContain('data-cal-state="not-connected"');
     expect(html).not.toMatch(/error|failed|could not/i);
     // The month is still drawn, so the family sees where they are.
     expect(html.match(/data-cal-day="/g) ?? []).toHaveLength(35);
-    expect(html).toContain('>November 2026<');
+    expect(html).toContain('>Noviembre 2026<');
   });
 
   test('a paused or disconnected feed says so in its own legend row', () => {
@@ -459,11 +459,11 @@ describe('The Calendar — four honest connection states', () => {
       ],
     });
 
-    expect(html).toContain('>paused</span>');
-    expect(html).toContain('>disconnected — the Keeper can reconnect it</span>');
-    expect(feedStateNote({ ...FAMILY, state: 'paused' })).toBe('paused');
-    expect(feedStateNote({ ...FAMILY, state: 'not_connected' })).toBe('not connected yet');
-    expect(feedStateNote({ ...FAMILY, stale: true })).toBe('may be out of date');
+    expect(html).toContain('>en pausa</span>');
+    expect(html).toContain('>desconectado — el Keeper puede volver a conectarlo</span>');
+    expect(feedStateNote({ ...FAMILY, state: 'paused' })).toBe('en pausa');
+    expect(feedStateNote({ ...FAMILY, state: 'not_connected' })).toBe('todavía no está conectado');
+    expect(feedStateNote({ ...FAMILY, stale: true })).toBe('puede estar desactualizado');
     expect(feedStateNote(FAMILY)).toBeNull();
     // A feed's error text belongs to the Keeper, not the family's month.
     expect(html).not.toContain('invalid_grant');
@@ -490,20 +490,20 @@ describe("The Calendar — the Keeper's desk", () => {
     ]));
 
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('>The Calendar<');
+    expect(html).toContain('>El Calendario<');
     expect(html).toContain('data-feed="family"');
     expect(html).toContain('data-feed="work"');
     expect(html).toContain('>Dad · work</h3>');
     expect(html).toContain('>Dad</dd>');
-    expect(html).toContain('>the house</dd>');
+    expect(html).toContain('>la casa</dd>');
     expect(html).toContain('>family@example.com</dd>');
     expect(html).toContain('>alex@example.com</dd>');
-    expect(html).toContain('Last error: invalid_grant — Google refused the refresh token');
+    expect(html).toContain('Último error: invalid_grant — Google refused the refresh token');
     expect(html).toContain('data-state="disconnected"');
-    expect(html).toContain('>disconnected</span>');
-    expect(html).toContain('8:56 AM · 4 min ago');
-    expect(lastSyncedWord(FAMILY, NOW, 'America/Chicago')).toBe('8:56 AM · 4 min ago');
-    expect(html).toContain('Nothing here writes back to Google.');
+    expect(html).toContain('>desconectado</span>');
+    expect(html).toContain('08:56 · hace 4 min');
+    expect(lastSyncedWord(FAMILY, NOW, 'America/Chicago')).toBe('08:56 · hace 4 min');
+    expect(html).toContain('Nada de acá escribe de vuelta en Google.');
   });
 
   test('the three actions are offered only where they mean something', () => {
@@ -517,7 +517,7 @@ describe("The Calendar — the Keeper's desk", () => {
     expect(html).toContain('data-cal-action="family:pause"');
     expect(html).toContain('data-cal-action="work:resume"');
     expect(html).not.toContain('data-cal-action="work:pause"');
-    expect(html).toContain('>Sync now</button>');
+    expect(html).toContain('>Sincronizar ahora</button>');
   });
 
   test('a returned feed replaces its own row and nothing else', () => {
@@ -528,9 +528,9 @@ describe("The Calendar — the Keeper's desk", () => {
     expect(after.feeds[0]).toEqual(FAMILY);
     expect(after.feeds[1]!.state).toBe('paused');
     expect(before.feeds[1]!.state).toBe('connected');
-    expect(feedStateWord(after.feeds[1]!)).toBe('paused');
-    expect(feedStateWord({ ...FAMILY, stale: true })).toBe('connected · may be out of date');
-    expect(lastSyncedWord({ ...FAMILY, last_synced_at: null }, NOW)).toBe('never synced');
+    expect(feedStateWord(after.feeds[1]!)).toBe('en pausa');
+    expect(feedStateWord({ ...FAMILY, stale: true })).toBe('conectado · puede estar desactualizado');
+    expect(lastSyncedWord({ ...FAMILY, last_synced_at: null }, NOW)).toBe('todavía no se sincronizó');
   });
 
   test('nothing configured names the env drop-in and no secret at all', () => {
@@ -545,8 +545,8 @@ describe("The Calendar — the Keeper's desk", () => {
     expect(CALENDAR_DROP_IN).toBe('burrow.service.d/calendar.conf');
     expect(html).toContain('data-cal-state="unconfigured"');
     expect(html).toContain('burrow.service.d/calendar.conf');
-    expect(html).toContain('>none on file</dd>');
-    expect(html).toContain('>never synced</dd>');
+    expect(html).toContain('>ninguna registrada</dd>');
+    expect(html).toContain('>todavía no se sincronizó</dd>');
     expect(html).not.toMatch(/client_secret|refresh_token|access_token|password|Bearer /i);
     expect(html).not.toContain('data-cal-action=');
   });
@@ -576,8 +576,8 @@ describe('The Calendar leaves the rest of the Burrow alone', () => {
     expect(app).toContain("import './calendar.css';");
     expect(screen).toContain("go('/calendar/keeper')");
     // The family name lives in the masthead only.
-    expect(screen).toContain('title="The Calendar"');
-    expect(keeper).toContain('title="The Calendar"');
+    expect(screen).toContain('title="El Calendario"');
+    expect(keeper).toContain('title="El Calendario"');
     expect(css).toContain('.cal-page');
     for (const text of corpus) {
       expect(text).not.toMatch(/["'`]\/calender/i);
