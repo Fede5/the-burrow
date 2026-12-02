@@ -71,7 +71,10 @@ export const keeperMarkerStyle = (point: MapPoint): MarkerStyle => ({
 });
 
 const floorName = (floor: FloorNumber): string => (
-  floor === 1 ? 'first' : 'second'
+  floor === 1 ? 'la planta baja' : 'el primer piso'
+);
+const floorTitle = (floor: FloorNumber): string => (
+  floor === 1 ? 'Planta baja' : 'Primer piso'
 );
 
 function clampMapCoordinate(value: number): number {
@@ -201,14 +204,14 @@ export const MAP_KIND_FILTERS: readonly {
   kind: MapKindFilter;
   label: string;
 }[] = [
-  { kind: 'all', label: 'All' },
-  { kind: 'light', label: 'Lights' },
-  { kind: 'switch', label: 'Switches' },
-  { kind: 'media', label: 'Media' },
-  { kind: 'camera', label: 'Cameras' },
-  { kind: 'door', label: 'Doors' },
-  { kind: 'motion', label: 'Motion' },
-  { kind: 'temp', label: 'Temps' },
+  { kind: 'all', label: 'Todas' },
+  { kind: 'light', label: 'Luces' },
+  { kind: 'switch', label: 'Llaves' },
+  { kind: 'media', label: 'Multimedia' },
+  { kind: 'camera', label: 'Cámaras' },
+  { kind: 'door', label: 'Puertas' },
+  { kind: 'motion', label: 'Movimiento' },
+  { kind: 'temp', label: 'Temperaturas' },
 ];
 
 export function matchesMapFilter(
@@ -342,18 +345,18 @@ export function mapRoomLabel(
 
 export function mapRefreshNotice(report: MapRefreshReport): string {
   if (!report.inserted && !report.renamed && !report.missing.length) {
-    return 'The house answered: nothing new, every name agrees.';
+    return 'La casa respondió: nada nuevo, todos los nombres coinciden.';
   }
   const parts = [
-    `${report.inserted} new mark${report.inserted === 1 ? '' : 's'}`,
-    `${report.renamed} name${report.renamed === 1 ? '' : 's'} corrected`,
+    `${report.inserted} ${report.inserted === 1 ? 'marca nueva' : 'marcas nuevas'}`,
+    `${report.renamed} ${report.renamed === 1 ? 'nombre corregido' : 'nombres corregidos'}`,
   ];
   if (report.missing.length) {
     parts.push(
-      `${report.missing.length} the house no longer answers for`,
+      `${report.missing.length} por las que la casa ya no responde`,
     );
   }
-  return `The house answered: ${parts.join(', ')}.`;
+  return `La casa respondió: ${parts.join(', ')}.`;
 }
 
 export function replaceMappedDevice(
@@ -425,7 +428,7 @@ function MapDeviceActions({
         disabled={busyEntity !== null}
         onClick={() => onToggleHidden(device)}
       >
-        {device.hidden ? 'Show' : 'Hide'}
+        {device.hidden ? 'Mostrar' : 'Ocultar'}
       </button>
       {!renaming ? (
         <button
@@ -434,7 +437,7 @@ function MapDeviceActions({
           disabled={busyEntity !== null}
           onClick={() => onBeginRename(device)}
         >
-          Rename
+          Renombrar
         </button>
       ) : null}
       {device.room !== null && onToggleHero ? (
@@ -445,29 +448,29 @@ function MapDeviceActions({
           disabled={busyEntity !== null}
           onClick={() => onToggleHero(device)}
         >
-          {device.hero === 1 ? 'Remove hero' : 'Make hero'}
+          {device.hero === 1 ? 'Quitar destacada' : 'Hacer destacada'}
         </button>
       ) : null}
       {device.room !== null && onOpenFineTune ? (
         <button
           className="ad-button btn btn-quiet"
           type="button"
-          aria-label={`Fine-tune ${device.display_name} in its room`}
+          aria-label={`Ajustar ${device.display_name} dentro de su ambiente`}
           disabled={busyEntity !== null}
           onClick={() => onOpenFineTune(device)}
         >
-          Fine tune room
+          Ajustar en el ambiente
         </button>
       ) : null}
       {device.room !== null && onSendToDrawer ? (
         <button
           className="ad-button btn btn-quiet"
           type="button"
-          aria-label={`Send ${device.display_name} back to the unsorted drawer`}
+          aria-label={`Mandar ${device.display_name} de vuelta al cajón sin ordenar`}
           disabled={busyEntity !== null}
           onClick={() => onSendToDrawer(device)}
         >
-          Send to drawer
+          Mandar al cajón
         </button>
       ) : null}
     </div>
@@ -492,7 +495,7 @@ function MapRename({
   return (
     <div className="ad-map-rename">
       <label className="ad-field">
-        <span>Map name</span>
+        <span>Nombre en el mapa</span>
         <input
           value={rename.value}
           autoFocus
@@ -509,7 +512,7 @@ function MapRename({
           disabled={!rename.value.trim() || busyEntity !== null}
           onClick={onSaveRename}
         >
-          Save name
+          Guardar nombre
         </button>
         <button
           className="ad-button btn btn-quiet"
@@ -517,7 +520,7 @@ function MapRename({
           disabled={busyEntity !== null}
           onClick={onCancelRename}
         >
-          Cancel
+          Cancelar
         </button>
       </div>
     </div>
@@ -538,7 +541,7 @@ function MapDriveByField({
   if (device.kind !== 'media' || !remoteCapable) return null;
   return (
     <label className="ad-field ad-map-drive">
-      <span>Who may drive</span>
+      <span>Quién puede manejarlo</span>
       <select
         value={device.drive_by ?? 'adults'}
         disabled={busyEntity !== null}
@@ -547,8 +550,8 @@ function MapDriveByField({
           onChange(device, driveBy);
         }}
       >
-        <option value="adults">Adults only</option>
-        <option value="all">Everyone</option>
+        <option value="adults">Solo adultos</option>
+        <option value="all">Todos</option>
       </select>
     </label>
   );
@@ -606,7 +609,7 @@ function KeeperRoomFineTune({
       art={roomArt.art}
       planClassName="ad-map-room-plan"
       planFineTuneId={device.entity_id}
-      closeLabel="Close room view"
+      closeLabel="Cerrar la vista del ambiente"
       onClose={onClose}
       planChildren={inventory.map(({ candidate, coordinates }) => {
         const className = [
@@ -637,7 +640,7 @@ function KeeperRoomFineTune({
             style={keeperRoomMarkerStyle(coordinates)}
             data-room-entity-id={candidate.entity_id}
             type="button"
-            aria-label={`Fine-tune ${candidate.display_name} inside ${room.label}`}
+            aria-label={`Ajustar ${candidate.display_name} dentro de ${room.label}`}
             aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
             disabled={busyEntity !== null}
             onPointerDown={(event) => onPointerDown(event, candidate)}
@@ -666,7 +669,7 @@ function KeeperRoomFineTune({
             disabled={busyEntity !== null}
             onClick={() => onToggleHero(device)}
           >
-            {device.hero === 1 ? 'Remove hero' : 'Make hero'}
+            {device.hero === 1 ? 'Quitar destacada' : 'Hacer destacada'}
           </button>
           <button
             className="ad-button btn btn-quiet"
@@ -674,7 +677,7 @@ function KeeperRoomFineTune({
             disabled={busyEntity !== null || (device.room_x === null && device.room_y === null)}
             onClick={() => onReset(device)}
           >
-            Reset to floor position
+            Volver a la posición del piso
           </button>
         </div>
       </div>
@@ -858,8 +861,8 @@ export function KeeperMapEditor({
     <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
       <div className="ad-section-head">
         <div>
-          <p className="label">The Marauder&apos;s Map</p>
-          <h1 id="ad-map-heading">Put every mark in its proper place</h1>
+          <p className="label">El Mapa del Merodeador</p>
+          <h1 id="ad-map-heading">Poné cada marca en su lugar</h1>
         </div>
         {onRefresh ? (
           <button
@@ -868,7 +871,7 @@ export function KeeperMapEditor({
             disabled={refreshing || busyEntity !== null}
             onClick={onRefresh}
           >
-            {refreshing ? 'Asking the house…' : 'Ask the house'}
+            {refreshing ? 'Preguntándole a la casa…' : 'Preguntarle a la casa'}
           </button>
         ) : null}
       </div>
@@ -877,7 +880,7 @@ export function KeeperMapEditor({
         {notice}
       </p>
 
-      <div className="ad-map-floor-picker" role="group" aria-label="Map floor">
+      <div className="ad-map-floor-picker" role="group" aria-label="Piso del mapa">
         {([1, 2] as const).map((floor) => (
           <button
             key={floor}
@@ -885,25 +888,25 @@ export function KeeperMapEditor({
             aria-pressed={selectedFloor === floor}
             onClick={() => onFloorChange(floor)}
           >
-            {floor === 1 ? 'First floor' : 'Second floor'}
+            {floor === 1 ? 'Planta baja' : 'Primer piso'}
           </button>
         ))}
       </div>
 
       <div className="card ad-card ad-map-filter">
         <label className="ad-field ad-map-filter-search">
-          <span>Find a mark</span>
+          <span>Buscar una marca</span>
           <input
             type="search"
             value={query}
-            placeholder="name or entity id…"
+            placeholder="nombre o id de la entidad…"
             onChange={(event) => onQueryChange(event.currentTarget.value)}
           />
         </label>
         <div
           className="ad-map-filter-kinds"
           role="group"
-          aria-label="Filter marks by kind"
+          aria-label="Filtrar marcas por tipo"
         >
           {MAP_KIND_FILTERS.map(({ kind, label }) => (
             <button
@@ -921,14 +924,14 @@ export function KeeperMapEditor({
       <div className="card ad-card ad-map-board">
         <div className="ad-map-board-head">
           <div>
-            <p className="label">{floorName(selectedFloor)} floor</p>
-            <h2>Drag a mark to move it</h2>
+            <p className="label">{floorTitle(selectedFloor)}</p>
+            <h2>Arrastrá una marca para moverla</h2>
           </div>
           <div className="ad-map-board-note">
             <p id="ad-map-placement-help">
             {placing
-              ? `Choose a point for ${placingDevice?.display_name ?? 'this mark'}.`
-              : `${placed.length} placed on this floor`}
+              ? `Elegí un punto para ${placingDevice?.display_name ?? 'esta marca'}.`
+              : `${placed.length} ubicadas en este piso`}
             </p>
             <button
               className="ad-map-names-switch"
@@ -937,7 +940,7 @@ export function KeeperMapEditor({
               aria-checked={showNames}
               onClick={() => onShowNamesChange(!showNames)}
             >
-              <span>Names</span>
+              <span>Nombres</span>
               <span className="ad-map-names-track" aria-hidden="true">
                 <span className="ad-map-names-knob" />
               </span>
@@ -949,7 +952,7 @@ export function KeeperMapEditor({
                 disabled={busyEntity !== null}
                 onClick={onCancelPlace}
               >
-                Cancel placement
+                Cancelar ubicación
               </button>
             ) : null}
           </div>
@@ -963,7 +966,7 @@ export function KeeperMapEditor({
           <div className="ad-map-plan-canvas" style={houseCanvasStyle(MAP_PLAN.canvas)}>
           <img
             src={assetSources?.[selectedFloor] ?? MAP_PLAN.floors[selectedFloor].image}
-            alt={`Illustrated ${floorName(selectedFloor)} floor map. Rooms: ${
+            alt={`Mapa ilustrado de ${floorName(selectedFloor)}. Ambientes: ${
               selected?.rooms.map((room) => room.label).join(', ') ?? ''
             }.`}
             width={MAP_PLAN.canvas.width}
@@ -988,11 +991,11 @@ export function KeeperMapEditor({
                   type="button"
                   style={keeperMarkerStyle(point)}
                   data-entity-id={device.entity_id}
-                  aria-label={`Move ${device.display_name}${
-                    device.hidden ? ' (hidden from the family map)' : ''
-                  }. Use arrow keys for precise placement`}
+                  aria-label={`Mover ${device.display_name}${
+                    device.hidden ? ' (oculta del mapa de la familia)' : ''
+                  }. Usá las flechas para ubicarla con precisión`}
                   aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
-                  title={`${device.display_name} (${device.entity_id}) · drag to reposition`}
+                  title={`${device.display_name} (${device.entity_id}) · arrastrá para reubicar`}
                   disabled={busyEntity !== null}
                   onPointerDown={(event) => onMarkerPointerDown(event, device)}
                   onPointerMove={(event) => onMarkerPointerMove(event, device)}
@@ -1023,13 +1026,13 @@ export function KeeperMapEditor({
                     className={`ad-map-marker-hero-toggle ad-map-marker-hero-${point.x > 70 ? 'left' : 'right'}`}
                     type="button"
                     style={keeperMarkerStyle(point)}
-                    aria-label={`${device.hero === 1 ? 'Demote' : 'Promote'} ${device.display_name} ${device.hero === 1 ? 'from' : 'to'} hero`}
+                    aria-label={`${device.hero === 1 ? 'Quitar' : 'Hacer'} ${device.display_name} ${device.hero === 1 ? 'de' : 'marca'} destacada`}
                     aria-pressed={device.hero === 1}
                     data-map-hero={device.hero === 1 ? 'true' : 'false'}
                     disabled={busyEntity !== null}
                     onClick={() => onToggleHero(device)}
                   >
-                    Hero
+                    Destacada
                   </button>
                 ) : null}
               </Fragment>
@@ -1039,7 +1042,7 @@ export function KeeperMapEditor({
             <button
               type="button"
               className="ad-map-place-target"
-              aria-label={`Choose where to place ${placingDevice.display_name}`}
+              aria-label={`Elegí dónde ubicar ${placingDevice.display_name}`}
               aria-describedby="ad-map-placement-help"
               aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter Space Escape"
               autoFocus
@@ -1067,20 +1070,20 @@ export function KeeperMapEditor({
       <div className="card ad-card ad-map-placed">
         <div className="ad-card-title">
           <div>
-            <p className="label">Placed marks</p>
-            <h2>Marks on the {floorName(selectedFloor)} floor</h2>
+            <p className="label">Marcas ubicadas</p>
+            <h2>Marcas en {floorName(selectedFloor)}</h2>
           </div>
           <span className="ad-state">
             {filterActive
-              ? `${mappedOnFloor.length} of ${mappedOnFloorAll.length} mapped`
-              : `${mappedOnFloorAll.length} mapped`}
+              ? `${mappedOnFloor.length} de ${mappedOnFloorAll.length} en el mapa`
+              : `${mappedOnFloorAll.length} en el mapa`}
           </span>
         </div>
         <p className="ad-map-drawer-help">
-          Hidden marks stay here so a Keeper can show or rename them again.
-          Pick a different room and choose move to re-home a mark, or send it
-          back to the drawer. Arrow keys move a focused mark one step; hold
-          Shift for five.
+          Las marcas ocultas quedan acá para que un Keeper pueda mostrarlas o renombrarlas de nuevo.
+          Elegí otro ambiente y tocá mover para cambiar una marca de lugar, o mandala
+          de vuelta al cajón. Las flechas mueven una marca enfocada un paso; con
+          Shift, cinco.
         </p>
         <div className="ad-map-placed-list">
           {mappedOnFloor.map((device) => {
@@ -1098,9 +1101,9 @@ export function KeeperMapEditor({
                       {roomLabels.get(device.room!) ?? device.room}
                       {' · '}
                       {device.entity_id}
-                      {device.hidden ? ' · hidden from the family map' : ' · visible'}
+                      {device.hidden ? ' · oculta del mapa de la familia' : ' · visible'}
                       {missingFromHouse?.has(device.entity_id)
-                        ? ' · the house no longer answers'
+                        ? ' · la casa ya no responde'
                         : ''}
                     </small>
                   </span>
@@ -1113,7 +1116,7 @@ export function KeeperMapEditor({
                 </div>
 
                 <label className="ad-field ad-map-room">
-                  <span>Room</span>
+                  <span>Ambiente</span>
                   <select
                     value={choice}
                     disabled={busyEntity !== null}
@@ -1125,7 +1128,7 @@ export function KeeperMapEditor({
                     {mapping.floors.flatMap((floor) => (
                       floor.rooms.map((room) => (
                         <option key={room.id} value={room.id}>
-                          {room.label} · {floorName(floor.floor)} floor
+                          {room.label} · {floorTitle(floor.floor)}
                         </option>
                       ))
                     ))}
@@ -1139,7 +1142,7 @@ export function KeeperMapEditor({
                     disabled={!choice || busyEntity !== null}
                     onClick={() => onBeginPlace(device)}
                   >
-                    Move on map
+                    Mover en el mapa
                   </button>
                   <MapDeviceActions
                     device={device}
@@ -1166,9 +1169,9 @@ export function KeeperMapEditor({
             );
           })}
           {mappedOnFloorAll.length === 0 ? (
-            <p className="meta">No marks belong to this floor yet.</p>
+            <p className="meta">Todavía no hay marcas en este piso.</p>
           ) : mappedOnFloor.length === 0 ? (
-            <p className="meta">No marks on this floor match the filter.</p>
+            <p className="meta">Ninguna marca de este piso coincide con el filtro.</p>
           ) : null}
         </div>
       </div>
@@ -1176,18 +1179,18 @@ export function KeeperMapEditor({
       <div className="card ad-card ad-map-drawer">
         <div className="ad-card-title">
           <div>
-            <p className="label">Unsorted drawer</p>
-            <h2>Marks waiting for a room</h2>
+            <p className="label">Cajón sin ordenar</p>
+            <h2>Marcas esperando un ambiente</h2>
           </div>
           <span className="ad-state">
             {filterActive
-              ? `${unsorted.length} of ${unsortedAll.length} waiting`
-              : `${unsortedAll.length} waiting`}
+              ? `${unsorted.length} de ${unsortedAll.length} esperando`
+              : `${unsortedAll.length} esperando`}
           </span>
         </div>
         <p className="ad-map-drawer-help">
-          Pick a room, choose place, then tap the right spot on that floor.
-          Hiding removes a mark from the family map without forgetting it.
+          Elegí un ambiente, tocá ubicar y después tocá el lugar justo en ese piso.
+          Ocultar saca una marca del mapa de la familia sin olvidarla.
         </p>
         <div className="ad-map-drawer-list">
           {unsorted.map((device) => {
@@ -1203,9 +1206,9 @@ export function KeeperMapEditor({
                     <strong>{device.display_name}</strong>
                     <small>
                       {device.kind} · {device.entity_id}
-                      {device.hidden ? ' · hidden from the family map' : ''}
+                      {device.hidden ? ' · oculta del mapa de la familia' : ''}
                       {missingFromHouse?.has(device.entity_id)
-                        ? ' · the house no longer answers'
+                        ? ' · la casa ya no responde'
                         : ''}
                     </small>
                   </span>
@@ -1218,7 +1221,7 @@ export function KeeperMapEditor({
                 </div>
 
                 <label className="ad-field ad-map-room">
-                  <span>Room</span>
+                  <span>Ambiente</span>
                   <select
                     value={choice}
                     disabled={busyEntity !== null}
@@ -1227,11 +1230,11 @@ export function KeeperMapEditor({
                       onRoomChoice(device, roomId);
                     }}
                   >
-                    <option value="">Pick a room…</option>
+                    <option value="">Elegí un ambiente…</option>
                     {mapping.floors.flatMap((floor) => (
                       floor.rooms.map((room) => (
                         <option key={room.id} value={room.id}>
-                          {room.label} · {floorName(floor.floor)} floor
+                          {room.label} · {floorTitle(floor.floor)}
                         </option>
                       ))
                     ))}
@@ -1245,7 +1248,7 @@ export function KeeperMapEditor({
                     disabled={!choice || busyEntity !== null}
                     onClick={() => onBeginPlace(device)}
                   >
-                    Place on map
+                    Ubicar en el mapa
                   </button>
                   <MapDeviceActions
                     device={device}
@@ -1269,9 +1272,9 @@ export function KeeperMapEditor({
             );
           })}
           {unsortedAll.length === 0 ? (
-            <p className="meta">Every imported mark has a room.</p>
+            <p className="meta">Todas las marcas importadas tienen ambiente.</p>
           ) : unsorted.length === 0 ? (
-            <p className="meta">No waiting marks match the filter.</p>
+            <p className="meta">Ninguna marca en espera coincide con el filtro.</p>
           ) : null}
         </div>
       </div>
@@ -1348,20 +1351,20 @@ export function KeeperSpellsManager({
     <section className="card ad-card ad-map-spells" aria-labelledby="ad-map-spells-heading">
       <div className="ad-card-title">
         <div>
-          <p className="label">Spells</p>
-          <h2 id="ad-map-spells-heading">Curate the house spells</h2>
+          <p className="label">Hechizos</p>
+          <h2 id="ad-map-spells-heading">Elegí los hechizos de la casa</h2>
         </div>
-        <span className="ad-state">{spells.length} in the book</span>
+        <span className="ad-state">{spells.length} en el libro</span>
       </div>
       <p className="ad-map-spells-help">
-        Choose from the house&apos;s scenes, scripts, and automations. The family
-        will only see the spells kept in this book.
+        Elegí entre las escenas, scripts y automatizaciones de la casa. La familia
+        solo va a ver los hechizos que estén en este libro.
       </p>
       {notice ? <p className="ad-notice" role="status">{notice}</p> : null}
 
       <div className="ad-map-spells-grid">
-        <div className="ad-map-spellbook" aria-label="Curated spells">
-          <h3>In the spellbook</h3>
+        <div className="ad-map-spellbook" aria-label="Hechizos elegidos">
+          <h3>En el libro de hechizos</h3>
           {spells.map((spell, index) => (
             <form
               className="ad-map-spell-row"
@@ -1369,17 +1372,17 @@ export function KeeperSpellsManager({
               onSubmit={(event) => submitEdit(event, spell)}
             >
               <label className="ad-field ad-map-spell-glyph">
-                <span>Glyph</span>
+                <span>Ícono</span>
                 <input
                   name="glyph"
                   defaultValue={spell.glyph}
                   maxLength={8}
-                  aria-label={`Glyph for ${spell.display_name}`}
+                  aria-label={`Ícono de ${spell.display_name}`}
                   disabled={busy}
                 />
               </label>
               <label className="ad-field ad-map-spell-name">
-                <span>Name</span>
+                <span>Nombre</span>
                 <input
                   name="display_name"
                   defaultValue={spell.display_name}
@@ -1389,22 +1392,22 @@ export function KeeperSpellsManager({
                 <small>{spell.entity_id}</small>
               </label>
               <label className="ad-field ad-map-spell-audience">
-                <span>Who may cast</span>
+                <span>Quién puede lanzarlo</span>
                 <select name="cast_by" defaultValue={spell.cast_by} disabled={busy}>
-                  <option value="adults">Adults only</option>
-                  <option value="all">Everyone</option>
+                  <option value="adults">Solo adultos</option>
+                  <option value="all">Todos</option>
                 </select>
               </label>
               <label className="ad-field ad-map-spell-zone">
-                <span>Where it applies</span>
+                <span>Dónde se aplica</span>
                 <select name="zone" defaultValue={spell.zone ?? ''} disabled={busy}>
-                  <option value="">The whole house</option>
-                  <optgroup label="Areas">
+                  <option value="">Toda la casa</option>
+                  <optgroup label="Zonas">
                     {zones.filter((zone) => zone.kind === 'area').map((zone) => (
                       <option key={zone.id} value={zone.id}>{zone.label}</option>
                     ))}
                   </optgroup>
-                  <optgroup label="Rooms">
+                  <optgroup label="Ambientes">
                     {zones.filter((zone) => zone.kind === 'room').map((zone) => (
                       <option key={zone.id} value={zone.id}>{zone.label}</option>
                     ))}
@@ -1415,7 +1418,7 @@ export function KeeperSpellsManager({
                 <button
                   className="ad-button btn btn-quiet"
                   type="button"
-                  aria-label={`Move ${spell.display_name} up`}
+                  aria-label={`Subir ${spell.display_name}`}
                   disabled={busy || index === 0}
                   onClick={() => onEdit(spell, { sort: index - 1 })}
                 >
@@ -1424,40 +1427,40 @@ export function KeeperSpellsManager({
                 <button
                   className="ad-button btn btn-quiet"
                   type="button"
-                  aria-label={`Move ${spell.display_name} down`}
+                  aria-label={`Bajar ${spell.display_name}`}
                   disabled={busy || index === spells.length - 1}
                   onClick={() => onEdit(spell, { sort: index + 1 })}
                 >
                   ↓
                 </button>
                 <button className="ad-button ad-button-primary btn" type="submit" disabled={busy}>
-                  Save
+                  Guardar
                 </button>
                 <button
                   className="ad-button btn btn-quiet btn-danger"
                   type="button"
-                  aria-label={`Remove ${spell.display_name}`}
+                  aria-label={`Quitar ${spell.display_name}`}
                   disabled={busy}
                   onClick={() => onRemove(spell)}
                 >
-                  Remove
+                  Quitar
                 </button>
               </div>
             </form>
           ))}
           {spells.length === 0 ? (
-            <p className="meta">The spellbook is waiting for its first spell.</p>
+            <p className="meta">El libro de hechizos espera su primer hechizo.</p>
           ) : null}
         </div>
 
         <div className="ad-map-spell-browser">
-          <h3>Browse the house</h3>
+          <h3>Explorar la casa</h3>
           <label className="ad-field">
-            <span>Find a scene, script, or automation</span>
+            <span>Buscar una escena, script o automatización</span>
             <input
               type="search"
               value={query}
-              placeholder="Search the house…"
+              placeholder="Buscar en la casa…"
               onChange={(event) => onQueryChange(event.currentTarget.value)}
             />
           </label>
@@ -1471,19 +1474,19 @@ export function KeeperSpellsManager({
                 <button
                   className="ad-button ad-button-primary btn"
                   type="button"
-                  aria-label={`Add ${candidate.display_name}`}
+                  aria-label={`Agregar ${candidate.display_name}`}
                   disabled={busy}
                   onClick={() => onAdd(candidate)}
                 >
-                  Add
+                  Agregar
                 </button>
               </article>
             ))}
             {available.length === 0 ? (
               <p className="meta">
                 {candidates.length === 0
-                  ? 'Ask the house to reveal its available spells.'
-                  : 'No uncurated house spells match this search.'}
+                  ? 'Pedile a la casa que muestre sus hechizos disponibles.'
+                  : 'Ningún hechizo de la casa sin elegir coincide con esta búsqueda.'}
               </p>
             ) : null}
           </div>
@@ -1713,8 +1716,8 @@ export function KeeperMapArea({
       patch,
       (updated) => (
         movedInto
-          ? `${updated.display_name} moved into the ${movedInto}.`
-          : `${updated.display_name} is pinned in its new place.`
+          ? `${updated.display_name} se pasó a ${movedInto}.`
+          : `${updated.display_name} quedó fija en su lugar nuevo.`
       ),
     );
   }
@@ -1748,7 +1751,7 @@ export function KeeperMapArea({
     event.stopPropagation();
     void save(
       { entity_id: device.entity_id, x: point.x, y: point.y },
-      (updated) => `${updated.display_name} is pinned in its new place.`,
+      (updated) => `${updated.display_name} quedó fija en su lugar nuevo.`,
     );
   }
 
@@ -1817,7 +1820,7 @@ export function KeeperMapArea({
     }
     void save(
       { entity_id: device.entity_id, room_x: point.x, room_y: point.y },
-      (updated) => `${updated.display_name} is placed on the room sheet.`,
+      (updated) => `${updated.display_name} quedó ubicada en la hoja del ambiente.`,
     );
   }
 
@@ -1848,7 +1851,7 @@ export function KeeperMapArea({
     event.preventDefault();
     void save(
       { entity_id: device.entity_id, room_x: point.x, room_y: point.y },
-      (updated) => `${updated.display_name} is placed on the room sheet.`,
+      (updated) => `${updated.display_name} quedó ubicada en la hoja del ambiente.`,
     );
   }
 
@@ -1857,8 +1860,8 @@ export function KeeperMapArea({
       { entity_id: device.entity_id, hero: device.hero === 1 ? 0 : 1 },
       (updated) => (
         updated.hero === 1
-          ? `${updated.display_name} is now a hero mark.`
-          : `${updated.display_name} stays inside its room.`
+          ? `${updated.display_name} ahora es una marca destacada.`
+          : `${updated.display_name} se queda dentro de su ambiente.`
       ),
     );
   }
@@ -1866,7 +1869,7 @@ export function KeeperMapArea({
   function resetRoomPosition(device: MapMappingDevice) {
     void save(
       { entity_id: device.entity_id, room_x: null, room_y: null },
-      (updated) => `${updated.display_name} follows its floor position again.`,
+      (updated) => `${updated.display_name} vuelve a seguir su posición en el piso.`,
     );
   }
 
@@ -1884,7 +1887,7 @@ export function KeeperMapArea({
         room_x: null,
         room_y: null,
       },
-      (updated) => `${updated.display_name} waits in the drawer.`,
+      (updated) => `${updated.display_name} espera en el cajón.`,
     );
   }
 
@@ -1927,7 +1930,7 @@ export function KeeperMapArea({
         spells: [...current.spells, spell]
           .toSorted((left, right) => left.sort - right.sort || left.id - right.id),
       } : current);
-      setNotice(`${spell.display_name} is now in the spellbook.`);
+      setNotice(`${spell.display_name} ahora está en el libro de hechizos.`);
     } catch (error) {
       setNotice(mapKeeperMessage(error));
     } finally {
@@ -1948,9 +1951,9 @@ export function KeeperMapArea({
       if ('sort' in patch) {
         const refreshed = await api.mapMapping();
         setMapping(refreshed);
-        setNotice(`${updated.display_name} moved in the spellbook.`);
+        setNotice(`${updated.display_name} se movió en el libro de hechizos.`);
       } else {
-        setNotice(`${updated.display_name} has been updated.`);
+        setNotice(`${updated.display_name} se actualizó.`);
       }
     } catch (error) {
       setNotice(mapKeeperMessage(error));
@@ -1974,7 +1977,7 @@ export function KeeperMapArea({
           .filter((candidate) => candidate.id !== spell.id)
           .map((candidate, sort) => ({ ...candidate, sort })),
       } : current);
-      setNotice(`${spell.display_name} has left the spellbook.`);
+      setNotice(`${spell.display_name} salió del libro de hechizos.`);
     } catch (error) {
       setNotice(mapKeeperMessage(error));
     } finally {
@@ -1994,8 +1997,8 @@ export function KeeperMapArea({
     setPlacing({ entityId: device.entity_id, roomId });
     setPlacementPoint(point);
     setNotice(
-      `Choose a point on the ${floorName(floor)} floor for ${device.display_name}. `
-      + 'Use the arrow keys and Enter, or tap the art.',
+      `Elegí un punto en ${floorName(floor)} para ${device.display_name}. `
+      + 'Usá las flechas y Enter, o tocá la imagen.',
     );
   }
 
@@ -2033,7 +2036,7 @@ export function KeeperMapArea({
         room_y: null,
         hidden: false,
       },
-      (updated) => `${updated.display_name} is now placed in ${room.label}.`,
+      (updated) => `${updated.display_name} ahora está ubicada en ${room.label}.`,
       () => {
         setPlacing(placement);
         setPlacementPoint(point);
@@ -2063,8 +2066,8 @@ export function KeeperMapArea({
     if (action.kind === 'move') {
       setPlacementPoint(action.point);
       setNotice(
-        `Position ${action.point.x}, ${action.point.y}. `
-        + 'Press Enter to place it or Escape to cancel.',
+        `Posición ${action.point.x}, ${action.point.y}. `
+        + 'Apretá Enter para ubicarla o Escape para cancelar.',
       );
       return;
     }
@@ -2080,14 +2083,14 @@ export function KeeperMapArea({
       <section className="ad-section ad-map" aria-labelledby="ad-map-heading">
         <div className="ad-section-head">
           <div>
-            <p className="label">The Marauder&apos;s Map</p>
-            <h1 id="ad-map-heading">Put every mark in its proper place</h1>
+            <p className="label">El Mapa del Merodeador</p>
+            <h1 id="ad-map-heading">Poné cada marca en su lugar</h1>
           </div>
         </div>
         {notice ? (
           <p className="ad-notice" role="alert">{notice}</p>
         ) : (
-          <p className="meta">Opening the map drawer…</p>
+          <p className="meta">Abriendo el cajón del mapa…</p>
         )}
       </section>
     );
@@ -2158,8 +2161,8 @@ export function KeeperMapArea({
           { entity_id: device.entity_id, hidden: !device.hidden },
           (updated) => (
             updated.hidden
-              ? `${updated.display_name} is hidden from the family map.`
-              : `${updated.display_name} is visible again.`
+              ? `${updated.display_name} está oculta del mapa de la familia.`
+              : `${updated.display_name} vuelve a ser visible.`
           ),
         );
       }}
@@ -2171,8 +2174,8 @@ export function KeeperMapArea({
           { entity_id: device.entity_id, drive_by: driveBy },
           (updated) => (
             updated.drive_by === 'all'
-              ? `Everyone may drive ${updated.display_name}.`
-              : `Only adults may drive ${updated.display_name}.`
+              ? `Todos pueden manejar ${updated.display_name}.`
+              : `Solo los adultos pueden manejar ${updated.display_name}.`
           ),
         );
       }}
@@ -2185,7 +2188,7 @@ export function KeeperMapArea({
         const sent = renameEdit?.edit ?? null;
         void save(
           { entity_id: draft.entityId, display_name: draft.value.trim() },
-          (updated) => `${updated.display_name} has its new map name.`,
+          (updated) => `${updated.display_name} tiene su nombre nuevo en el mapa.`,
         ).then((updated) => {
           // Saved: the rename closes, unless the Keeper typed on while it was in flight.
           if (updated) setRenameEdit((current) => current && current.edit === sent ? null : current);
@@ -2212,7 +2215,7 @@ export function KeeperMapArea({
 function mapKeeperMessage(error: unknown): string {
   return error instanceof Error
     ? error.message
-    : 'The map drawer did not answer.';
+    : 'El cajón del mapa no respondió.';
 }
 
 function releaseMapPointer(
