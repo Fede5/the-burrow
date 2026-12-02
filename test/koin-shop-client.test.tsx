@@ -208,7 +208,7 @@ describe('the parents\' phone: the price list (ISC-81)', () => {
     expect(html).toContain('>Sacar de la tienda</button>');
     const bad = render(createElement(ShopView, { shop: [], draft: { ...draft, price: '2.5' }, saving: false, message: '', actions }));
     expect(bad).toMatch(/class="btn koin-send" disabled="">Guardar<\/button>/);
-    expect(bad).toContain('A whole price from 1 to 10000.');
+    expect(bad).toContain('Un precio entero de 1 a 10000.');
     expect(priceCheck('80')).toEqual({ ok: true, price: 80 });
     for (const raw of ['0', '10001', '2.5', '-3', '', 'ten']) expect(priceCheck(raw).ok, raw).toBe(false);
     expect(EMOJI.test(html)).toBe(false);
@@ -223,7 +223,7 @@ describe('the parents\' phone: the asks (ISC-83, ISC-140)', () => {
     expect(html).toContain('Reservados 6 · quedan 10 Koin');
     expect(html).toContain('<button type="button" class="btn koin-send">Aprobar</button><button type="button" class="btn btn-quiet koin-send">Devolver</button>');
     expect(html).toContain('<b>Dot · A made-up kite</b><span>Sí, Sam, 15:44</span>');
-    expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'no', by: 'Alex' })).toBe('Sent back by Alex, 3:44 PM');
+    expect(answeredWords({ ...asks.answered_today[0]!, outcome: 'no', by: 'Alex' })).toBe('Devuelto por Alex, 15:44');
   });
 
   test('the other parent answered first: the tap says who and how', () => {
