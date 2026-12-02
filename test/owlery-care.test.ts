@@ -281,34 +281,34 @@ describe("her owl's corner", () => {
 
   test('owlCornerCopy names all five states and keeps the same caring actions', () => {
     expect(owlCornerCopy(resting, 'Athena')).toEqual({
-      status: 'Athena is resting',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena está descansando',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Peinar a Athena',
       small: null,
     });
     expect(owlCornerCopy(hungryAndRuffled, 'Athena')).toEqual({
-      status: 'Athena came home hungry and ruffled',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena volvió con hambre y despeinada',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Peinar a Athena',
       small: null,
     });
     expect(owlCornerCopy(hungry, 'Athena')).toEqual({
-      status: 'Athena came home hungry',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena volvió con hambre',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Peinar a Athena',
       small: null,
     });
     expect(owlCornerCopy(ruffled, 'Athena')).toEqual({
-      status: 'Athena is ruffled',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
+      status: 'Athena está despeinada',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Peinar a Athena',
       small: null,
     });
     expect(owlCornerCopy(content, 'Athena')).toEqual({
-      status: 'Athena is content',
-      feedLabel: 'Give Athena a treat',
-      preenLabel: 'Preen Athena',
-      small: 'Athena would love one anyway',
+      status: 'Athena está contenta',
+      feedLabel: 'Darle un premio a Athena',
+      preenLabel: 'Peinar a Athena',
+      small: 'Athena igual querría uno',
     });
   });
 
@@ -340,8 +340,8 @@ describe("her owl's corner", () => {
     expect(owlerySource).toContain('className="ow-care-badge"');
     expect(owlerySource).toContain('className="ow-care card"');
     expect(owlerySource).toContain('className="ow-trinkets"');
-    expect(owlerySource).toContain('🫙 The treat jar is full — it always is.');
-    expect(owlerySource).toContain('Her first trinket comes at 5 letters.');
+    expect(owlerySource).toContain('🫙 El frasco de premios está lleno — siempre lo está.');
+    expect(owlerySource).toContain('Su primera chuchería llega a las 5 cartas.');
     expect(owlerySource).not.toContain('<use ');
     expect(owlerySource.match(/<svg\b/g) ?? []).toHaveLength(6);
     expect(cornerSource).toContain(
@@ -483,15 +483,15 @@ describe('one line on her Family card', () => {
 
   test('familyOwlLine names all five care states and the delivered flight count', () => {
     expect(familyOwlLine(owl({ resting: true, hungry: false, ruffled: false, flights: 0 })))
-      .toEqual({ dt: 'Athena', dd: 'is resting · 0 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está descansando · 0 cartas llevadas' });
     expect(familyOwlLine(owl({ resting: false, hungry: true, ruffled: true, flights: 2 })))
-      .toEqual({ dt: 'Athena', dd: 'came home hungry and ruffled · 2 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'volvió con hambre y despeinada · 2 cartas llevadas' });
     expect(familyOwlLine(owl({ resting: false, hungry: true, ruffled: false, flights: 3 })))
-      .toEqual({ dt: 'Athena', dd: 'came home hungry · 3 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'volvió con hambre · 3 cartas llevadas' });
     expect(familyOwlLine(owl({ resting: false, hungry: false, ruffled: true, flights: 4 })))
-      .toEqual({ dt: 'Athena', dd: 'is ruffled · 4 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está despeinada · 4 cartas llevadas' });
     expect(familyOwlLine(owl({ resting: false, hungry: false, ruffled: false, flights: 5 })))
-      .toEqual({ dt: 'Athena', dd: 'is content · 5 letters flown' });
+      .toEqual({ dt: 'Athena', dd: 'está contenta · 5 cartas llevadas' });
   });
 
   test('the Family source fetches owls once and renders one owl-row site', () => {
