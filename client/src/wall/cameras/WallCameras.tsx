@@ -2,8 +2,12 @@ import { useEffect, useState } from 'react';
 import type { MapDevice } from '../../api.ts';
 import './wall-cameras.css';
 
-/** How often each tile asks for a fresh still. Stills, not streams: a grid of live MJPEG would load the tablet. */
-export const CAMERA_STILL_MS = 3_000;
+/**
+ * How often each tile asks for a fresh still. Stills, not streams: a grid of
+ * live MJPEG would load the tablet. Every still is an ffmpeg grab in Home
+ * Assistant on a camera that serves only a few streams at once, so not often.
+ */
+export const CAMERA_STILL_MS = 10_000;
 
 /** The panel's still and live routes, wall networks only (the server's panelDevice rule). */
 export const cameraStill = (entityId: string, tick: number) =>
@@ -18,6 +22,13 @@ export const cameraLive = (entityId: string, attempt: string | number) =>
 
 /** How long the live view waits before asking again after its stream ends. */
 export const CAMERA_RETRY_MS = 2_000;
+
+/**
+ * How long the live view waits for its first frame before asking again. A
+ * stream the camera refused comes back as an empty 200, and the WebView fires
+ * neither load nor error for an empty MJPEG, so only a clock notices.
+ */
+export const CAMERA_FIRST_FRAME_MS = 6_000;
 
 /** "Backyard HD Stream" -> "Backyard": the stream quality is noise on the wall. */
 export const cameraName = (name: string) => name.replace(/\s+(HD|SD)\s+Stream$/i, '').trim() || name;
@@ -41,6 +52,9 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
   const [tick, setTick] = useState(() => Date.now());
   const [open, setOpen] = useState<MapDevice | null>(null);
   const [attempt, setAttempt] = useState(0);
+  // Tiles whose last still failed (the camera was busy): a quiet line instead of a broken image.
+  const [dark, setDark] = useState<Record<string, boolean>>({});
+  const mark = (id: string, failed: boolean) => setDark((now) => (Boolean(now[id]) === failed ? now : { ...now, [id]: failed }));
   const [waiting, setWaiting] = useState(true);
   const show = (cam: MapDevice) => { setAttempt(Date.now()); setWaiting(true); setOpen(cam); };
   // The camera ended the stream or never started it (a Tapo serves only a few
@@ -49,6 +63,11 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
     setWaiting(true);
     window.setTimeout(() => setAttempt(Date.now()), CAMERA_RETRY_MS);
   };
+  useEffect(() => {
+    if (!open || !waiting) return undefined;
+    const timer = window.setTimeout(() => setAttempt(Date.now()), CAMERA_FIRST_FRAME_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, waiting, attempt]);
   useEffect(() => {
     if (open) return undefined;
     const timer = setInterval(() => setTick(Date.now()), CAMERA_STILL_MS);
@@ -80,7 +99,15 @@ export function WallCameras({ devices }: { devices: readonly MapDevice[] }) {
     <div className="wall-cams" data-count={cams.length}>
       {cams.map((cam) => (
         <button key={cam.entity_id} type="button" className="wall-cam" data-wall-camera={cam.entity_id} onClick={() => show(cam)}>
-          <img src={cameraStill(cam.entity_id, tick)} alt={cameraName(cam.display_name)} loading="lazy" />
+          <img
+            src={cameraStill(cam.entity_id, tick)}
+            alt={cameraName(cam.display_name)}
+            loading="lazy"
+            data-dark={dark[cam.entity_id] ? 'true' : undefined}
+            onLoad={() => mark(cam.entity_id, false)}
+            onError={() => mark(cam.entity_id, true)}
+          />
+          {dark[cam.entity_id] ? <i className="wall-cam-dark">Sin imagen por ahora</i> : null}
           <span>{cameraName(cam.display_name)}</span>
         </button>
       ))}
