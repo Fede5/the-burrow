@@ -572,59 +572,59 @@ const scribbleAt = (x: number, z: number) => ({
   x: (x - canvas.minX) * canvas.scale,
   y: (z - canvas.minZ) * canvas.scale,
 });
+// es-ar fork: the plan may be our own house (tools/map/house.ts), with none of the sample
+// house's doors, furniture or rooms. Every scribble and label override below is drawn only
+// when its piece exists, so a generated plan simply has none.
+type LooseOpening = { id: string; x: number; z: number };
+type LooseFurniture = { id: string; x: number; z: number; w: number; d: number };
+const PLAN_ROOMS = MAP_PLAN.rooms as unknown as Record<string, { center: { x: number; y: number } } | undefined>;
 const scribbleOpening = (floor: 1 | 2, id: string, dx = 0, dz = 0) => {
-  const opening = MAP_PLAN.openings[floor].find((item) => item.id === id);
-  if (!opening) throw new Error(`Missing Map scribble opening: ${id}`);
-  return scribbleAt(opening.x + dx, opening.z + dz);
+  const opening = (MAP_PLAN.openings[floor] as unknown as readonly LooseOpening[]).find((item) => item.id === id);
+  return opening ? scribbleAt(opening.x + dx, opening.z + dz) : null;
 };
-const scribbleFurniture = (floor: 1 | 2, id: string) => {
-  const furniture = MAP_PLAN.furniture[floor].find((item) => item.id === id);
-  if (!furniture) throw new Error(`Missing Map scribble furniture: ${id}`);
-  return furniture;
-};
+const scribbleFurniture = (floor: 1 | 2, id: string) =>
+  (MAP_PLAN.furniture[floor] as unknown as readonly LooseFurniture[]).find((item) => item.id === id) ?? null;
 // dx/dz shift a scribble from its room's center in metres; the text starts at
 // its anchor and runs right, so a room name shifts left to sit centred.
-const scribbleRoom = (id: keyof typeof MAP_PLAN.rooms, dx = 0, dz = 0) => ({
-  x: MAP_PLAN.rooms[id].center.x + dx * canvas.scale,
-  y: MAP_PLAN.rooms[id].center.y + dz * canvas.scale,
-});
+const scribbleRoom = (id: string, dx = 0, dz = 0) => {
+  const room = PLAN_ROOMS[id];
+  return room ? { x: room.center.x + dx * canvas.scale, y: room.center.y + dz * canvas.scale } : null;
+};
 const tvBookcase = scribbleFurniture(1, 'bookcase');
 const coffeeRun = scribbleFurniture(1, 'kitchen-l-counter');
 const diningTable = scribbleFurniture(1, 'dining');
+const scribble = (text: string, at: { x: number; y: number } | null, extra: Partial<MapScribble> = {}): MapScribble[] =>
+  at ? [{ text, ...at, ...extra } as MapScribble] : [];
 
 export const MAP_SCRIBBLES: Record<1 | 2, readonly MapScribble[]> = {
   1: [
-    { text: 'Sony TV', ...scribbleAt(tvBookcase.x, tvBookcase.z), rotate: -90 },
-    { text: 'café', ...scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225,
-      coffeeRun.z + coffeeRun.d / 2 - .4) },
-    { text: 'puerta de entrada', ...scribbleOpening(1, 'front_door', 0, -.45) },
-    { text: 'puerta de atrás', ...scribbleOpening(1, 'bay_door', 0, .45) },
-    { text: 'puerta del garaje', ...scribbleOpening(1, 'garage_doorway', -.45, .4), onParch: true },
-    { text: 'entrada', ...scribbleRoom('entry', -.55, -.15), rotate: -3 },
+    ...scribble('Sony TV', tvBookcase && scribbleAt(tvBookcase.x, tvBookcase.z), { rotate: -90 }),
+    ...scribble('café', coffeeRun && scribbleAt(coffeeRun.x + coffeeRun.w / 2 - .225, coffeeRun.z + coffeeRun.d / 2 - .4)),
+    ...scribble('puerta de entrada', scribbleOpening(1, 'front_door', 0, -.45)),
+    ...scribble('puerta de atrás', scribbleOpening(1, 'bay_door', 0, .45)),
+    ...scribble('puerta del garaje', scribbleOpening(1, 'garage_doorway', -.45, .4), { onParch: true }),
+    ...scribble('entrada', scribbleRoom('entry', -.55, -.15), { rotate: -3 }),
   ],
-  2: [{ text: 'pasillo', ...scribbleRoom('hallway', -.6, -.15), rotate: -2 }],
+  2: [...scribble('pasillo', scribbleRoom('hallway', -.6, -.15), { rotate: -2 })],
 };
 
 // Painted-floor label positions. These move only the printed names; room
 // polygons, device coordinates, crops, and touch regions stay on the plan.
-const labelAt = scribbleAt;
-export const MAP_ROOM_LABEL_OVERRIDES: Record<string, { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] }> = {
-  dining: { ...labelAt(diningTable.x, diningTable.z), size: 'tight' },
-  kitchen: { ...MAP_PLAN.rooms.kitchen.center },
-  living: { ...MAP_PLAN.rooms.living.center },
-  study: { ...MAP_PLAN.rooms.study.center },
-  pantry: { ...MAP_PLAN.rooms.pantry.center, size: 'tight' },
-  'guest-bath': { ...MAP_PLAN.rooms['guest-bath'].center, size: 'tiny' },
-  stairs1: { ...MAP_PLAN.rooms.stairs1.center, size: 'tight' },
-  master: { ...MAP_PLAN.rooms.master.center },
-  'master-bath': { ...MAP_PLAN.rooms['master-bath'].center },
-  'kids-1': { ...MAP_PLAN.rooms['kids-1'].center, size: 'tight' },
-  laundry: { ...MAP_PLAN.rooms.laundry.center, size: 'tiny' },
-  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Baño', 'familiar'] },
-  playroom: { ...MAP_PLAN.rooms.playroom.center, size: 'tight' },
-  'kids-2': { ...MAP_PLAN.rooms['kids-2'].center },
-  stairs2: { ...MAP_PLAN.rooms.stairs2.center, size: 'tight' },
+type LabelOverride = { x: number; y: number; rotate?: number; size?: 'tight' | 'tiny'; lines?: readonly string[] };
+const SAMPLE_LABELS: Record<string, Omit<LabelOverride, 'x' | 'y'>> = {
+  kitchen: {}, living: {}, study: {}, pantry: { size: 'tight' }, 'guest-bath': { size: 'tiny' },
+  stairs1: { size: 'tight' }, master: {}, 'master-bath': {}, 'kids-1': { size: 'tight' },
+  laundry: { size: 'tiny' }, bath: { size: 'tiny', lines: ['Baño', 'familiar'] },
+  playroom: { size: 'tight' }, 'kids-2': {}, stairs2: { size: 'tight' },
 };
+// Only the sample house (it has the dining table) uses these hand-tuned spots.
+export const MAP_ROOM_LABEL_OVERRIDES: Record<string, LabelOverride> = diningTable ? {
+  dining: { ...scribbleAt(diningTable.x, diningTable.z), size: 'tight' },
+  ...Object.fromEntries(Object.entries(SAMPLE_LABELS).flatMap(([id, extra]) => {
+    const room = PLAN_ROOMS[id];
+    return room ? [[id, { ...room.center, ...extra }]] : [];
+  })),
+} : {};
 
 const position = (x: number, y: number): MapPosition => ({
   '--map-x': x,
