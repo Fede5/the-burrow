@@ -327,8 +327,8 @@ describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and
 describe('ISC-32 FAMILY opens the tasks board for every child, ticking behind her PIN', () => {
   test('family: the full board, every child, a PIN on each face, and the second page', () => {
     const html = render('family');
-    expect(html).toContain('aria-label="Tasks board"');
-    expect(html).toContain('Open Nora’s list with a PIN');
+    expect(html).toContain('aria-label="Tablero de tareas"');
+    expect(html).toContain('Abrir la lista de Nora con un PIN');
     expect(html).toContain('Open Eli’s list with a PIN');
     expect(html).toContain('Tap your face, then your PIN, to tick your list.');
     expect(html).toContain('aria-label="The Remembrall"');
@@ -375,7 +375,7 @@ describe('ISC-21 a ring tapped on the home board opens her list behind her PIN',
 describe('ISC-13 each block behind a door is on that door', () => {
   const marks: Record<string, string> = {
     calendar: 'class="cal-panel"', pensieve: 'class="pv-panel"', devotions: 'class="bread-panel"', grocery: 'panel-groceries',
-    owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tasks board"',
+    owlery: 'ow-panel-post', copywork: 'quill-panel', christmas: 'data-christmas-wall', tasks: 'aria-label="Tablero de tareas"',
     scriptorium: 'wall-remembrall', typing: 'typing', telly: 'telly-panel', map: 'map-panel-full',
   };
   test('reachable: every door names its blocks from the contract, and draws each one', () => {
@@ -560,7 +560,7 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
 
   test('on the wall the board counts what it hides; on phones and desks the board is as it was', () => {
     const wall = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD, hosted: true }));
-    expect(wall).toMatch(/aria-label="Tasks board" data-wall-fit=""/);
+    expect(wall).toMatch(/aria-label="Tablero de tareas" data-wall-fit=""/);
     // Before a measure has run, nothing is hidden yet: the button reads as it always has.
     expect(wall).toContain('Tap my face to open ›');
     const desk = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD }));
