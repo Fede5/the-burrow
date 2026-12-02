@@ -45,7 +45,7 @@ test('the family pop-up uses the existing accessible overlay and has an always-v
   }));
   expect(html).toContain('role="dialog"');
   expect(html).toContain('aria-modal="true"');
-  expect(html).toContain('Change task for Fixture child');
+  expect(html).toContain('Cambiar tarea for Fixture chico');
   expect(html).toContain('Close');
   expect(html).toContain('role="status"');
 });

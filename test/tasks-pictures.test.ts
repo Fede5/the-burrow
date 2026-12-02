@@ -111,7 +111,7 @@ describe('the keyword pick (ISC-71, ISC-72)', () => {
     expect(html.match(/class="btn btn-quiet tasks-picture-pick"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html.match(/<img class="tasks-kit-img" src="\/wall\/kit\/task\/[a-z-]+\.svg"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html).toMatch(/aria-label="Feed the dogs" aria-pressed="true"/);
-    expect(html).toContain('picked from the name');
+    expect(html).toContain('elegido from the name');
     expect(html).not.toContain('Custom task picture');
     expect(html.match(/aria-pressed="true"><span class="tasks-kit-picture"/g)).toHaveLength(1);
     expect(draw('piano', 'Feed the dogs')).toMatch(/aria-label="Piano" aria-pressed="true"/);
@@ -142,11 +142,11 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
 
   test('ISC-73: her list opens on the current part under its word, the other parts one tap away as word buttons', () => {
     const html = list(today(older));
-    expect(html).toContain('<h2 class="twl-part-word">Afternoon</h2>');
+    expect(html).toContain('<h2 class="twl-part-word">Tarde</h2>');
     expect(html).toMatch(/<p class="twl-part-sub"><b>now<\/b> 1 of 4 done<\/p>/);
     const others = [...html.matchAll(/<button type="button" class="btn btn-quiet twl-other" data-part="(\w+)">/g)].map((m) => m[1]);
     expect(others).toEqual(['morning', 'evening']);
-    expect(html).toContain('<b>Morning</b><span>1 to do</span>');
+    expect(html).toContain('<b>Mañana</b><span>1 to do</span>');
     // Only the shown part's tasks are rows; the morning's and the evening's wait behind their buttons.
     const rows = [...html.matchAll(/class="twl-row[^"]*" data-task="([^"]+)"/g)].map((m) => m[1]);
     expect(rows).toEqual(['a1:afternoon', 'a2:afternoon', 'a3:afternoon', 't1:anytime']);
@@ -176,8 +176,8 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     for (const size of [...sizes(one), ...sizes(two)]) expect(size).toBeGreaterThanOrEqual(96);
     // Her picture reads the task aloud to her; the tick is its own box, its state in words.
     expect(one).toContain('aria-label="Hear Tidy toys in Daddy’s voice"');
-    expect(one).toContain('aria-label="Tick Tidy toys · Afternoon"');
-    expect(one).toContain('aria-label="Untick Shoes away · Afternoon"');
+    expect(one).toContain('aria-label="Tick Tidy toys · Tarde"');
+    expect(one).toContain('aria-label="Untick Shoes away · Tarde"');
     // Seven or more in one part go to a second page, six to a page, never smaller.
     const eight = [...five, item('y6', 'Bath time', 'bath', 'afternoon'), item('y7', 'Brush hair', 'hair', 'afternoon'), item('y8', 'Get dressed', 'dressed', 'afternoon')];
     const paged = list(today(eight, true));

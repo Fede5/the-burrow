@@ -80,8 +80,8 @@ const WIDGET: PensieveWidget = {
   total: 40,
   dayYears: [2025, 2019, 2016, 2012],
   years: [
-    { year: 2025, ago: 'last year', item: item('y2025', 2025) },
-    { year: 2019, ago: 'seven years ago', item: NORA },
+    { year: 2025, ago: 'el año pasado', item: item('y2025', 2025) },
+    { year: 2019, ago: 'siete years ago', item: NORA },
     { year: 2016, ago: 'ten years ago', item: item('y2016', 2016) },
     { year: 2012, ago: 'fourteen years ago', item: item('y2012', 2012) },
   ],
@@ -94,8 +94,8 @@ const FACES: PensievePerson[] = [
 
 describe('the shared words (pensieve.ts)', () => {
   test('years ago, names and durations read like a person wrote them', () => {
-    expect(agoWords(2025, 2026)).toBe('last year');
-    expect(agoWords(2019, 2026)).toBe('seven years ago');
+    expect(agoWords(2025, 2026)).toBe('el año pasado');
+    expect(agoWords(2019, 2026)).toBe('siete years ago');
     expect(agoWords(1969, 2026)).toBe('57 years ago');
     expect(agoWords(2026, 2026)).toBe('this year');
     expect(namesLine([])).toBe('');
@@ -127,10 +127,10 @@ describe('the shared words (pensieve.ts)', () => {
   });
 
   test('status is always words: not connected, offline, nothing today, or "as of" when stale', () => {
-    expect(statusLine('not_connected', false)).toBe('The Pensieve is not connected to the house photo server yet.');
-    expect(statusLine('not_connected', true)).toBe('The Pensieve is not connected to the house photo server yet.');
-    expect(statusLine('offline', false)).toBe('The house photo server is not answering right now.');
-    expect(statusLine('ok', false)).toBe('No photos from this day yet.');
+    expect(statusLine('not_connected', false)).toBe('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
+    expect(statusLine('not_connected', true)).toBe('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
+    expect(statusLine('offline', false)).toBe('La casa photo server is not answering right now.');
+    expect(statusLine('ok', false)).toBe('Todavía no hay fotos de este día.');
     expect(statusLine('ok', true)).toBeNull();
     expect(statusLine('stale', true)).toBeNull();
     expect(staleLine('ok', AS_OF, NOW)).toBeNull();
@@ -141,7 +141,7 @@ describe('the shared words (pensieve.ts)', () => {
   });
 });
 
-describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => {
+describe('C29 the home: a Pensieve row inside La casa card (mockup A)', () => {
   const CALENDAR = {
     date: '2026-10-31',
     today: '2026-10-31',
@@ -161,7 +161,7 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
     const model = pensieveHomeRow(WIDGET, NOW);
     expect(model.kind).toBe('photos');
     if (model.kind !== 'photos') return;
-    expect(model.title).toBe('On this day · 2019, seven years ago · Nora and Eli');
+    expect(model.title).toBe('Un día como hoy · 2019, siete years ago · Nora and Eli');
     expect(model.strip.map((photo) => photo.year)).toEqual([2019, 2025, 2016]);
     expect(model.more).toBe(37);
     expect(model.meta).toBe('4 Halloweens, 2012 to 2025');
@@ -172,7 +172,7 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
     expect(html).toContain('<span class="home-hk">Pensieve</span>');
     expect(html).toContain('class="home-hrow pv-hrow" type="button" data-href="/pensieve"');
     expect(html.match(/<img /g)).toHaveLength(3);
-    expect(html).toContain('alt="2019, seven years ago"');
+    expect(html).toContain('alt="2019, siete years ago"');
     expect(html).toContain('src="/api/m/pensieve/asset/y2025/thumb"');
     expect(html).toContain('+37<br/>more');
     expect(html).toContain('4 Halloweens, 2012 to 2025');
@@ -191,28 +191,28 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
 
   test('the row alone still makes a house card', () => {
     const html = renderToStaticMarkup(createElement(HomeHouse, { calendar: null, telly: null, tellyHref: '/telly', go: NOOP, now: NOW, pensieve: WIDGET }));
-    expect(html).toContain('The house');
+    expect(html).toContain('La casa');
     expect(html).toContain('pv-hrow');
   });
 
   test('C33 on the home: one plain line for not_connected, offline and an empty day; "as of" when stale', () => {
     for (const [status, line] of [
-      ['not_connected', 'The Pensieve is not connected to the house photo server yet.'],
-      ['offline', 'The house photo server is not answering right now.'],
+      ['not_connected', 'El Pensieve todavía no está conectado al servidor de fotos de la casa.'],
+      ['offline', 'La casa photo server is not answering right now.'],
     ] as const) {
       const html = house({ status, asOf: null, total: 0, dayYears: [], years: [] });
       expect(html).toContain(line);
       expect(html).not.toContain('<img');
       expect(html).toContain(`data-pensieve-status="${status}"`);
     }
-    expect(house({ status: 'ok', asOf: AS_OF, total: 0, dayYears: [], years: [] })).toContain('No photos from this day yet.');
+    expect(house({ status: 'ok', asOf: AS_OF, total: 0, dayYears: [], years: [] })).toContain('Todavía no hay fotos de este día.');
     expect(house({ ...WIDGET, status: 'stale' })).toContain('4 Halloweens, 2012 to 2025 · as of 9:40 AM');
   });
 
   test('a year whose thumb is not a Burrow route is dropped, never drawn', () => {
     const html = house({ ...WIDGET, years: [{ year: 2020, ago: 'six years ago', item: item('x', 2020, { thumb: 'http://192.0.2.100:2283/api/assets/x/thumbnail' }) }] });
     expect(html).not.toContain('192.0.2.100');
-    expect(html).toContain('No photos from this day yet.');
+    expect(html).toContain('Todavía no hay fotos de este día.');
   });
 });
 
@@ -221,8 +221,8 @@ describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', ()
     status: 'ok',
     asOf: AS_OF,
     slides: [
-      { year: 2019, ago: 'seven years ago', people: ['Nora', 'Eli'], place: 'Pine Ridge', src: '/api/panel/m/pensieve/asset/a/preview' },
-      { year: 2025, ago: 'last year', people: [], place: null, src: '/api/panel/m/pensieve/asset/b/preview' },
+      { year: 2019, ago: 'siete years ago', people: ['Nora', 'Eli'], place: 'Pine Ridge', src: '/api/panel/m/pensieve/asset/a/preview' },
+      { year: 2025, ago: 'el año pasado', people: [], place: null, src: '/api/panel/m/pensieve/asset/b/preview' },
       { year: 2012, ago: 'fourteen years ago', people: ['Maya'], place: 'Oak Valley', src: '/api/panel/m/pensieve/asset/c/preview' },
       { year: 2013, ago: 'thirteen years ago', people: [], place: null, src: '/api/m/pensieve/asset/d/preview' },
     ],
@@ -253,7 +253,7 @@ describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', ()
     expect(html.match(/class="on"/g)).toHaveLength(2); // the shown photo and its year chip
     expect(html).toContain('<img class="on" src="/api/panel/m/pensieve/asset/a/preview"');
     expect(html).toContain('<div class="pv-yr">2019</div>');
-    expect(html).toContain('<div class="pv-k">seven years ago</div>');
+    expect(html).toContain('<div class="pv-k">siete years ago</div>');
     expect(html).toContain('<div class="pv-t">Nora and Eli</div>');
     expect(html).toContain('<div class="pv-s">Pine Ridge</div>');
     expect(html).toContain('<li class="on" aria-current="true">2019</li>');
@@ -270,9 +270,9 @@ describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', ()
 
   test('C33 on the wall: plain lines, "as of" when stale, nothing at all without the block', () => {
     expect(wall(0, null)).toBe('');
-    expect(wall(0, { status: 'not_connected', asOf: null, slides: [] })).toContain('The Pensieve is not connected to the house photo server yet.');
-    expect(wall(0, { status: 'offline', asOf: null, slides: [] })).toContain('The house photo server is not answering right now.');
-    expect(wall(0, { status: 'ok', asOf: AS_OF, slides: [] })).toContain('No photos from this day yet.');
+    expect(wall(0, { status: 'not_connected', asOf: null, slides: [] })).toContain('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
+    expect(wall(0, { status: 'offline', asOf: null, slides: [] })).toContain('La casa photo server is not answering right now.');
+    expect(wall(0, { status: 'ok', asOf: AS_OF, slides: [] })).toContain('Todavía no hay fotos de este día.');
     expect(wall(0, { ...block, status: 'stale' })).toContain('<div class="pv-wall-asof">as of 9:40 AM</div>');
   });
 });
@@ -284,16 +284,16 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     date: '2026-10-31',
     total: 30,
     years: [
-      { year: 2019, ago: 'seven years ago', count: 24, videos: 1, items: [NORA, item('m2', 2019), item('m3', 2019), item('m4', 2019), item('m5', 2019), item('m6', 2019, { kind: 'video', durationSec: 75, video: '/api/m/pensieve/asset/m6/video' })] },
+      { year: 2019, ago: 'siete years ago', count: 24, videos: 1, items: [NORA, item('m2', 2019), item('m3', 2019), item('m4', 2019), item('m5', 2019), item('m6', 2019, { kind: 'video', durationSec: 75, video: '/api/m/pensieve/asset/m6/video' })] },
       { year: 2012, ago: 'fourteen years ago', count: 6, videos: 1, items: [CROC, item('k2', 2012, { people: ['Maya'] })] },
     ],
   };
 
   test('before anything answers, the page says it is looking — never blank, never an error', () => {
     const html = renderToStaticMarkup(createElement(Pensieve, { now: NOW }));
-    expect(html).toContain('<h1 class="pvisually-hidden">The Pensieve</h1>');
-    expect(html).toContain('placeholder="Find a photo… “crocodile”"');
-    expect(html).toContain('Looking in the Pensieve…');
+    expect(html).toContain('<h1 class="pvisually-hidden">El Pensieve</h1>');
+    expect(html).toContain('placeholder="Buscar una foto… “cocodrilo”"');
+    expect(html).toContain('Mirando en el Pensieve…');
     expect(html.indexOf('pv-find')).toBeLessThan(html.indexOf('On this day'));
   });
 
@@ -301,7 +301,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     const html = renderToStaticMarkup(createElement(PensieveChapters, { today, failed: false, years: today.years, now: NOW, onOpen: NOOP }));
     expect(html).toContain('2 Halloweens · 28 photos, 2 videos');
     expect(html.indexOf('id="pv-year-2019"')).toBeLessThan(html.indexOf('id="pv-year-2012"'));
-    expect(html).toContain('<span class="pv-chap-y">2019</span><span class="pv-chap-ago">seven years ago</span><span class="pv-chap-cnt">23 photos, 1 video</span>');
+    expect(html).toContain('<span class="pv-chap-y">2019</span><span class="pv-chap-ago">siete years ago</span><span class="pv-chap-cnt">23 photos, 1 video</span>');
     expect(html).toContain('<b>Nora and Eli</b><span>Pine Ridge</span>');
     expect(html).toContain('src="/api/m/pensieve/asset/a1a1a1a1-0000-4000-8000-000000002019/preview"');
     expect(html).toContain('+20<small>more</small>');
@@ -314,10 +314,10 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
 
   test('C33 on the page: words for every state', () => {
     const chapters = (t: PensieveToday | null, failed = false) => renderToStaticMarkup(createElement(PensieveChapters, { today: t, failed, years: t?.years ?? [], now: NOW, onOpen: NOOP }));
-    expect(chapters(null, true)).toContain('The Pensieve could not be reached just now.');
-    expect(chapters({ ...today, status: 'not_connected', years: [] })).toContain('The Pensieve is not connected to the house photo server yet.');
-    expect(chapters({ ...today, status: 'offline', years: [] })).toContain('The house photo server is not answering right now.');
-    expect(chapters({ ...today, years: [] })).toContain('No photos from this day yet.');
+    expect(chapters(null, true)).toContain('No se pudo llegar al Pensieve ahora.');
+    expect(chapters({ ...today, status: 'not_connected', years: [] })).toContain('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
+    expect(chapters({ ...today, status: 'offline', years: [] })).toContain('La casa photo server is not answering right now.');
+    expect(chapters({ ...today, years: [] })).toContain('Todavía no hay fotos de este día.');
     expect(chapters({ ...today, status: 'stale' })).toContain('These are the photos as of 9:40 AM');
   });
 
@@ -340,7 +340,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     expect(SEARCH_DEBOUNCE_MS).toBeLessThanOrEqual(500);
     const results = (found: Parameters<typeof PensieveResults>[0]['found'], searching = false) =>
       renderToStaticMarkup(createElement(PensieveResults, { query: 'crocodile', found, searching, onBack: NOOP, onOpen: NOOP, nowYear: 2026 }));
-    expect(results(null, true)).toContain('Looking…');
+    expect(results(null, true)).toContain('Buscando…');
     const hit = results({ query: 'crocodile', status: 'ok', items: [CROC, item('z', 2013)], failed: false });
     expect(hit).toContain('2 for “crocodile”');
     expect(hit).toContain('<span>2012 · 2013</span>');
@@ -353,7 +353,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     expect(results({ query: 'crocodile', status: 'offline', items: [], failed: true })).toContain('The Pensieve could not search just now.');
     expect(results({ query: 'crocodile', status: 'not_connected', items: [], failed: false })).toContain('not connected to the house photo server');
     // A stale answer to an older query never shows under a newer one.
-    expect(results({ query: 'croc', status: 'ok', items: [CROC], failed: false })).toContain('Looking…');
+    expect(results({ query: 'croc', status: 'ok', items: [CROC], failed: false })).toContain('Buscando…');
   });
 });
 
@@ -367,7 +367,7 @@ describe('C32 the open photo', () => {
     const html = viewer(0);
     expect(html).toContain('role="dialog" aria-modal="true"');
     expect(html).toContain('<img src="/api/m/pensieve/asset/a1a1a1a1-0000-4000-8000-000000002019/preview" alt="Nora and Eli · Pine Ridge"/>');
-    expect(html).toContain('2019 · seven years ago');
+    expect(html).toContain('2019 · siete years ago');
     expect(html).toContain('<div class="pv-viewer-t">Nora and Eli</div>');
     expect(html).toContain('Pine Ridge · Thursday, October 31, 2019');
     expect(html).toContain('<img src="/api/m/pensieve/person/p1/face" alt=""/>Nora');
@@ -379,7 +379,7 @@ describe('C32 the open photo', () => {
   test('a video plays inline from its Burrow video route, with the preview as its poster', () => {
     const html = viewer(1);
     expect(html).toContain('<video src="/api/m/pensieve/asset/c0c0c0c0-0000-4000-8000-000000000012/video" poster="/api/m/pensieve/asset/c0c0c0c0-0000-4000-8000-000000000012/preview" controls="" playsInline="" preload="metadata">');
-    expect(html).toContain('2012 · fourteen years ago · video 0:42');
+    expect(html).toContain('2012 · catorce years ago · video 0:42');
     expect(html).not.toMatch(/disabled="">[^<]*<svg[^>]*>.*Previous/);
   });
 
@@ -468,7 +468,7 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
   };
 
   test('the subtitle names the library’s first year, and says nothing it does not know', () => {
-    expect(librarySubtitle(LIBRARY)).toBe('The family’s photos · 1969 to today');
+    expect(librarySubtitle(LIBRARY)).toBe('Las fotos de la familia · 1969 to hoy');
     expect(librarySubtitle(null)).toBe('The family’s photos');
     expect(librarySubtitle({ ...LIBRARY, first: null, last: null, years: [] })).toBe('The family’s photos');
     const page = source('client/src/screens/Pensieve.tsx');
@@ -504,7 +504,7 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
   test('a year shows its photos and videos with "Load more" while the house has more', () => {
     const video = item('v2009', 2009, { kind: 'video', durationSec: 7, video: '/api/m/pensieve/asset/v2009/video' });
     const first = yearPage({ ...base, items: [...cells(95, 2009), video], nextPage: 2 });
-    expect(first).toContain('<h2>Photos from 2009</h2><span class="pv-n">95 photos, 1 video so far</span>');
+    expect(first).toContain('<h2>Fotos from 2009</h2><span class="pv-n">95 photos, 1 video so far</span>');
     expect(first).toContain('<b>2009</b><span>seventeen years ago · newest first</span>');
     expect(first.match(/<img /g)).toHaveLength(96);
     expect(first).not.toContain('pv-yrchip'); // every cell is the same year
@@ -516,10 +516,10 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
   });
 
   test('C33 on a year page: words for every state, never blank', () => {
-    expect(yearPage(base)).toContain('Looking…');
-    expect(yearPage({ ...base, items: [], failed: true })).toContain('The Pensieve could not open 2009 just now.');
-    expect(yearPage({ ...base, items: [], status: 'not_connected' })).toContain('The Pensieve is not connected to the house photo server yet.');
-    expect(yearPage({ ...base, items: [], status: 'offline' })).toContain('The house photo server is not answering right now.');
+    expect(yearPage(base)).toContain('Buscando…');
+    expect(yearPage({ ...base, items: [], failed: true })).toContain('El Pensieve could not open 2009 recién.');
+    expect(yearPage({ ...base, items: [], status: 'not_connected' })).toContain('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
+    expect(yearPage({ ...base, items: [], status: 'offline' })).toContain('La casa photo server is not answering right now.');
     expect(yearPage({ ...base, items: [] })).toContain('No photos from 2009 on the house photo server.');
     expect(yearPage({ ...base, items: cells(3, 2009), nextPage: 2, failed: true })).toContain('The next photos could not be loaded just now. Try again.');
   });
@@ -537,7 +537,7 @@ describe('C43 "+N more" opens the whole day of that year', () => {
   const twelve = [NORA, ...Array.from({ length: 11 }, (_, i) => item(`d${i}`, 2019))];
   const day: PensieveToday = {
     status: 'ok', asOf: AS_OF, date: '2026-10-31', total: 72,
-    years: [{ year: 2019, ago: 'seven years ago', count: 72, videos: 0, items: twelve }],
+    years: [{ year: 2019, ago: 'siete years ago', count: 72, videos: 0, items: twelve }],
   };
   const chapters = (days?: Record<number, DayOpen>) => renderToStaticMarkup(createElement(PensieveChapters, { today: day, failed: false, years: day.years, now: NOW, onOpen: NOOP, days }));
 
@@ -563,11 +563,11 @@ describe('C43 "+N more" opens the whole day of that year', () => {
 
   test('while it loads, or when it cannot, the chapter keeps its photos and says so in words', () => {
     const loading = chapters({ 2019: { items: null, status: 'ok', failed: false } });
-    expect(loading).toContain('Looking for the rest…');
+    expect(loading).toContain('Buscando el resto…');
     expect(loading.match(/<img /g)).toHaveLength(12);
-    expect(chapters({ 2019: { items: [], status: 'offline', failed: true } })).toContain('The rest of this day could not be opened just now.');
+    expect(chapters({ 2019: { items: [], status: 'offline', failed: true } })).toContain('No se pudo abrir el resto de este día ahora.');
     expect(chapters({ 2019: { items: [], status: 'offline', failed: false } })).toContain('the photos the page already had');
-    expect(chapters({ 2019: { items: [], status: 'not_connected', failed: false } })).toContain('The Pensieve is not connected to the house photo server yet.');
+    expect(chapters({ 2019: { items: [], status: 'not_connected', failed: false } })).toContain('El Pensieve todavía no está conectado al servidor de fotos de la casa.');
   });
 
   test('a day that could not be opened keeps "+N more" so it can be tried again (review 87527a5)', () => {
@@ -618,8 +618,8 @@ describe('C44 the three surfaces agree in words', () => {
       ...WIDGET,
       dayYears: [2025, 2019, 2016, 2012],
       years: [
-        { year: 2025, ago: 'last year', item: item('gadget', 2025) },
-        { year: 2019, ago: 'seven years ago', item: NORA },
+        { year: 2025, ago: 'el año pasado', item: item('gadget', 2025) },
+        { year: 2019, ago: 'siete years ago', item: NORA },
         { year: 2016, ago: 'ten years ago', item: item('box', 2016) },
         { year: 2012, ago: 'fourteen years ago', item: item('k12', 2012, { people: ['Maya'] }) },
       ],
@@ -627,12 +627,12 @@ describe('C44 the three surfaces agree in words', () => {
     const model = pensieveHomeRow(widget, NOW);
     if (model.kind !== 'photos') throw new Error('expected photos');
     expect(model.strip.map((photo) => photo.year)).toEqual([2019, 2012, 2025]);
-    expect(model.title).toBe('On this day · 2019, seven years ago · Nora and Eli');
+    expect(model.title).toBe('Un día como hoy · 2019, siete years ago · Nora and Eli');
   });
 
   test('the faces section is headed for a list that includes friends', () => {
     const faces = renderToStaticMarkup(createElement(PensieveFaces, { people: FACES, onOpen: NOOP }));
-    expect(faces).toContain('<section aria-label="People in the photos"><div class="pv-sec"><h2>People in the photos</h2><span class="pv-n">2 faces</span></div>');
+    expect(faces).toContain('<section aria-label="Personaaaaaaaaaaaaas en las fotos"><div class="pv-sec"><h2>Personaaaaaaaaaaaaas en las fotos</h2><span class="pv-n">2 faces</span></div>');
     expect(faces).not.toContain('The family<');
   });
 });

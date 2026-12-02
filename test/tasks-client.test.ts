@@ -29,7 +29,7 @@ test('fix1: each board card has one heading per part and its own left/today coun
 test('fix1: a zero streak has no flame while a live streak keeps its private number',()=>{
   const item:TaskItem={id:'a',name:'Bed',picture:'🛏️',part:'morning',day:'2026-10-24',done:false,state:'to_do',steps:[],note:null,habit:true,streak:0,your_turn:false,repeat:'every day'};
   expect(renderToStaticMarkup(createElement(TaskStreak,{item}))).toBe('');
-  expect(renderToStaticMarkup(createElement(TaskStreak,{item:{...item,streak:4}}))).toContain('4 day streak');
+  expect(renderToStaticMarkup(createElement(TaskStreak,{item:{...item,streak:4}}))).toContain('4 day racha');
 });
 
 test('fix1: the parent day list renders one row per task with its combined parts',async()=>{
@@ -39,7 +39,7 @@ test('fix1: the parent day list renders one row per task with its combined parts
   const noop=()=>{},html=renderToStaticMarkup(createElement(TaskParent,{payload,selectedDay:payload.today.day,busy:false,onPick:noop,onDay:noop,onEdit:noop,onAdd:noop,onRecord:noop,onSendBack:noop,onPin:async()=>{},onRead:noop}));
   const unique=new Set(payload.today.items.map(item=>item.id));expect(unique.size).toBeGreaterThan(2);
   expect(html.match(/class="tasks-parent-entry/g)).toHaveLength(unique.size);
-  expect(html).toContain('Morning + Evening');expect(html).not.toContain('Tick ✓');
+  expect(html).toContain('Mañana + Noche');expect(html).not.toContain('Tick ✓');
 });
 
 test('fix1: display order wraps later parts, any time, then earlier parts without changing server membership',()=>{
@@ -67,7 +67,7 @@ test('fix1: parent tick and untick controls live inside the task sheet for every
   const payload:TasksKeeperPayload=await (await call('Sam',`/api/m/tasks/keeper?user=${girl}`)).json();
   const saved=payload.tasks.find(task=>task.name==='Kitchen zone')!,person=payload.people.find(p=>p.id===girl)!;
   const html=renderToStaticMarkup(createElement(TaskEditor,{person,people:payload.people,saved,readAloud:false,busy:false,onSave:async()=>{},onBack:()=>{},todayItems:payload.today.items.filter(item=>item.id===saved.id),onMark:()=>{},onSendBack:()=>{}}));
-  expect(html).toContain('Today for Maya');expect(html).toContain('Tick Kitchen zone · Morning');expect(html).toContain('Tick Kitchen zone · Evening');
+  expect(html).toContain('Hoy for Maya');expect(html).toContain('Tick Kitchen zone · Morning');expect(html).toContain('Tick Kitchen zone · Evening');
 });
 
 test('rapid wall inputs coalesce keepalive requests into ten-second windows without shortening local idle time',()=>{

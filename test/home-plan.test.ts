@@ -110,7 +110,7 @@ describe('ISC-11 one Up next: the first unfinished thing today', () => {
     expect(day.next?.title).toBe('Read Proverbs 27');
     expect(day.next?.meta).toBe('A Proverb a Day · day 27 of 31');
     expect(day.next?.href).toBe('/bread');
-    expect(day.next?.cta).toBe('Begin reading');
+    expect(day.next?.cta).toBe('Empezar reading');
     expect(day.next?.note).toBe('Sam and Nora have read it today.');
     expect(keys(day.today)).toEqual(['verses', 'prayer']);
     expect(day.today[0]!.meta).toBe('30 waiting · Catechism and Family Verses');
@@ -122,10 +122,10 @@ describe('ISC-11 one Up next: the first unfinished thing today', () => {
     expect(day.next?.key).toBe('verses');
     // Three decks: the button opens the picker, not everything (2026-11-12).
     expect(day.next?.href).toBe('/remembrall');
-    expect(day.next?.cta).toBe('Choose what to study');
+    expect(day.next?.cta).toBe('Elegí qué estudiar');
     const single = plan({ devotions: { ...READING, read: true }, scriptorium: { ...VERSES, decks: [VERSES.decks[0]!] } });
     expect(single.next?.href).toBe('/review');
-    expect(single.next?.cta).toBe('Begin');
+    expect(single.next?.cta).toBe('Empezar');
     expect(keys(day.done)).toEqual(['bread']);
     expect(keys(day.today)).toEqual(['prayer']);
   });
@@ -163,7 +163,7 @@ describe('ISC-12 Yours today: only what needs her, morning before evening', () =
     expect(keys([day.next, ...day.today])).toEqual(['bread', 'letters', 'verses', 'school']);
     expect(words(day)).not.toMatch(/morning rooms|evening rooms|open my rooms/i);
     const letter = day.today.find((item) => item.key === 'letters')!;
-    expect(letter.title).toBe('A letter is waiting for you');
+    expect(letter.title).toBe('Tenés una carta esperándote');
     expect(letter.letter).toBe(true);
   });
 
@@ -245,7 +245,7 @@ describe('ISC-13 finished things fold into Done today', () => {
   test('a letter is never "done": reading is private, so it simply stops waiting', () => {
     expect(keys(plan({ owlery: { sealed: 0 } }).done)).toEqual([]);
     expect(keys(plan({ owlery: { sealed: 2 } }).done)).toEqual([]);
-    expect(plan({ owlery: { sealed: 2 } }).next?.title).toBe('2 letters are waiting for you');
+    expect(plan({ owlery: { sealed: 2 } }).next?.title).toBe('2 cartas are waiting for you');
   });
 });
 
@@ -315,7 +315,7 @@ describe('ISC-14 For the Keepers: admins only, and only when a parent is needed'
 
   test('ISC-3: Keeper Desk includes a link to /wall-settings', () => {
     const adminSrc = readFileSync(new URL('../client/src/screens/Admin.tsx', import.meta.url), 'utf8');
-    expect(adminSrc).toContain('<a className="cta quiet" href="/wall-settings">The kitchen wall</a>');
+    expect(adminSrc).toContain('<a className="cta tranquilo" href="/wall-settings">La pared de la cocina</a>');
   });
 });
 
@@ -359,12 +359,12 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
   test('Monday to Friday, a narration not yet handed in is asked, and alone it is Up next', () => {
     for (const weekday of [new Date(2026, 8, 28, 8), new Date(2026, 8, 30, 15), new Date(2026, 8, 25, 19)]) {
       const { day, pending } = lines(weekday, empty);
-      expect(pending?.title, weekday.toDateString()).toBe('Narration');
+      expect(pending?.title, weekday.toDateString()).toBe('Narración');
       expect(day.next?.key, weekday.toDateString()).toBe('school');
       expect(day.toGo).toBe(1);
     }
     // Her School state unreachable on a school day still asks rather than hide it.
-    expect(lines(SCHOOL_MORNING, null).pending?.title).toBe('Narration');
+    expect(lines(SCHOOL_MORNING, null).pending?.title).toBe('Narración');
   });
 
   test('Saturday and Sunday, a pending narration never appears and never becomes Up next', () => {
@@ -389,7 +389,7 @@ describe('narration is asked on school days only (Alex, 2026-09-26)', () => {
     for (const weekend of [new Date(2026, 8, 26, 11), new Date(2026, 8, 27, 16)]) {
       const { pending, done } = lines(weekend, narrated(new Date(weekend.getTime() - 60 * 60_000)));
       expect(pending).toBeNull();
-      expect(done?.title).toBe('Narration');
+      expect(done?.title).toBe('Narración');
       expect(done?.meta).toBe('The Hobbit');
     }
   });
@@ -424,7 +424,7 @@ describe('ISC-22 the younger girls: member and under 11, or no birthday on file'
 
 describe('the greeting line', () => {
   test('date, hello, and the one birthday line', () => {
-    expect(homeDateLine(MORNING)).toBe('Saturday · 26 September');
+    expect(homeDateLine(MORNING)).toBe('Sábado · 26 Septiembre');
     expect(greeting(MORNING)).toBe('Good morning');
     expect(greeting(new Date(2026, 8, 26, 14))).toBe('Good afternoon');
     expect(greeting(EVENING)).toBe('Good evening');

@@ -156,7 +156,7 @@ test('family cards render names, labelled part states, streaks, open work and ho
   let html = render();
   expect(html.match(/class="card tasks-family-card"/g)).toHaveLength(4);
   for (const girl of family.lists) expect(html).toContain(girl.name);
-  expect(html).toContain('Habits'); expect(html).toContain('Zones'); expect(html).toContain('Open');
+  expect(html).toContain('Hábitos'); expect(html).toContain('Zonas'); expect(html).toContain('Open');
   expect(html).toContain('Morning'); expect(html).toContain('Evening');
   expect(html).toContain('day streak'); expect(html).toContain('□'); expect(html).toContain('✓');
   expect(html).toContain('✓ All done today'); expect(html).toContain('Nothing due today');
@@ -191,6 +191,6 @@ test('family lists include a parent when they have tasks due today, after the fo
     onPick: () => {}, onDay: () => {}, onEdit: () => {}, onAdd: () => {}, onRecord: () => {}, onSendBack: () => {},
     onPin: async () => {}, onRead: () => {}, onMark: (item) => marked.push(item.id),
   }));
-  expect(parentHtml).toContain('aria-label="Tick Review house budget · Any time today"');
+  expect(parentHtml).toContain('aria-label="Tick Review house budget · En cualquier momento de hoy"');
   expect(marked).toEqual([]);
 });

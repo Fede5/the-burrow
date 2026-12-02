@@ -79,9 +79,9 @@ test('kid-screen successor: real populated personal, rest and PIN screens have n
   const rest=render(createElement(TasksBoardView,{board,onFace:noop,onParent:noop}));
   const pin=render(createElement(TaskPin,{person,onOpened:noop,onBack:noop}));
   const corpus=[personal,rest,pin];expect(corpus).toHaveLength(3);for(const html of corpus){expect(html.length).toBeGreaterThan(1000);expect(html).not.toMatch(/\b(?:points|allowance|prize|leaderboard|rank|ranking|percentage|percent|total|totals|worth|reward|overdue)\b/i);}
-  expect(personal).toContain('Up next');expect(personal).toContain('Still to do');
+  expect(personal).toContain('Lo que sigue');expect(personal).toContain('Todavía falta');
   expect(personal).toMatch(/<details class="card tasks-done"><summary/);expect(personal).not.toMatch(/<details[^>]*tasks-done[^>]*open/);
-  expect(personal.indexOf('Up next')).toBeLessThan(personal.indexOf('Still to do'));
+  expect(personal.indexOf('Lo que sigue')).toBeLessThan(personal.indexOf('Todavía falta'));
   expect(personal).toContain('Untick Make your bed');expect(personal).toContain('is-done');expect(personal).toContain('aria-pressed="true"');
   expect(rest).not.toContain('tasks-streak');expect(rest).not.toMatch(/\d+ days/);expect(rest).toContain('habit, streak alive');
   // Restated for Burrow Koin's release G4 (2026-11-22): the PIN is the foundation's number pad, its twelve keys
@@ -109,11 +109,11 @@ test('parent screens expose the selected girl, seven-day picker, daily defaults 
   const record:TasksRecordPayload=await (await call('Sam',`/api/m/tasks/record?user=${girl}`)).json();
   const person=payload.people.find(p=>p.id===girl)!;
   const parent=render(createElement(TaskParent,{payload,selectedDay:payload.today.day,busy:false,onPick:noop,onDay:noop,onEdit:noop,onAdd:noop,onRecord:noop,onSendBack:noop,onPin:async()=>{},onRead:noop}));
-  expect(parent).toContain('Send back');expect(parent).toContain('Add a task for Nora');expect(parent.match(/class="btn btn-quiet" aria-pressed=/g)).toHaveLength(7);
+  expect(parent).toContain('Devolver');expect(parent).toContain('Agregar una tarea for Nora');expect(parent.match(/class="btn btn-quiet" aria-pressed=/g)).toHaveLength(7);
   const editor=render(createElement(TaskEditor,{person,people:payload.people,readAloud:payload.read_aloud,busy:false,onSave:async()=>{},onBack:noop}));
   expect(editor).toContain('type="submit"');expect(editor).toContain('Every day');expect(editor).toContain('When in the day');expect(editor).toContain('Read it out loud');expect(editor).not.toContain('worth');
   const history=render(createElement(TaskRecord,{record,person,people:payload.people,busy:false,onPardon:noop,onSendBack:noop,onBack:noop}));
-  expect(history).toContain('Restore streak for');expect(history).toContain('Undo pardon for');expect(history).toContain('Send back Make your bed');expect(history.match(/scope="col"/g)).toHaveLength(15);
+  expect(history).toContain('Restore streak for');expect(history).toContain('Undo pardon for');expect(history).toContain('Devolver Make your bed');expect(history.match(/scope="col"/g)).toHaveLength(15);
 });
 
 test('Tasks UI uses token colours and shared atoms, with no inline styling or background transitions',()=>{

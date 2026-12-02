@@ -1562,8 +1562,8 @@ describe('owlery client surface contract', () => {
       expect(source).toContain(binding);
     }
     for (const copy of [
-      'Home.',
-      'Ready to fly.',
+      'En casa.',
+      'Lista para volar.',
       'Away',
       '— flying your letter to',
       'An owl is winging its way to you…',
@@ -1675,7 +1675,7 @@ describe('owlery client surface contract', () => {
     const css = client('app.css');
 
     for (const copy of [
-      'To whom?',
+      '¿Para quién?',
       '✎ Write',
       '✏ Draw',
       '✪ Stamp',
@@ -1883,7 +1883,7 @@ describe('owlery client surface contract', () => {
 
   test('Home and the public panel render only truthful Owlery state in their approved positions', () => {
     const apiSource = client('api.ts');
-    const home = client('screens/Home.tsx');
+    const home = client('screens/En casa.tsx');
     // The 1920x1080 wall (run ISA burrow-wall-command-center) draws the post
     // behind THE DAY: WallDay.tsx is where the old Panel's post section lives.
     const panel = client('wall/views/WallDay.tsx');
@@ -1899,7 +1899,7 @@ describe('owlery client surface contract', () => {
     expect(home).toContain('planDay({ role: me.role, userId: me.id, widgets');
     expect(plan).toContain('lettersLine(widgets.owlery)');
     expect(plan).toContain('if (!widget || widget.sealed <= 0) return {};');
-    expect(plan).toContain("one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`");
+    expect(plan).toContain("one ? 'Tenés una carta esperándote' : `${widget.sealed} cartas are waiting for you`");
     expect(plan).not.toMatch(/letters[^\n]*done:/);
     expect(plan).not.toContain('opened_at');
 
