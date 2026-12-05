@@ -294,6 +294,7 @@ describe('Illuminator editor UI', () => {
     expect(illustrationFailureMessage('failed')).toBe(
       'La pintura no agarró — probá con otra descripción.',
     );
+    expect(illustrationFailureMessage('pending')).toContain('Tocá Generar de nuevo');
   });
 
   test('the house-style toggle round-trips as the raw provider flag', () => {
@@ -310,6 +311,12 @@ describe('Illuminator editor UI', () => {
       prompt: 'plain geometric shapes',
       model: 'gpt-image-2.6-sunburst',
       raw: true,
+    });
+    expect(illustrationRequest('a dove', 'house-painter', true, true)).toEqual({
+      prompt: 'a dove',
+      model: 'house-painter',
+      raw: false,
+      urgent: true,
     });
   });
 });

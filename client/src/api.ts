@@ -151,8 +151,8 @@ export type BrowserNote = {
 };
 
 export type MediaRow = { id: string; kind: 'image' | 'audio'; mime: string; ext: string; bytes: number };
-export type AiImageModel = 'nano-banana-2' | 'gpt-image-2.6-sunburst';
-export type AiImageOutcome = 'unavailable' | 'cap' | 'failed';
+export type AiImageModel = 'house-painter' | 'nano-banana-2' | 'gpt-image-2.6-sunburst';
+export type AiImageOutcome = 'unavailable' | 'cap' | 'failed' | 'pending';
 export type AiStatus = {
   models: Record<AiImageModel, boolean>;
   remaining_today: number;
@@ -4037,7 +4037,7 @@ export const api = {
   deleteNote: (id: string) =>
     call<{ ok: true }>(`/api/m/scriptorium/notes/${id}`, { method: 'DELETE' }),
   aiStatus: () => call<AiStatus>('/api/m/scriptorium/ai-status'),
-  illustrate: (body: { prompt: string; model: AiImageModel; raw: boolean }) =>
+  illustrate: (body: { prompt: string; model: AiImageModel; raw: boolean; urgent?: boolean }) =>
     call<IllustrateResult>('/api/m/scriptorium/illustrate', {
       method: 'POST',
       body: JSON.stringify(body),
