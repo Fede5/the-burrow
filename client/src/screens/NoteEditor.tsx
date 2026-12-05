@@ -39,8 +39,11 @@ export function illustrationRequest(
   prompt: string,
   model: AiImageModel,
   houseStyle: boolean,
+  urgent = false,
 ) {
-  return { prompt, model, raw: !houseStyle };
+  return model === 'house-painter'
+    ? { prompt, model, raw: !houseStyle, urgent }
+    : { prompt, model, raw: !houseStyle };
 }
 
 export function illustrationFailureMessage(outcome: AiImageOutcome): string {
@@ -51,6 +54,8 @@ export function illustrationFailureMessage(outcome: AiImageOutcome): string {
       return 'Por hoy alcanza de pintar — el dial está en el Escritorio del Keeper.';
     case 'failed':
       return 'La pintura no agarró — probá con otra descripción.';
+    case 'pending':
+      return 'Se está pintando en casa (tarda un par de minutos). Tocá Generar de nuevo en un rato y la traigo.';
   }
 }
 
@@ -442,7 +447,8 @@ function ImageGenerator({
 }) {
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [model, setModel] = useState<AiImageModel>('nano-banana-2');
+  const [model, setModel] = useState<AiImageModel>('house-painter');
+  const [urgent, setUrgent] = useState(false);
   const [houseStyle, setHouseStyle] = useState(true);
   const [phase, setPhase] = useState<PaintPhase>('idle');
   const [mediaId, setMediaId] = useState('');
@@ -458,7 +464,7 @@ function ImageGenerator({
     setPhase('painting');
     try {
       const result = await api.illustrate(
-        illustrationRequest(prompt.trim(), model, houseStyle),
+        illustrationRequest(prompt.trim(), model, houseStyle, urgent),
       );
       if ('media_id' in result) {
         setMediaId(result.media_id);
@@ -477,7 +483,7 @@ function ImageGenerator({
 
   const action = illustrationButtonState(phase);
   const failure =
-    phase === 'unavailable' || phase === 'cap' || phase === 'failed'
+    phase === 'unavailable' || phase === 'cap' || phase === 'failed' || phase === 'pending'
       ? illustrationFailureMessage(phase)
       : '';
 
@@ -520,6 +526,7 @@ function ImageGenerator({
           value={model}
           onChange={(event) => setModel(event.target.value as AiImageModel)}
         >
+          <option value="house-painter">Pintor de casa</option>
           <option value="nano-banana-2">Nano Banana 2</option>
           <option value="gpt-image-2.6-sunburst">GPT Image 2.6</option>
         </select>
@@ -533,6 +540,17 @@ function ImageGenerator({
         />
         <span>Usar el estilo de La Madriguera</span>
       </label>
+
+      {model === 'house-painter' ? (
+        <label className="ng-style">
+          <input
+            type="checkbox"
+            checked={urgent}
+            onChange={(event) => setUrgent(event.target.checked)}
+          />
+          <span>Urgente (la pinta ChatGPT, más rápido)</span>
+        </label>
+      ) : null}
 
       {phase === 'preview' && mediaId ? (
         <div className="ng-preview">

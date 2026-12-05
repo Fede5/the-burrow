@@ -7,12 +7,15 @@ import {
   AI_PROVIDERS,
   HOUSE_STYLE,
   aiImageUsage,
+  imageModelAvailability,
   requestImage,
   requestQuestions,
   requestStructured,
   resetAiFetch,
   resetAiProviders,
+  resetDoorImageTiming,
   setAiFetch,
+  setDoorImageTiming,
   setAiProviders,
   type AiFetch,
   type AiProvider,
@@ -149,6 +152,7 @@ beforeAll(() => {
 afterEach(() => {
   resetAiFetch();
   resetAiProviders();
+  resetDoorImageTiming();
   restoreKeys();
 });
 
@@ -862,6 +866,7 @@ describe('Illuminator routes', () => {
   });
 
   test('ai-status returns availability booleans and usage without leaking env values', async () => {
+    delete process.env.BURROW_AI_DOOR_URL;
     process.env.BURROW_GEMINI_KEY = 'status-gemini-secret';
     process.env.BURROW_OPENAI_KEY = 'status-openai-secret';
     process.env.BURROW_ANTHROPIC_KEY = 'status-anthropic-secret';
@@ -876,6 +881,7 @@ describe('Illuminator routes', () => {
     expect(response.status).toBe(200);
     expect(JSON.parse(text)).toEqual({
       models: {
+        'house-painter': false,
         'nano-banana-2': true,
         'gpt-image-2.6-sunburst': true,
       },
@@ -1155,5 +1161,83 @@ describe('ai-door (house router)', () => {
     });
     expect(outcome).toEqual({ kind: 'ok', value: { plan: ['a'] } });
     expect(new Headers(fake.calls[0]!.init.headers).get('x-ai-task')).toBe('structured');
+  });
+});
+
+describe('house painter (ai-door image queue)', () => {
+  const b64 = PNG.toString('base64');
+  const door = () => {
+    process.env.BURROW_AI_DOOR_URL = 'http://door.test/p/burrow/v1';
+    process.env.BURROW_AI_DOOR_KEY = 'door-key';
+  };
+
+  test('queues one job, polls it, and stores the PNG with the house style', async () => {
+    door();
+    setDoorImageTiming({ waitMs: 1000, pollMs: 0 });
+    let polls = 0;
+    const fake = capturedFake((url) =>
+      url.endsWith('/images/jobs')
+        ? Response.json({ id: 'j1', status: 'queued' }, { status: 202 })
+        : ++polls < 2
+          ? Response.json({ id: 'j1', status: 'queued' })
+          : Response.json({ id: 'j1', status: 'done', b64_json: b64 }),
+    );
+    setAiFetch(fake.fetch);
+    const db = freshDb();
+    expect(imageModelAvailability()['house-painter']).toBe(true);
+    const outcome = await requestImage(db, actor, { model: 'house-painter', prompt: 'a lamp' });
+    expect(outcome.kind).toBe('ok');
+    expect(fake.calls[0]!.url).toBe('http://door.test/p/burrow/v1/images/jobs');
+    expect(new Headers(fake.calls[0]!.init.headers).get('authorization')).toBe('Bearer door-key');
+    const body = JSON.parse(String(fake.calls[0]!.init.body));
+    expect(body).toEqual({ prompt: `${HOUSE_STYLE}a lamp`, width: 1024, height: 1024, urgent: false });
+    expect(fake.calls.slice(1).every((c) => c.url === 'http://door.test/p/burrow/v1/images/jobs/j1')).toBe(true);
+    expect(aiImageUsage(db, actor).remaining).toBe(aiImageUsage(db, actor).cap - 1);
+  });
+
+  test('a slow painter answers pending; the same prompt again collects the same job', async () => {
+    door();
+    setDoorImageTiming({ waitMs: 0, pollMs: 0 });
+    let done = false;
+    const fake = capturedFake((url) =>
+      url.endsWith('/images/jobs')
+        ? Response.json({ id: 'j2', status: 'queued' }, { status: 202 })
+        : Response.json(done ? { status: 'done', b64_json: b64 } : { status: 'queued' }),
+    );
+    setAiFetch(fake.fetch);
+    const db = freshDb();
+    const ask = { model: 'house-painter' as const, prompt: 'a dove', raw: true, urgent: true };
+    expect(await requestImage(db, actor, ask)).toEqual({ kind: 'pending' });
+    done = true;
+    expect((await requestImage(db, actor, ask)).kind).toBe('ok');
+    expect(fake.calls.filter((c) => c.url.endsWith('/images/jobs'))).toHaveLength(1);
+    expect(JSON.parse(String(fake.calls[0]!.init.body)).urgent).toBe(true);
+    const rows = db
+      .query<{ action: string }, []>("SELECT action FROM audit_log WHERE action LIKE 'ai.image.%'")
+      .all();
+    expect(rows.map((r) => r.action)).toEqual(['ai.image.ok']);
+  });
+
+  test('painter failure is failed; no door is unavailable without a call', async () => {
+    door();
+    setDoorImageTiming({ waitMs: 1000, pollMs: 0 });
+    const fake = capturedFake((url) =>
+      url.endsWith('/images/jobs')
+        ? Response.json({ id: 'j3' }, { status: 202 })
+        : Response.json({ status: 'failed', error: 'sd-cli rc=1' }),
+    );
+    setAiFetch(fake.fetch);
+    const db = freshDb();
+    expect(await requestImage(db, actor, { model: 'house-painter', prompt: 'x' })).toEqual({
+      kind: 'failed',
+      reason: 'provider',
+    });
+    delete process.env.BURROW_AI_DOOR_URL;
+    expect(imageModelAvailability()['house-painter']).toBe(false);
+    expect(await requestImage(db, actor, { model: 'house-painter', prompt: 'x' })).toEqual({
+      kind: 'unavailable',
+      reason: 'key',
+    });
+    expect(fake.calls).toHaveLength(2);
   });
 });

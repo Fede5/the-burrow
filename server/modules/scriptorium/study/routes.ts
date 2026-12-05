@@ -1059,7 +1059,7 @@ async function paintPicture(ctx: Ctx, reference: string, verse: string, replaces
   if (!mayParent(ctx.db, ctx.actor)) return { status: 'parents_only', media_id: null };
   const outcome = await requestImage(ctx.db, ctx.actor, { model: 'nano-banana-2', prompt: `the scene of ${reference}: ${verse}` });
   if (outcome.kind !== 'ok') {
-    return { status: outcome.kind === 'failed' && outcome.reason === 'cap' ? 'cap' : outcome.kind, media_id: null };
+    return { status: outcome.kind === 'failed' && outcome.reason === 'cap' ? 'cap' : outcome.kind === 'pending' ? 'unavailable' : outcome.kind, media_id: null };
   }
   const file = new File([Uint8Array.from(outcome.bytes)], PAINTING_NAME, { type: outcome.mimeType });
   const stored = await storeMedia(ctx.db, file, actorPerson(ctx.actor));

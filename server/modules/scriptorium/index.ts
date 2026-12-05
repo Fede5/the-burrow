@@ -651,12 +651,13 @@ function familyWide(ctx: Ctx): boolean {
   return boundIsKeeper(ctx);
 }
 
-const IMAGE_MODELS: ImageModel[] = ['nano-banana-2', 'gpt-image-2.6-sunburst'];
+const IMAGE_MODELS: ImageModel[] = ['house-painter', 'nano-banana-2', 'gpt-image-2.6-sunburst'];
 
 function illustrateInput(input: unknown): {
   prompt: string;
   model: ImageModel;
   raw: boolean;
+  urgent: boolean;
 } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw badRequest('prompt and model are required');
@@ -675,10 +676,14 @@ function illustrateInput(input: unknown): {
   if (body.raw !== undefined && typeof body.raw !== 'boolean') {
     throw badRequest('raw must be true or false');
   }
+  if (body.urgent !== undefined && typeof body.urgent !== 'boolean') {
+    throw badRequest('urgent must be true or false');
+  }
   return {
     prompt: body.prompt.trim(),
     model: body.model as ImageModel,
     raw: body.raw === true,
+    urgent: body.urgent === true,
   };
 }
 
@@ -1094,7 +1099,9 @@ async function illustrationForDraft(
       status:
         outcome.kind === 'failed' && outcome.reason === 'cap'
           ? 'cap'
-          : outcome.kind,
+          : outcome.kind === 'pending'
+            ? 'unavailable' // a draft is one shot; the illustrate panel handles the wait
+            : outcome.kind,
       mediaId: null,
     };
   }
@@ -1255,6 +1262,10 @@ export const scriptorium: BurrowModule = {
         const outcome = await requestImage(ctx.db, ctx.actor, input);
         if (outcome.kind === 'unavailable') {
           return { outcome: 'unavailable' };
+        }
+        if (outcome.kind === 'pending') {
+          // The house painter is still at it; the same prompt again collects it.
+          return { outcome: 'pending' };
         }
         if (outcome.kind !== 'ok') {
           return {

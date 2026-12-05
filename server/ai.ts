@@ -28,7 +28,12 @@ export const Q_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-export type ImageModel = 'nano-banana-2' | 'gpt-image-2.6-sunburst';
+/**
+ * 'house-painter': the house's own painter through the ai-door's image queue
+ * (homelab docs/AI.md "Images"): MiniMax-H3 on the desktop's 5080, the ChatGPT
+ * plan as the door's backup when the picture is urgent or the desktop is off.
+ */
+export type ImageModel = 'house-painter' | 'nano-banana-2' | 'gpt-image-2.6-sunburst';
 
 /**
  * OpenAI retires GPT Image 2 on 2027-02-10 (notice 2026-11-10). Requests and
@@ -47,6 +52,8 @@ type NonOkOutcome =
 
 export type ImageOutcome =
   | { kind: 'ok'; bytes: Uint8Array; mimeType: string }
+  // The house painter is still at it: asking again with the same prompt picks it up.
+  | { kind: 'pending' }
   | NonOkOutcome;
 
 export type QuestionsOutcome =
@@ -308,6 +315,7 @@ export function imageModelAvailability(): Record<ImageModel, boolean> {
     return !!provider && provider.kind === 'image' && !!process.env[provider.keyEnv];
   };
   return {
+    'house-painter': aiDoor() !== null,
     'nano-banana-2': available('nano-banana-2'),
     'gpt-image-2.6-sunburst': available('gpt-image-2.6-sunburst'),
   };
@@ -395,12 +403,135 @@ function auditMeta(
   return { model, prompt, raw, ...(reason ? { reason } : {}) };
 }
 
+// ── the house painter (ai-door image queue) ──────────────────────────────────
+
+/** Jobs still painting, by actor + prompt: asking again picks the job up instead of queueing another. */
+const doorImageJobs = new Map<string, { id: string; at: number }>();
+const DOOR_JOB_TTL_MS = 24 * 3600 * 1000; // the door keeps a job a day
+let doorImageTiming = { waitMs: 80_000, pollMs: 3_000 };
+
+/**
+ * How long one request waits for the painter. 80 s stays under Cloudflare's
+ * 100 s; a picture takes 60-160 s, so a slow one answers 'pending' and the
+ * next ask with the same prompt collects it.
+ */
+export function setDoorImageTiming(next: { waitMs: number; pollMs: number }): void {
+  doorImageTiming = next;
+}
+
+export function resetDoorImageTiming(): void {
+  doorImageTiming = { waitMs: 80_000, pollMs: 3_000 };
+  doorImageJobs.clear();
+}
+
+type DoorImageOutcome = ProviderOutcome | { kind: 'pending' };
+
+async function doorImage(
+  door: { url: string; key: string },
+  jobKey: string,
+  prompt: string,
+  urgent: boolean,
+): Promise<DoorImageOutcome> {
+  const auth = { authorization: `Bearer ${door.key}` };
+  try {
+    const now = Date.now();
+    for (const [k, job] of doorImageJobs) if (now - job.at > DOOR_JOB_TTL_MS) doorImageJobs.delete(k);
+    let id = doorImageJobs.get(jobKey)?.id;
+    if (!id) {
+      const response = await aiFetch(`${door.url}/images/jobs`, {
+        method: 'POST',
+        headers: jsonHeaders(auth),
+        body: JSON.stringify({ prompt, width: 1024, height: 1024, urgent }),
+      });
+      if (!response.ok) {
+        return { kind: 'failed', reason: 'provider', detail: `ai-door returned HTTP ${response.status}` };
+      }
+      const job = (await response.json()) as { id?: unknown };
+      if (typeof job.id !== 'string') {
+        return { kind: 'failed', reason: 'response', detail: 'ai-door returned no job id' };
+      }
+      id = job.id;
+      doorImageJobs.set(jobKey, { id, at: now });
+    }
+    const end = Date.now() + doorImageTiming.waitMs;
+    for (;;) {
+      const response = await aiFetch(`${door.url}/images/jobs/${id}`, { headers: jsonHeaders(auth) });
+      if (!response.ok) {
+        doorImageJobs.delete(jobKey);
+        return { kind: 'failed', reason: 'provider', detail: `ai-door returned HTTP ${response.status}` };
+      }
+      const job = (await response.json()) as { status?: unknown; b64_json?: unknown; error?: unknown };
+      if (job.status === 'done') {
+        doorImageJobs.delete(jobKey);
+        const bytes = bytesFromBase64(job.b64_json);
+        return bytes
+          ? { kind: 'image', bytes, mimeType: 'image/png' }
+          : { kind: 'failed', reason: 'response', detail: 'ai-door returned no image data' };
+      }
+      if (job.status === 'failed') {
+        doorImageJobs.delete(jobKey);
+        return { kind: 'failed', reason: 'provider', detail: `painter: ${String(job.error ?? 'failed')}` };
+      }
+      if (Date.now() >= end) return { kind: 'pending' };
+      await new Promise((resolve) => setTimeout(resolve, doorImageTiming.pollMs));
+    }
+  } catch {
+    // Not echoed: request headers hold the door key.
+    return { kind: 'failed', reason: 'provider', detail: 'ai-door request failed' };
+  }
+}
+
+async function requestHouseImage(
+  db: DB,
+  actor: Actor,
+  input: { prompt: string; raw: boolean; urgent: boolean },
+): Promise<ImageOutcome> {
+  const model = 'house-painter';
+  const door = aiDoor();
+  if (!door) {
+    const result: ProviderOutcome = { kind: 'unavailable', reason: 'key', detail: 'BURROW_AI_DOOR_URL/KEY missing' };
+    audit(db, actor, 'ai.image.fail', null, auditMeta(model, input.prompt, input.raw, result));
+    return { kind: 'unavailable', reason: 'key' };
+  }
+  return withImageActorLock(actor, async () => {
+    if (aiImageUsage(db, actor).remaining <= 0) {
+      const outcome: ImageOutcome = { kind: 'failed', reason: 'cap' };
+      audit(db, actor, 'ai.image.fail', null, auditMeta(model, input.prompt, input.raw, outcome));
+      return outcome;
+    }
+    const prompt = input.raw ? input.prompt : `${HOUSE_STYLE}${input.prompt}`;
+    const result = await doorImage(door, `${actorRef(actor)}|${input.urgent}|${prompt}`, prompt, input.urgent);
+    if (result.kind === 'pending') return result; // not audited: the job is still one call
+    let final: ProviderOutcome = result;
+    if (result.kind === 'image') {
+      const media = classifyMedia(result.bytes);
+      final = media && media.kind === 'image'
+        ? { ...result, mimeType: media.mime }
+        : { kind: 'failed', reason: 'response', detail: 'painter returned bytes that are not an image' };
+    }
+    const outcome: ImageOutcome =
+      final.kind === 'image'
+        ? { kind: 'ok', bytes: final.bytes, mimeType: final.mimeType }
+        : final.kind === 'questions'
+          ? { kind: 'failed', reason: 'response' }
+          : final.kind === 'declined'
+            ? { kind: 'declined' }
+            : { kind: final.kind, reason: final.reason };
+    audit(db, actor, outcome.kind === 'ok' ? 'ai.image.ok' : 'ai.image.fail', null,
+      { ...auditMeta(model, input.prompt, input.raw, final), urgent: input.urgent });
+    return outcome;
+  });
+}
+
 export async function requestImage(
   db: DB,
   actor: Actor,
-  input: { model: ImageModel; prompt: string; raw?: boolean },
+  input: { model: ImageModel; prompt: string; raw?: boolean; urgent?: boolean },
 ): Promise<ImageOutcome> {
   const raw = input.raw === true;
+  if (input.model === 'house-painter') {
+    return requestHouseImage(db, actor, { prompt: input.prompt, raw, urgent: input.urgent === true });
+  }
   const provider = providers[input.model];
   if (!provider || provider.kind !== 'image') {
     const outcome: ImageOutcome = { kind: 'unavailable', reason: 'model' };
