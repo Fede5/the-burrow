@@ -451,6 +451,68 @@ export async function requestImage(
 export type StructuredOutcome = { kind: 'ok'; value: unknown } | NonOkOutcome;
 
 /**
+ * The house's ai-door (homelab docs/AI.md): one OpenAI-compatible endpoint per
+ * app, `Authorization: Bearer <app key>`, `X-AI-Task: <task>`. The door picks
+ * the model from the task's tier and privacy class (Claude on the family plan,
+ * then Codex, then the local GPUs), so Burrow names none. When both
+ * BURROW_AI_DOOR_URL and BURROW_AI_DOOR_KEY are set, the questions and
+ * structured asks go there instead of Anthropic's API; images never do.
+ */
+export function aiDoor(): { url: string; key: string } | null {
+  const url = process.env.BURROW_AI_DOOR_URL?.trim();
+  const key = process.env.BURROW_AI_DOOR_KEY?.trim();
+  return url && key ? { url: url.replace(/\/+$/, ''), key } : null;
+}
+
+type DoorOutcome =
+  | { kind: 'ok'; value: unknown }
+  | { kind: 'unavailable'; reason: string; detail: string }
+  | { kind: 'failed'; reason: string; detail: string };
+
+/** One structured-JSON ask through the door. Singular like every other call: no retry. */
+async function doorJson(
+  door: { url: string; key: string },
+  task: string,
+  prompt: string,
+  schema: object,
+  maxTokens: number,
+): Promise<DoorOutcome> {
+  try {
+    const response = await aiFetch(`${door.url}/chat/completions`, {
+      method: 'POST',
+      headers: jsonHeaders({ authorization: `Bearer ${door.key}`, 'x-ai-task': task }),
+      body: JSON.stringify({
+        max_tokens: maxTokens,
+        response_format: { type: 'json_schema', json_schema: { name: 'answer', strict: true, schema } },
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    if (response.status === 422) {
+      // The door: every model refused this request.
+      return { kind: 'unavailable', reason: 'refusal', detail: 'every model refused' };
+    }
+    if (!response.ok) {
+      return { kind: 'failed', reason: 'provider', detail: `ai-door returned HTTP ${response.status}` };
+    }
+    const payload = (await response.json()) as {
+      choices?: { message?: { content?: unknown } }[];
+    };
+    const text = payload.choices?.[0]?.message?.content;
+    if (typeof text !== 'string') {
+      return { kind: 'failed', reason: 'response', detail: 'ai-door returned no text' };
+    }
+    try {
+      return { kind: 'ok', value: JSON.parse(text) };
+    } catch {
+      return { kind: 'failed', reason: 'response', detail: 'invalid structured JSON' };
+    }
+  } catch {
+    // Not echoed: request headers hold the door key.
+    return { kind: 'failed', reason: 'provider', detail: 'ai-door request failed' };
+  }
+}
+
+/**
  * One structured-JSON ask of the questions model, for callers whose shape is
  * not the Remembrall's prompt/answer pairs (The Daily Bread's questions and
  * plans, #54). Additive beside requestQuestions on purpose: the existing
@@ -464,9 +526,10 @@ export async function requestStructured(
   input: { prompt: string; schema: object; action: string; maxTokens?: number },
 ): Promise<StructuredOutcome> {
   const key = process.env.BURROW_ANTHROPIC_KEY;
+  const door = aiDoor();
   const finish = (result: StructuredOutcome, detail?: string): StructuredOutcome => {
     audit(db, actor, result.kind === 'ok' ? `${input.action}.ok` : `${input.action}.fail`, null, {
-      model: 'claude',
+      model: door ? 'ai-door' : 'claude',
       prompt: input.prompt,
       ...(result.kind === 'ok'
         ? {}
@@ -474,6 +537,12 @@ export async function requestStructured(
     });
     return result;
   };
+  if (door) {
+    const result = await doorJson(door, 'structured', input.prompt, input.schema, input.maxTokens ?? 4096);
+    return result.kind === 'ok'
+      ? finish(result)
+      : finish({ kind: result.kind, reason: result.reason }, result.detail);
+  }
   if (!key) {
     return finish(
       { kind: 'unavailable', reason: 'key' },
@@ -531,6 +600,30 @@ export async function requestQuestions(
   actor: Actor,
   input: { prompt: string },
 ): Promise<QuestionsOutcome> {
+  const door = aiDoor();
+  if (door) {
+    const asked = await doorJson(door, 'questions', input.prompt, Q_SCHEMA, 2048);
+    const result: ProviderOutcome =
+      asked.kind !== 'ok'
+        ? asked
+        : validQuestions(asked.value)
+          ? { kind: 'questions', questions: asked.value.questions }
+          : { kind: 'failed', reason: 'response', detail: 'question schema mismatch' };
+    const outcome: QuestionsOutcome =
+      result.kind === 'questions'
+        ? { kind: 'ok', questions: result.questions }
+        : result.kind === 'unavailable' || result.kind === 'failed'
+          ? { kind: result.kind, reason: result.reason }
+          : { kind: 'failed', reason: 'response' };
+    audit(
+      db,
+      actor,
+      outcome.kind === 'ok' ? 'ai.questions.ok' : 'ai.questions.fail',
+      null,
+      auditMeta('ai-door', input.prompt, false, result),
+    );
+    return outcome;
+  }
   const provider = providers.claude;
   if (!provider || provider.kind !== 'questions') {
     const outcome: QuestionsOutcome = { kind: 'unavailable', reason: 'model' };

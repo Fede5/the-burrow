@@ -9,6 +9,7 @@ import {
   aiImageUsage,
   requestImage,
   requestQuestions,
+  requestStructured,
   resetAiFetch,
   resetAiProviders,
   setAiFetch,
@@ -53,6 +54,8 @@ const ORIGINAL_KEYS = {
   BURROW_GEMINI_KEY: process.env.BURROW_GEMINI_KEY,
   BURROW_OPENAI_KEY: process.env.BURROW_OPENAI_KEY,
   BURROW_ANTHROPIC_KEY: process.env.BURROW_ANTHROPIC_KEY,
+  BURROW_AI_DOOR_URL: process.env.BURROW_AI_DOOR_URL,
+  BURROW_AI_DOOR_KEY: process.env.BURROW_AI_DOOR_KEY,
 };
 
 let tmp: string;
@@ -1086,5 +1089,71 @@ describe('Illuminator migration durability', () => {
         'malformed scriptorium extras marker',
       );
     }
+  });
+});
+
+describe('ai-door (house router)', () => {
+  test('questions go to the door with task and schema, never to Anthropic', async () => {
+    process.env.BURROW_ANTHROPIC_KEY = 'anthropic-test-key';
+    process.env.BURROW_AI_DOOR_URL = 'http://door.test/p/burrow/v1/';
+    process.env.BURROW_AI_DOOR_KEY = 'door-key';
+    const questions = [{ prompt: 'What replaces anxiety?', answer: 'Prayer.' }];
+    const fake = capturedFake(() =>
+      Response.json({ choices: [{ message: { content: JSON.stringify({ questions }) } }] }),
+    );
+    setAiFetch(fake.fetch);
+    const db = freshDb();
+    const outcome = await requestQuestions(db, actor, { prompt: 'Philippians 4:6' });
+    expect(outcome).toEqual({ kind: 'ok', questions });
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0]!.url).toBe('http://door.test/p/burrow/v1/chat/completions');
+    const headers = new Headers(fake.calls[0]!.init.headers);
+    expect(headers.get('authorization')).toBe('Bearer door-key');
+    expect(headers.get('x-ai-task')).toBe('questions');
+    expect(headers.get('x-api-key')).toBeNull();
+    const body = JSON.parse(String(fake.calls[0]!.init.body));
+    expect(body.model).toBeUndefined();
+    expect(body.response_format.json_schema.schema.required).toEqual(['questions']);
+    expect(body.messages).toEqual([{ role: 'user', content: 'Philippians 4:6' }]);
+  });
+
+  test('a door refusal is unavailable, a bad shape failed, both audited once', async () => {
+    process.env.BURROW_AI_DOOR_URL = 'http://door.test/p/burrow/v1';
+    process.env.BURROW_AI_DOOR_KEY = 'door-key';
+    let reply = () => new Response('{}', { status: 422 });
+    const fake = capturedFake(() => reply());
+    setAiFetch(fake.fetch);
+    const db = freshDb();
+    expect(await requestQuestions(db, actor, { prompt: 'x' })).toEqual({
+      kind: 'unavailable',
+      reason: 'refusal',
+    });
+    reply = () => Response.json({ choices: [{ message: { content: '{"nope":1}' } }] });
+    expect(await requestQuestions(db, actor, { prompt: 'x' })).toEqual({
+      kind: 'failed',
+      reason: 'response',
+    });
+    expect(fake.calls).toHaveLength(2);
+    const rows = db
+      .query<{ action: string }, []>("SELECT action FROM audit_log WHERE action LIKE 'ai.questions.%'")
+      .all();
+    expect(rows.map((r) => r.action)).toEqual(['ai.questions.fail', 'ai.questions.fail']);
+  });
+
+  test('structured asks use task "structured" and need no Anthropic key', async () => {
+    delete process.env.BURROW_ANTHROPIC_KEY;
+    process.env.BURROW_AI_DOOR_URL = 'http://door.test/p/burrow/v1';
+    process.env.BURROW_AI_DOOR_KEY = 'door-key';
+    const fake = capturedFake(() =>
+      Response.json({ choices: [{ message: { content: '{"plan":["a"]}' } }] }),
+    );
+    setAiFetch(fake.fetch);
+    const outcome = await requestStructured(freshDb(), actor, {
+      prompt: 'plan',
+      schema: { type: 'object' },
+      action: 'bread.plan',
+    });
+    expect(outcome).toEqual({ kind: 'ok', value: { plan: ['a'] } });
+    expect(new Headers(fake.calls[0]!.init.headers).get('x-ai-task')).toBe('structured');
   });
 });
